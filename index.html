@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shourya Mehta</title>
-<meta name="description" content="Shourya Mehta. Member of Technical Staff at Seso and information science student at Cornell. Experience, projects and research.">
+<meta name="description" content="Shourya Mehta. Member of Technical Staff at Seso, studying information science and global development at Cornell. Experience, projects and research.">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shourya Mehta">
-<meta property="og:description" content="Member of Technical Staff at Seso. Information science at Cornell. Experience, projects and research.">
+<meta property="og:description" content="Member of Technical Staff at Seso. Information science and global development at Cornell. Experience, projects and research.">
 <meta property="og:url" content="https://shourya0mehta.github.io/">
 <meta property="og:image" content="https://shourya0mehta.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -80,7 +80,10 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .out { position: relative; display: flex; height: 44px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: inset 0 0 0 1px var(--rule); }
 .out .hl { position: absolute; inset: 4px; border-radius: 999px; background: var(--ink); opacity: 0; transition: clip-path var(--t-md) var(--spring), opacity var(--t-sm) var(--ease-out); pointer-events: none; }
 .out .hl.on { opacity: 1; }
-.out a { position: relative; z-index: 1; display: flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 500; border-radius: 999px; transition: color var(--t-sm); }
+.out a { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; border-radius: 999px; transition: color var(--t-sm); }
+.si { width: 18px; height: 18px; fill: currentColor; }
+.si-li { width: 16.5px; height: 16.5px; }
+.si-mail { width: 18.5px; height: 18.5px; }
 .out a.on { color: #FFFFFF; }
 
 /* ---------- side rail (desktop) ---------- */
@@ -255,6 +258,7 @@ html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
 .ptitle:hover { background-size: 100% 1.5px; }
 .by { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .by b { font-weight: 600; color: var(--ink-2); }
+.by .aff { white-space: nowrap; }
 .papers .go { margin-top: 14px; }
 
 /* ---------- leadership and education ---------- */
@@ -318,7 +322,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   .top { position: absolute; height: 64px; }
   .top .top-sh:first-child { display: none; }
   .top { justify-content: flex-end; }
-  .out a { padding: 7px 11px; font-size: 13.5px; }
   .wm { font-size: 16px; }
   .ln2 { padding-left: .7em; }
   .roles { position: static; width: auto; margin-top: 22px; font-size: 15.5px; }
@@ -350,6 +353,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   .meta { flex-direction: column; }
   .mail { font-size: 6.2vw; }
   .out { height: 52px; }
+  .out a { width: 44px; }
   .pill, .copy { height: 44px; }
   .chip { height: 44px; padding: 0 16px; }
 }
@@ -370,15 +374,15 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-education" viewBox="0 0 24 24"><path d="M2.5 9.2 12 4.8l9.5 4.4-9.5 4.4zM6.5 11.2v4.6c0 1.6 2.5 3.1 5.5 3.1s5.5-1.5 5.5-3.1v-4.6M21.5 9.2v5.3"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-education" viewBox="0 0 24 24"><path d="M2.5 9.2 12 4.8l9.5 4.4-9.5 4.4zM6.5 11.2v4.6c0 1.6 2.5 3.1 5.5 3.1s5.5-1.5 5.5-3.1v-4.6M21.5 9.2v5.3"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol><symbol id="s-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol><symbol id="s-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol><symbol id="s-mail" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></symbol></svg>
 
 <header class="top">
   <div class="top-sh"><a class="wm" href="#about" aria-label="Shourya Mehta, back to top"><span>Shourya Mehta</span></a></div>
   <div class="top-sh"><nav class="out" aria-label="Elsewhere">
     <span class="hl" aria-hidden="true"></span>
-    <a href="https://github.com/shourya0mehta">GitHub</a>
-    <a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a>
-    <a href="mailto:shourya0mehta@gmail.com">Email</a>
+    <a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a>
+    <a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a>
+    <a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a>
   </nav></div>
 </header>
 
@@ -421,7 +425,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   <section id="about" class="hero wrap" aria-label="About">
     <div class="hero-head">
       <h1 class="name"><span class="ln"><span>Shourya</span></span><span class="ln ln2"><span>Mehta</span></span></h1>
-      <p class="roles" data-fade style="--rd:260ms"><span>Member of Technical Staff at Seso</span><span>Information Science at Cornell</span></p>
+      <p class="roles" data-fade style="--rd:260ms"><span>Member of Technical Staff at Seso</span><span>Information&nbsp;Science and Global&nbsp;Development&nbsp;at&nbsp;Cornell</span></p>
     </div>
     <div class="intro" data-fade style="--rd:340ms">
       <p>At <a class="u" href="https://www.sesolabor.com/">Seso</a>, which makes visa and payroll software for farms, I build the billing platform and the evals for our payroll AI agent.</p>
@@ -461,7 +465,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
               <li>Promoted to Seso's youngest-ever Member of Technical Staff</li>
             </ul>
           </div>
-          <div class="go"><a class="chip" href="https://www.sesolabor.com/">sesolabor.com<span class="arr" aria-hidden="true">↗</span></a></div>
+          <div class="go"><a class="chip" href="https://www.sesolabor.com/">Seso<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
 
@@ -481,7 +485,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
             <li>Cut the agent's refusals of answerable questions from 3.1% to 0% by fixing 3 bugs my 84-question eval set caught</li>
             <li>Replaced a manual 8-hour satellite data import with a one-click job covered by 40 tests</li>
           </ul>
-          <div class="go"><a class="chip" href="https://pangeai.com/">pangeai.com<span class="arr" aria-hidden="true">↗</span></a></div>
+          <div class="go"><a class="chip" href="https://pangeai.com/">PangeAI<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
 
@@ -500,7 +504,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           <ul class="pts">
             <li>Built a PyTorch harness testing 7 methods, including my own meta-learning model, on 22 unseen regions</li>
           </ul>
-          <div class="go"><a class="chip" href="https://openreview.net/forum?id=BpQscPjdG9">Paper<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">GitHub<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://i-guide.io/">i-guide.io<span class="arr" aria-hidden="true">↗</span></a></div>
+          <div class="go"><a class="chip" href="https://openreview.net/forum?id=BpQscPjdG9">Paper<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">GitHub<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://i-guide.io/">I-GUIDE<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
 
@@ -519,14 +523,14 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           <ul class="pts">
             <li>Kept it running for 3 years through Google API changes, swapping out retired datasets before any of its 100+ users noticed</li>
           </ul>
-          <div class="go"><a class="chip" href="https://ee-shourya0mehta.projects.earthengine.app/view/farmplot-insight-advanced">Live app<span class="arr" aria-hidden="true">↗</span></a></div>
+          <div class="go"><a class="chip" href="https://ee-shourya0mehta.projects.earthengine.app/view/farmplot-insight-advanced">Live App<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://xia-soil-systems-lab-columbia.squarespace.com/">Xia Soil Systems Lab<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
 
       <li class="job" data-fold>
         <button class="row hov" type="button" aria-expanded="false" aria-controls="x-blast">
           <span class="tile full"><img src="assets/logos/blast.webp" alt="" width="44" height="44"></span>
-          <span class="co"><span class="co-n">Blast AI</span><span class="co-d">Remote</span></span>
+          <span class="co"><span class="co-n">Blast AI</span><span class="co-d">AI research lab</span></span>
           <span class="rl"><span class="r"><span class="r-t">Machine Learning Researcher and Project Lead</span><span class="r-d">Jun – Aug 2024</span></span></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
@@ -615,11 +619,35 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         </div>
       </li>
       <li data-fade>
+        <p class="venue"><b>AGU 2025</b>American Geophysical Union poster</p>
+        <div>
+          <a class="ptitle" href="https://drive.google.com/file/d/1JLz9pakbG1qZdf_Bp59WtAJVtnVspCWI/view">Evaluating the Predictive Skill of the Previous-Summer New Zealand SST Index for Snow Water Equivalent in the Western United States</a>
+          <p class="by"><b>Shourya Viren Mehta</b>, sole author</p>
+          <div class="go"><a class="chip" href="https://drive.google.com/file/d/1JLz9pakbG1qZdf_Bp59WtAJVtnVspCWI/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
+        </div>
+      </li>
+      <li data-fade>
         <p class="venue"><b>IEEE ICTC 2024</b>Information and Communication Technology Convergence</p>
         <div>
           <a class="ptitle" href="https://ieeexplore.ieee.org/document/10826785">Enhancing LLM Conversational Acuity Using Pragmatic Measures</a>
-          <p class="by"><b>Shourya Mehta</b> and 7 co-authors, equal contribution. Selected as 1 of 2 presenters.</p>
+          <p class="by"><b>Shourya Mehta</b> and 7 co-authors. Selected as 1 of 2 presenters.</p>
           <div class="go"><a class="chip" href="https://ieeexplore.ieee.org/document/10826785">IEEE Xplore<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/EpicGamer3386/LLM-Conversational-Acuity">Code<span class="arr" aria-hidden="true">↗</span></a></div>
+        </div>
+      </li>
+      <li data-fade>
+        <p class="venue"><b>AGU 2024</b>American Geophysical Union poster</p>
+        <div>
+          <a class="ptitle" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Human-Induced Hydrological Changes in Lake Beseka, East Africa: Evaluating the Role of Irrigation Using Remote Sensing and Modeling</a>
+          <p class="by">Wondwosen&nbsp;M.&nbsp;Seyoum, <b>Shourya&nbsp;Mehta</b>, Esayas&nbsp;Gebremichael. <span class="aff">Illinois State University.</span></p>
+          <div class="go"><a class="chip" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
+        </div>
+      </li>
+      <li data-fade>
+        <p class="venue"><b>AGU 2024</b>American Geophysical Union poster</p>
+        <div>
+          <a class="ptitle" href="https://drive.google.com/file/d/19AGCTRywHtQKSRyENi5FzP3o5bjCmGik/view">Effects of Diverse Corn Cropping Systems on the Soil Health via Shifts in Microbial Community Structure and Soil Characteristics</a>
+          <p class="by">Shabda&nbsp;Gajbhiye, <b>Shourya&nbsp;Mehta</b>, Alison&nbsp;J.&nbsp;Duff, Paul&nbsp;C.&nbsp;Stoy, Susanne&nbsp;Wiesner. <span class="aff">University of Wisconsin–Madison.</span></p>
+          <div class="go"><a class="chip" href="https://drive.google.com/file/d/19AGCTRywHtQKSRyENi5FzP3o5bjCmGik/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
     </ul>

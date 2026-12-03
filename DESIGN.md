@@ -40,6 +40,9 @@ Mona Sans (variable width and weight), self-hosted.
   between links), the wordmark pill that grows in once the big name scrolls away, the left rail, and the
   phone dock. All morph with `clip-path` or `transform`, so layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
+- **Profile icons**: the link pill shows GitHub, LinkedIn and email as filled marks from Bootstrap Icons
+  (MIT) in 36px round targets (44px on phones), each with an `aria-label`. The dark highlight turns into a
+  circle behind the icon you point at.
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
   Hovering inverts the row to ink. Rows fold into place from the top as they scroll in.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
