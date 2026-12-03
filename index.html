@@ -150,7 +150,8 @@ a:hover > .arr { transform: translate(2px, -2px); }
 button.row, a.row { cursor: pointer; }
 .tile { width: 44px; height: 44px; border-radius: 11px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--rule); display: grid; place-items: center; overflow: hidden; }
 .tile img { width: 66%; height: 66%; object-fit: contain; }
-.tile.full img { width: 100%; height: 100%; }
+.tile.full { background: none; box-shadow: none; overflow: visible; }
+.tile.full img { width: 100%; height: 100%; border-radius: inherit; }
 .co { display: flex; flex-direction: column; min-width: 0; }
 .co-n { font-size: 17px; font-weight: 620; letter-spacing: -.01em; line-height: 1.3; }
 .co-d { font-size: 14px; color: var(--muted); line-height: 1.4; transition: color var(--t-sm); }
@@ -169,6 +170,7 @@ button.row, a.row { cursor: pointer; }
   .row.hov:hover .co-d, .row.hov:hover .r-d { color: rgba(255, 255, 255, .6); }
   .row.hov:hover .r-t { color: rgba(255, 255, 255, .88); }
   .row.hov:hover .pm { color: #FFFFFF; }
+  .row.hov:hover .tile:not(.full) { box-shadow: none; }
 }
 .more { display: none; }
 .job.open .more { display: block; }
