@@ -268,7 +268,7 @@ html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
 .row.hov:hover .pm-arr { color: #FFFFFF; transform: translate(2px, -2px); }
 
 /* ---------- contact ---------- */
-.contact { padding-bottom: 140px; }
+.contact { padding-bottom: 40px; }
 .mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .mail { font-size: clamp(28px, 5.2vw, 70px); font-weight: 620; font-stretch: 110%; letter-spacing: -.05em; line-height: 1.05; background: linear-gradient(currentColor, currentColor) 0 96% / 0 3px no-repeat; transition: background-size var(--t-lg) var(--ease-out); }
 .mail:hover { background-size: 100% 3px; }
@@ -294,12 +294,30 @@ html.js [data-fade].in { opacity: 1; transform: none; }
 html.js .job[data-fold] { opacity: 0; transform: rotateX(-78deg); transition: transform var(--t-lg) var(--ease-out), opacity var(--t-md) var(--ease-out); transition-delay: var(--rd, 0ms); }
 html.js .job[data-fold].in { opacity: 1; transform: none; }
 
+/* ---------- frog ---------- */
+.frog-cv, .frog-sh { position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.frog-sh { z-index: 21; mix-blend-mode: multiply; }
+.frog-cv { z-index: 22; }
+.frog-hit { position: fixed; left: 0; top: 0; z-index: 22; display: none; }
+.frog-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.frog-say { position: fixed; left: 0; top: 0; z-index: 23; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px 16px 16px 5px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(14, 14, 16, .10), inset 0 0 0 1px var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .6; transform-origin: 0 100%; transition: opacity var(--t-xs) ease-out, scale var(--t-md) var(--spring); pointer-events: none; }
+.frog-say.on { opacity: 1; scale: 1; }
+.frog-cover { position: fixed; inset: 0; z-index: 58; background: var(--paper); pointer-events: none; transition: opacity .42s var(--ease-out); }
+.frog-cover.off { opacity: 0; }
+.frog-cover.quick { transition-duration: .16s; }
+.frog-pond { position: relative; height: 120px; margin-top: 18px; pointer-events: none; }
+.frog-pond::before { content: ""; position: absolute; left: 50%; top: 56%; width: min(72%, 440px); height: min(64px, 56%); border-radius: 50%; background: #E3F0FF; transform: translate(-50%, -50%); }
+.frog-pond::after { content: ""; position: absolute; left: calc(50% - min(19.8%, 121px) - 29px); top: calc(56% - 10px); width: 58px; height: 24px; border-radius: 50%; background: conic-gradient(from 104deg, #9AD9A8 0deg 332deg, transparent 332deg); animation: frog-pad 4.8s ease-in-out infinite; }
+@keyframes frog-pad { 50% { transform: translateY(1.5px); } }
+
+@media (prefers-reduced-motion: reduce) { .frog-say { transition: none; } .frog-pond::after { animation: none; } }
+
 /* ---------- layout breakpoints ---------- */
 @media (min-width: 1100px) { .dock { display: none !important; } }
 @media (max-width: 1099px) {
   .rail { display: none; }
   .dock { display: block; }
-  .contact { padding-bottom: 150px; }
+  .contact { padding-bottom: 96px; }
 }
 @media (max-width: 1239px) {
   .roles { position: static; width: auto; margin-top: 26px; }
@@ -700,6 +718,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a></nav>
       <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
     </div>
+    <div class="frog-pond" aria-hidden="true"></div>
   </section>
 </main>
 
@@ -967,6 +986,1097 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     .then(j => { if (j && j.current && typeof j.current.temperature_2m === "number") { temp = Math.round(j.current.temperature_2m) + "°F"; tick(); } })
     .catch(() => {});
 })();
+</script>
+<script>
+/* The frog: a small companion that wakes up on the hero, follows you down the page, reacts to what you open,
+   and naps in the pond at the bottom. Drawn on two fixed canvases: one for the frog and one for its shadow,
+   which multiplies with whatever it stands on. No limbs: every move is the body squashing, flipping, turning,
+   or growing a prop out of the top of its head (an umbrella, a propeller, a glider wing). */
+(() => {
+  "use strict";
+  const d = document, root = d.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  const eOutCubic = t => 1 - (1 - t) ** 3;
+  const eInOutCubic = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const eInOutSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
+  const eOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
+  const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[(Math.random() * arr.length) | 0];
+
+  const COL = { body: "#1EB85A", eye: "#0E0E10", drop: "#7CC8FF", pond: "#E3F0FF", ring: "#A9CCF5", pad: "#9AD9A8",
+    accent: "#FF5B1F", accentLite: "#FF8A57", accentDark: "#C9400C", accent2: "#FFC83D", stem: "#0E0E10" };
+  const B = { a: 0.5, b: 0.245, n: 2.6, bx: 0.24, br: 0.195, lift: -0.06, er: 0.098, ey: -0.17 };
+  const HGT = 0.59;   // height of the body as a share of its width
+
+  const GREETING = "Hi! I'll hop along while you scroll.";
+  const FACTS = {
+    "x-seso": "Fun fact: he moved Seso's finance team off spreadsheets in one week.",
+    "x-pange": "PangeAI's agent pulls answers out of 98 geospatial datasets.",
+    "x-iguide": "His NeurIPS workshop paper: the best crop model changes with how you split the map.",
+    "x-columbia": "This app has run for 3 years and outlived a few retired Google datasets.",
+    "x-blast": "He taught GPT to mimic people's personalities, then presented it in Korea.",
+    iso: "Isotherm bets on tomorrow's high temperature. Its forecast beats NOAA's by 18%.",
+    fg: "Fuel Gauge works out where a wildfire camera is pointing from a single photo.",
+    ky: "kymo tests websites by clicking around like a person. It checked this one.",
+    copy: "Copied. Go say hi!",
+  };
+
+  // ---------- layers ----------
+  const mk = (tag, cls) => { const el = d.createElement(tag); el.className = cls; el.setAttribute("aria-hidden", "true"); return el; };
+  const shCv = mk("canvas", "frog-sh"), cv = mk("canvas", "frog-cv"), say = mk("div", "frog-say"), hit = mk("div", "frog-hit");
+  d.body.append(shCv, cv, say, hit);
+  const sctx = shCv.getContext("2d"), ctx = cv.getContext("2d");
+  if (!ctx || !sctx) return;
+  // the canvases are a small box that travels with the frog, so each frame only repaints the area around it
+  let VW = 0, VH = 0, BW = 0, BH = 0, dpr = 1, boxX = null, boxY = null, drawn = true;
+  function sizeBox() {
+    const w = Math.min(VW, Math.ceil(s.S * 7)), h = Math.min(VH, Math.ceil(s.S * 7));
+    if (w === BW && h === BH) return;
+    BW = w; BH = h; boxX = boxY = null;
+    for (const c of [cv, shCv]) { c.width = Math.round(BW * dpr); c.height = Math.round(BH * dpr); c.style.width = `${BW}px`; c.style.height = `${BH}px`; }
+  }
+  function resize() { VW = innerWidth; VH = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); BW = BH = 0; sizeBox(); }
+  const S0 = () => clamp(VW * 0.034, 34, 52);
+
+  // ---------- perches: places on the page it can stand ----------
+  const ASC = new Map(), mctx = d.createElement("canvas").getContext("2d");
+  // how far the run's letters reach above the baseline, measured from their ink in the loaded web font
+  function inkTop(el, text) {
+    if (ASC.has(el)) return ASC.get(el);
+    const cs = getComputedStyle(el), fam = cs.fontFamily, first = fam.split(",")[0].trim();
+    mctx.font = `${cs.fontStyle} ${cs.fontWeight} 200px ${fam}`;
+    let a = mctx.measureText(text).actualBoundingBoxAscent / 200;
+    if (!(a > 0.3 && a < 0.8)) a = 0.53;
+    const v = a * parseFloat(cs.fontSize);
+    let loaded = true;
+    try { loaded = d.fonts.check(`${cs.fontWeight} 16px ${first}`); } catch { /* keep */ }
+    if (loaded) ASC.set(el, v);
+    return v;
+  }
+  let epoch = 0;
+  function remeasure() { ASC.clear(); epoch++; }
+  if (d.fonts) { d.fonts.ready.then(remeasure); d.fonts.addEventListener("loadingdone", remeasure); }
+  const FLAT = /[acegmnopqrsuvwxyz]/;   // lowercase letters with nothing rising above the x-height
+  function textPerch(el) {
+    if (!el) return null;
+    const walk = d.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node = null;
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.trim()) { node = walk.currentNode; break; }
+    if (!node) return null;
+    const t = node.nodeValue;
+    let run = null;
+    for (let i = 0; i < t.length;) {
+      if (!FLAT.test(t[i])) { i++; continue; }
+      let j = i;
+      while (j < t.length && FLAT.test(t[j])) j++;
+      if (j - i >= 2 && (!run || j - i >= run[1] - run[0])) run = [i, j];
+      i = j;
+    }
+    if (!run) return null;
+    const bl = d.createElement("span");
+    bl.className = "frog-bl"; bl.setAttribute("aria-hidden", "true");
+    node.parentNode.insertBefore(bl, node.nextSibling);
+    const range = d.createRange(), word = t.slice(run[0], run[1]);
+    let ep = -1, under = word;
+    const read = () => {
+      range.setStart(node, run[0]); range.setEnd(node, run[1]);
+      const r = range.getBoundingClientRect();
+      if (ep !== epoch) {   // it rests on the letters right under it, not the tallest one in the word
+        ep = epoch;
+        const cx = (r.left + r.right) / 2, half = S0() * 0.32;
+        let u = "";
+        for (let i = run[0]; i < run[1]; i++) {
+          range.setStart(node, i); range.setEnd(node, i + 1);
+          const q = range.getBoundingClientRect();
+          if (q.right > cx - half && q.left < cx + half) u += t[i];
+        }
+        under = u || word;
+      }
+      return { x0: r.left, x1: r.right, y: bl.getBoundingClientRect().top - inkTop(el, under) + 1 };
+    };
+    return {
+      kind: "text", el,
+      ok: () => el.offsetParent !== null,
+      pt() { const e = read(); return { x: (e.x0 + e.x1) / 2 + scrollX, y: e.y + scrollY }; },
+      surface() {
+        const e = read();
+        range.setStart(node, 0); range.setEnd(node, t.length);
+        const r = range.getBoundingClientRect();
+        return { x0: r.left + scrollX, x1: r.right + scrollX, y: e.y + scrollY, text: true };
+      },
+    };
+  }
+  function rectPerch(el, fx = 0.5, ok = () => true) {
+    if (!el) return null;
+    let rad = null;
+    return {
+      kind: "rect", el, ok,
+      pt() { const r = el.getBoundingClientRect(); return { x: r.left + r.width * fx + scrollX, y: r.top + scrollY }; },
+      surface() {
+        const r = el.getBoundingClientRect();
+        if (rad === null) rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+        return { x0: r.left + scrollX, x1: r.right + scrollX, y: r.top + scrollY, h: r.height, r: Math.min(rad, r.height / 2) };
+      },
+    };
+  }
+  function pondPerch(el) {
+    if (!el) return null;
+    const read = () => {
+      const r = el.getBoundingClientRect();
+      return { cx: r.left + r.width / 2 + scrollX, cy: r.top + r.height * 0.56 + scrollY, rx: Math.min(r.width * 0.36, 220), ry: Math.min(32, r.height * 0.28) };
+    };
+    return { kind: "pond", el, read, ok: () => true, pt() { const p = read(); return { x: p.cx + p.rx * 0.14, y: p.cy }; }, surface: () => null };
+  }
+  const stageEl = d.querySelector("#projects .stage"), tabsEl = d.querySelector("#projects .tabs"), stepsEl = d.querySelector("#projects .steps");
+  function stagePerch() {
+    if (!stageEl || !tabsEl) return null;
+    const gap = () => {
+      const st = stageEl.getBoundingClientRect(), tb = tabsEl.getBoundingClientRect();
+      const sp = stepsEl && stepsEl.offsetParent ? stepsEl.getBoundingClientRect() : null;
+      const x0 = tb.right + 24, x1 = (sp ? sp.left : st.right - 40) - 24;
+      return { x: (x0 + x1) / 2, ok: x1 - x0 > S0() * 1.6 };
+    };
+    return {
+      kind: "rect", el: stageEl,
+      ok: () => gap().ok,
+      pt() { const st = stageEl.getBoundingClientRect(); return { x: gap().x + scrollX, y: st.top + scrollY }; },
+      surface() { const st = stageEl.getBoundingClientRect(); return { x0: st.left + scrollX, x1: st.right + scrollX, y: st.top + scrollY, h: st.height, r: 30 }; },
+    };
+  }
+
+  const heroName = d.querySelector(".name .ln > span");
+  const hero = textPerch(heroName);
+  const tiles = new Map();
+  const follow = [];
+  const add = p => { if (p) follow.push(p); return p; };
+  add(hero);
+  d.querySelectorAll("main section").forEach(sec => {
+    if (sec.id === "about") return;
+    add(textPerch(sec.querySelector(".sec-h")));
+    sec.querySelectorAll(".job .row .tile").forEach(tile => {
+      const job = tile.closest(".job"), p = rectPerch(tile, 0.5, () => job.classList.contains("in") && tile.offsetParent !== null);
+      tiles.set(tile, p); add(p);
+    });
+    if (sec.id === "projects") add(stagePerch());
+    sec.querySelectorAll(".papers > li").forEach(li => add(rectPerch(li, 0.93, () => li.classList.contains("in"))));
+    if (sec.id === "contact") add(textPerch(sec.querySelector(".mail")));
+  });
+  const pond = pondPerch(d.querySelector(".frog-pond"));
+  const stageP = follow.find(p => p.el === stageEl) || null;
+  const projHead = follow.find(p => p.kind === "text" && p.el.closest("#projects")) || null;
+  const perchY = new Map();
+  function refreshPerches() { for (const p of follow) { try { perchY.set(p, p.pt().y); } catch { perchY.delete(p); } } }
+
+  // ---------- drawing (local units: body width = 1, origin at the middle of the base, y up) ----------
+  function frogShape(c, s) {
+    const f = s.flat, ct = Math.cos(s.turn), st = Math.sin(s.turn);
+    const wb = Math.sqrt(ct * ct + (0.78 * st) ** 2);   // a loaf is a little narrower front to back
+    const a = lerp(B.a, B.a * 1.6, f) * wb, b = lerp(B.b, B.b * 0.56, f), cy = b, k = 2 / B.n;
+    c.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const th = i / 64 * TAU, co = Math.cos(th), sn = Math.sin(th);
+      const u = a * Math.sign(co) * Math.abs(co) ** k, v = cy + b * Math.sign(sn) * Math.abs(sn) ** k;
+      if (i) c.lineTo(u, v); else c.moveTo(u, v);
+    }
+    c.closePath();
+    const bx = lerp(B.bx, B.bx * 1.3, f), r = B.br * lerp(1, 0.92, f), top = cy + b;
+    const by = lerp(top - r * 1.15, top + B.lift - r * 0.2, clamp(s.rise, 0, 1.3));
+    for (const side of [-1, 1]) { const x = side * bx * ct + 0.06 * st; c.moveTo(x + r, by); c.arc(x, by, r, 0, TAU); }
+    c.fill();
+    return { bx, by, r, top, ct, st };
+  }
+  function drawEyes(c, s, g) {
+    const er = B.er * lerp(1, 0.9, s.flat), lw = 0.036, ze = 0.06 + g.r * 0.78;
+    c.fillStyle = COL.eye; c.strokeStyle = COL.eye; c.lineCap = "round";
+    for (const side of [-1, 1]) {
+      const nz = Math.cos(s.turn + side * 0.38);   // how much this eye still faces us as the head turns
+      if (nz < 0.06) continue;
+      const ex = side * g.bx + s.gx * g.r * 0.3;
+      const x = ex * g.ct + ze * g.st, y = g.by + B.ey * g.r + s.gy * g.r * 0.22, r = er * s.eyeS;
+      c.save(); c.translate(x, y); c.scale(nz, 1);
+      if (s.happy > 0.5) { c.lineWidth = lw * 1.25; c.beginPath(); c.arc(0, -r * 0.62, r * 1.1, 0.45, Math.PI - 0.45); c.stroke(); }
+      else if (s.open < 0.16) { c.lineWidth = lw; c.beginPath(); c.moveTo(-r * 0.95, 0); c.lineTo(r * 0.95, 0); c.stroke(); }
+      else { c.beginPath(); c.ellipse(0, 0, r, Math.max(r * Math.min(1.3, s.open), lw * 0.55), 0, 0, TAU); c.fill(); }
+      c.restore();
+    }
+  }
+  function stem(c, from, to) { c.strokeStyle = COL.stem; c.lineWidth = 0.036; c.lineCap = "round"; c.beginPath(); c.moveTo(0, from); c.lineTo(0, to); c.stroke(); }
+  function drawUmbrella(c, s) {
+    const k = s.umb, grow = eOutCubic(clamp(k / 0.45, 0, 1)), top = 0.4 + 0.74 * grow;
+    stem(c, 0.38, top);
+    const o = eOutBack(clamp((k - 0.45) / 0.55, 0, 1));   // the canopy pops open
+    const w = lerp(0.07, 0.88, o) * grow, h = lerp(0.5, 0.42, o) * grow, base = top - h * 0.15;
+    if (w < 0.01) return;
+    const ribs = [-1, -0.62, 0, 0.62, 1].map(v => v * w), dip = 0.07 * o;
+    // panels between the ribs, alternating two oranges so it reads as a dome
+    for (let i = 0; i < ribs.length - 1; i++) {
+      const xa = ribs[i], xb = ribs[i + 1];
+      c.fillStyle = i % 2 ? COL.accentLite : COL.accent;
+      c.beginPath();
+      for (let j = 0; j <= 8; j++) { const al = j / 8 * Math.PI / 2; c.lineTo(xa * Math.sin(al), base + h * Math.cos(al)); }
+      c.quadraticCurveTo((xa + xb) / 2, base - dip * 2, xb, base);
+      for (let j = 8; j >= 0; j--) { const al = j / 8 * Math.PI / 2; c.lineTo(xb * Math.sin(al), base + h * Math.cos(al)); }
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = COL.stem; c.beginPath(); c.arc(0, base + h + 0.03, 0.03 * Math.max(0.4, o), 0, TAU); c.fill();
+  }
+  function drawPropeller(c, s) {
+    const k = s.prop, grow = eOutBack(clamp(k / 0.55, 0, 1)), top = 0.4 + 0.27 * grow;
+    stem(c, 0.38, top);
+    const L = 0.52 * eOutBack(clamp((k - 0.25) / 0.75, 0, 1)), hw = 0.075;
+    if (L < 0.02) return;
+    const fast = smooth(16, 34, s.spinV);
+    if (fast > 0.01) { c.fillStyle = `rgba(255, 140, 70, ${0.28 * fast})`; c.beginPath(); c.ellipse(0, top, L + hw, (L + hw) * 0.2, 0, 0, TAU); c.fill(); }
+    // two blades turning in the horizontal plane, seen from a little above; the far one first
+    const blades = [[s.spin, COL.accent], [s.spin + Math.PI, COL.accent2]].sort((p, q) => Math.sin(q[0]) - Math.sin(p[0]));
+    c.globalAlpha *= 1 - 0.55 * fast;
+    for (const [th, col] of blades) {
+      const ex = L * Math.cos(th), ey = L * Math.sin(th) * 0.2;
+      c.fillStyle = col; c.beginPath();
+      c.ellipse(ex / 2, top + ey / 2, Math.hypot(ex, ey) / 2 + hw * 0.6, hw * (0.55 + 0.45 * Math.abs(Math.sin(th))), Math.atan2(ey, ex || 1e-6), 0, TAU);
+      c.fill();
+    }
+    c.globalAlpha /= 1 - 0.55 * fast;
+    c.fillStyle = COL.stem; c.beginPath(); c.arc(0, top, 0.045 * Math.min(1, grow), 0, TAU); c.fill();
+  }
+  function drawGlider(c, s) {
+    // a little paraglider: an arched canopy of cells, lines running down to a knot above the head
+    const k = s.wing, grow = eOutCubic(clamp(k / 0.35, 0, 1)), knot = 0.4 + 0.2 * grow;
+    stem(c, 0.38, knot);
+    const o = eOutBack(clamp((k - 0.25) / 0.75, 0, 1));
+    if (o < 0.02) return;
+    const span = 1.12 * o, top = knot + 0.62 * Math.min(1, 0.35 + 0.65 * o), N = 7;
+    const mid = a => top - 0.3 * a * a * o, th = a => (0.07 + 0.09 * (1 - a * a)) * Math.min(1, 0.4 + 0.6 * o);
+    c.strokeStyle = "rgba(14, 14, 16, 0.55)"; c.lineWidth = 0.013;
+    c.beginPath();
+    for (const a of [-0.92, -0.5, -0.12, 0.12, 0.5, 0.92]) { c.moveTo(0, knot); c.lineTo(a * span, mid(a) - th(a) / 2); }
+    c.stroke();
+    for (let i = 0; i < N; i++) {
+      const a0 = -1 + 2 * i / N, a1 = -1 + 2 * (i + 1) / N;
+      c.fillStyle = i % 2 ? COL.accent2 : COL.accent;
+      c.beginPath();
+      for (let j = 0; j <= 4; j++) { const a = lerp(a0, a1, j / 4); c.lineTo(a * span, mid(a) + th(a) / 2); }
+      for (let j = 4; j >= 0; j--) { const a = lerp(a0, a1, j / 4); c.lineTo(a * span, mid(a) - th(a) / 2); }
+      c.closePath(); c.fill();
+    }
+  }
+  function drawFrog(c, s) {
+    const S = s.S;
+    c.save();
+    c.globalAlpha = s.alpha;
+    c.translate(s.x, s.y);
+    const pv = HGT * 0.45 * S * s.sy;
+    c.translate(0, -pv); c.rotate(s.rot); c.translate(0, pv);
+    c.scale(s.sx * S, -s.sy * S);
+    if (s.umb > 0.01) drawUmbrella(c, s);
+    if (s.prop > 0.01) drawPropeller(c, s);
+    if (s.wing > 0.01) drawGlider(c, s);
+    c.fillStyle = COL.body;
+    drawEyes(c, s, frogShape(c, s));
+    c.restore();
+  }
+  function castShadows(c, s, surfaces) {
+    const S = s.S, base = s.y, half = S * 0.55;
+    const under = surfaces.filter(f => f.y >= base - 1 && f.x1 > s.x - half && f.x0 < s.x + half).sort((p, q) => p.y - q.y);
+    const taken = [];
+    for (const f of under) {
+      const hgt = f.y - base, k = clamp(1 - hgt / (S * 2.4), 0, 1);
+      if (f.text) { taken.push([f.x0, f.x1]); continue; }
+      if (k <= 0.02) continue;
+      const rx = S * 0.5 * (0.6 + 0.4 * k), ry = Math.max(2.5, S * 0.085 * (0.6 + 0.4 * k)), cy = f.y + ry * 0.35;
+      let spans = [[Math.max(f.x0, s.x - rx), Math.min(f.x1, s.x + rx)]];
+      for (const [a0, a1] of taken) spans = spans.flatMap(([b0, b1]) => (a1 <= b0 || a0 >= b1 ? [[b0, b1]] : [[b0, a0], [a1, b1]].filter(([u0, u1]) => u1 - u0 > 0.5)));
+      if (!spans.length) continue;
+      c.save();
+      c.beginPath();
+      for (const [u0, u1] of spans) c.rect(u0, f.y, u1 - u0, f.h);
+      c.clip();
+      c.beginPath(); c.roundRect(f.x0, f.y, f.x1 - f.x0, f.h, f.r); c.clip();
+      const g = c.createRadialGradient(s.x, cy, 0, s.x, cy, rx), a = 0.34 * k;
+      g.addColorStop(0, `rgba(40, 42, 58, ${a})`); g.addColorStop(0.55, `rgba(40, 42, 58, ${a * 0.8})`); g.addColorStop(1, "rgba(40, 42, 58, 0)");
+      c.translate(0, cy); c.scale(1, ry / rx); c.translate(0, -cy);
+      c.fillStyle = g; c.beginPath(); c.arc(s.x, cy, rx, 0, TAU); c.fill();
+      c.restore();
+      taken.push([Math.max(f.x0, s.x - rx), Math.min(f.x1, s.x + rx)]);
+    }
+  }
+
+  // ---------- effects ----------
+  const fx = { p: [], rings: [], zs: [] };
+  function puff(x, y, S) { for (const dir of [-1, 1]) for (let i = 0; i < 2; i++) fx.p.push({ k: "puff", x: x + dir * S * 0.3, y, vx: dir * S * rand(0.9, 1.6), vy: -S * rand(0.1, 0.5), r: S * rand(0.028, 0.045), life: 0.32, max: 0.32, g: 0 }); }
+  function splash(x, y, S, n) { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rand(-1.1, 1.1), v = S * rand(1.8, 3.3); fx.p.push({ k: "drop", x: x + rand(-0.2, 0.2) * S, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: S * rand(0.03, 0.05), life: rand(0.4, 0.6), max: 0.6, g: S * 8 }); } }
+  function wind(x, y, S) { fx.p.push({ k: "wind", x: x + rand(-0.7, 0.7) * S, y: y + rand(0, 0.6) * S, vx: 0, vy: -S * rand(5, 8), r: S * rand(0.3, 0.6), life: 0.36, max: 0.36, g: 0 }); }
+  function ring(x, y, S, delay) { fx.rings.push({ x, y, S, t: -delay }); }
+  function zz(x, y, S) { fx.zs.push({ x, y, S, t: 0, dx: rand(-0.1, 0.25) }); }
+  function fxUpdate(dt) {
+    for (const p of fx.p) { p.vy += p.g * dt; if (p.k === "puff") p.vx *= 0.9; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+    fx.p = fx.p.filter(p => p.life > 0);
+    for (const r of fx.rings) r.t += dt;
+    fx.rings = fx.rings.filter(r => r.t < 1.2);
+    for (const z of fx.zs) z.t += dt;
+    fx.zs = fx.zs.filter(z => z.t < 2.2);
+  }
+  const fxBusy = () => fx.p.length || fx.rings.length || fx.zs.length;
+
+  // ---------- the frog ----------
+  const s = { x: 0, y: 0, S: 40, sx: 1, sy: 1, rot: 0, turn: 0, flat: 0, rise: 1, open: 1, happy: 0, gx: 0, gy: 0, eyeS: 1, sink: 0, alpha: 1,
+    umb: 0, prop: 0, wing: 0, spin: 0, spinV: 0 };
+  let anchor = null, cur = null, queue = [], floating = false, sinkV = 0, sleepT = 0, zAt = 0, sleeping = false, dozing = false;
+  let blinkAt = 2, blinkT = -1, gazeAt = 1, tg = [0, 0], idleAt = rand(9, 15), clock = 0, lastAct = 0, pointer = null;
+  const H = () => s.S * HGT;
+  const busy = () => !!cur || queue.length > 0;
+  function play(...acts) { queue.push(...acts); }
+  function cancel() {
+    if (cur && cur.end) cur.end();
+    cur = null; queue = []; hideSay();
+    Object.assign(s, { rot: 0, turn: 0, flat: 0, umb: 0, prop: 0, wing: 0, spinV: 0, sx: 1, sy: 1, happy: 0 });
+  }
+  function lookAt(x, y, amt = 1, dt = 1 / 60) {
+    const dx = (x - s.x) / (s.S * 2), dy = -(y - (s.y - H() * 0.6)) / (s.S * 2.6);
+    s.gx = lerp(s.gx, clamp(dx, -1, 1) * amt, ease(22, dt)); s.gy = lerp(s.gy, clamp(dy, -0.9, 0.9) * amt, ease(22, dt));
+  }
+  function land(target, power = 1) {
+    anchor = target;
+    if (target.kind === "pond") return enterWater();
+    if (power > 0.4) puff(s.x, s.y - 1, s.S);
+  }
+  function enterWater() {
+    floating = true; sleepT = 0; zAt = 3.2; s.sink = 0.05; sinkV = 2.4;
+    splash(s.x, s.y, s.S, 12);
+    for (const dl of [0, 0.2, 0.42]) ring(s.x, s.y, s.S, dl);
+  }
+  function leaveWater(quiet) {
+    if (!floating) return;
+    floating = false; s.sink = 0; sinkV = 0;
+    if (!quiet) { splash(s.x, s.y, s.S, 8); ring(s.x, s.y, s.S, 0); }
+  }
+  function syncAnchor() { if (anchor) { const p = anchor.pt(); s.x = p.x; s.y = p.y; } }
+  function settle(t, dir, amt = 0.28, wob = false) {
+    const k = Math.exp(-t / 0.11), w = Math.cos(TAU * t / 0.26);
+    s.sy = 1 - amt * k * w; s.sx = 1 + amt * 0.9 * k * w;
+    s.rot = 0.03 * dir * k * w + (wob ? 0.2 * dir * Math.exp(-t / 0.26) * Math.sin(TAU * t / 0.36) : 0);
+    s.rise = 1 + 0.12 * Math.exp(-t / 0.14) * Math.cos(TAU * t / 0.3);
+    s.open = t < 0.08 ? 0.5 : lerp(s.open, 1, ease(18, 1 / 60));
+    if (t > (wob ? 0.95 : 0.42)) { s.sy = s.sx = 1; s.rot = 0; s.rise = 1; s.open = 1; return true; }
+    return false;
+  }
+  function crouch(t, dir, x1, y1, dt, deep = 1) {
+    const p = clamp(t / 0.12, 0, 1), k = eOutCubic(p) * deep;
+    s.sy = lerp(1, 0.73, k); s.sx = lerp(1, 1.19, k); s.rot = -0.08 * dir * k; s.rise = lerp(1, 0.84, k);
+    lookAt(x1, y1 - H() * 0.4, 1, dt);
+    return p >= 1;
+  }
+
+  // ---------- moves ----------
+  const TRICKS = ["flip", "back", "twirl"];
+  let lastTrick = null, lastUp = null, lastDown = null;
+  function pickTrick(T) {
+    if (T < 0.4 || Math.random() > 0.4) return null;
+    const pool = TRICKS.concat(T > 0.6 ? ["twirl2"] : []).filter(k => k !== lastTrick);
+    return (lastTrick = pick(pool));
+  }
+  // a real jump: up to an apex above the start, then gravity; tricks ask for more air
+  function Hop(target, o = {}) {
+    let ph = 0, t = 0, x0, y0, x1, y1, Y1, T, v0, g, dir, trick, sink0, finish;
+    return {
+      name: "hop",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: Y1 } = target.pt()); y1 = Y1;
+        dir = Math.sign(x1 - x0) || (Math.random() < 0.5 ? -1 : 1);
+        g = s.S * 64;
+        const dx = Math.abs(x1 - x0), D = Y1 - y0;
+        const air = clear => { const h1 = D >= 0 ? clear : clear * 0.6 - D, h2 = h1 + D; return { h1, T: Math.sqrt(2 * h1 / g) + Math.sqrt(2 * Math.max(1, h2) / g) }; };
+        const clear0 = o.small ? H() * 0.85 : H() * (0.8 + Math.min(0.7, dx / (s.S * 10)));
+        let a = air(clear0);
+        trick = "trick" in o ? o.trick : o.small ? null : pickTrick(a.T);
+        if (trick) a = air(Math.max(clear0, H() * (trick === "twirl2" ? 2.5 : 2.1)));
+        T = a.T; v0 = Math.sqrt(2 * g * a.h1);
+        finish = trick ? pick(["stick", "stick", "wobble"]) : !o.small && Math.random() < 0.12 ? "wobble" : null;
+        sink0 = s.sink;
+      },
+      update(dt) {
+        t += dt;
+        if (ph === 0) {
+          const p = clamp(t / 0.12, 0, 1), k = eOutCubic(p);
+          s.sy = lerp(1, 0.72, k); s.sx = lerp(1, 1.2, k); s.rot = o.small ? 0 : -0.08 * dir * k; s.rise = lerp(1, 0.82, k);
+          if (floating) s.sink = lerp(sink0, 0.1, k);
+          if (o.happy) s.happy = k; else lookAt(x1, Y1 - H() * 0.4, 1, dt);
+          if (p >= 1) { ph = 1; t = 0; leaveWater(); }
+        } else if (ph === 1) {
+          const tt = Math.min(t, T), u = tt / T;
+          ({ x: x1, y: y1 } = target.pt());
+          s.x = lerp(x0, x1, u);
+          s.y = y0 - (v0 * tt - 0.5 * g * tt * tt) + (y1 - Y1) * u;
+          const vy = g * tt - v0, vn = clamp(Math.abs(vy) / (s.S * 22), 0, 1);
+          s.sy = lerp(s.sy, 1 + 0.24 * vn - 0.05 * (1 - vn), ease(30, dt)); s.sx = 1 / Math.pow(s.sy, 0.75);
+          s.rise = lerp(s.rise, vy < 0 ? 1.12 : 1, ease(16, dt));
+          const q = smooth(0.1 * T, 0.84 * T, tt), tuck = Math.sin(Math.PI * q);
+          if (trick === "flip" || trick === "back") {
+            // tuck into a ball and roll over: forward with the jump, or backwards against it
+            s.rot = (trick === "flip" ? dir : -dir) * TAU * q;
+            s.rise = lerp(1, 0.2, tuck); s.sx *= 1 - 0.14 * tuck; s.sy *= 1 + 0.08 * tuck;
+            s.happy = q > 0.06 && q < 0.94 ? 1 : 0;
+          } else if (trick === "twirl" || trick === "twirl2") {
+            s.turn = dir * TAU * (trick === "twirl2" ? 2 : 1) * q;   // spin around, showing its back halfway
+            s.rot = lerp(s.rot, 0.1 * dir * Math.sin(Math.PI * u), ease(20, dt));
+            s.open = 1.1;
+          } else {
+            s.rot = lerp(s.rot, o.small ? 0 : 0.14 * dir * Math.sin(Math.PI * u), ease(20, dt));
+            s.open = o.happy ? 1 : vy < 0 ? 1.15 : lerp(s.open, 1, ease(10, dt));
+            if (!o.happy) lookAt(x1, y1 - H() * 0.3, 1, dt);
+          }
+          if (t >= T) {
+            ph = 2; t = 0; s.x = x1; s.y = y1; s.rot = 0; s.turn = 0; s.rise = 1;
+            if (finish === "stick") s.happy = 1;
+            land(target, o.small ? 0.3 : (o.power || 1));
+          }
+        } else {
+          if (target.kind !== "pond") syncAnchor();
+          const done = settle(t, dir, o.small ? 0.2 : 0.28, finish === "wobble");
+          if (finish === "stick") { s.happy = t < 0.55 ? 1 : 0; const p = (t - 0.16) / 0.26; if (p > 0 && p < 1) s.sy *= 1 + 0.06 * Math.sin(Math.PI * p); }
+          else if (o.happy) s.happy = t < 0.3 ? 1 : 0;
+          if (done && (finish !== "stick" || t > 0.6)) { s.happy = 0; return true; }
+        }
+        return false;
+      },
+      end() { s.turn = 0; },
+    };
+  }
+  // flattens into a pancake and sails down in S-curves
+  function Pancake(target, entry) {
+    let ph = entry ? 3 : 0, t = 0, x0, y0, x1, y1, ya, xs, vy = 0, dir, sw = 0, speed = 0;
+    return {
+      name: "pancake",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1; ya = y0 - H() * 1.2;
+        if (entry) { s.flat = 1; ya = y0; xs = x0; }
+      },
+      update(dt) {
+        t += dt; ({ x: x1, y: y1 } = target.pt());
+        if (ph === 0) {
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+        } else if (ph === 1) {
+          const p = clamp(t / 0.28, 0, 1), k = eOutCubic(p);
+          s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.3, k); xs = s.x; s.rot = 0;
+          s.sy = lerp(1.24, 1, p); s.sx = 1 / Math.pow(s.sy, 0.7); s.open = 1.1;
+          if (p >= 1) { ph = 2; t = 0; }
+        } else if (ph === 2) {
+          const p = clamp(t / 0.22, 0, 1), k = eInOutCubic(p);
+          s.flat = k; s.sy = s.sx = 1; s.y = ya + H() * 0.05 * k; s.open = 1; lookAt(x1, y1, 0.6, dt);
+          if (p >= 1) { ph = 3; t = 0; ya = s.y; }
+        } else if (ph === 3) {
+          if (!speed) speed = clamp(Math.max(1, y1 - ya) / 1.4, H() * 2, H() * 14);
+          const total = Math.max(1, (y1 - H() * 0.9) - ya);
+          s.y += speed * dt; sw += dt;
+          const prog = clamp((s.y - ya) / total, 0, 1), amp = s.S * 0.42 * (1 - prog);
+          s.x = lerp(xs, x1, eInOutSine(prog)) + amp * Math.sin(TAU * sw / 1.15);
+          s.rot = 0.2 * Math.cos(TAU * sw / 1.15) * (1 - prog * 0.6);
+          lookAt(x1, y1, 0.6, dt);
+          if (s.y >= y1 - Math.max(H() * 0.9, speed * 0.24)) { ph = 4; t = 0; vy = speed; }
+        } else if (ph === 4) {
+          const p = clamp(t / 0.2, 0, 1);
+          s.flat = 1 - eInOutCubic(p); s.rot = lerp(s.rot, 0, ease(14, dt));
+          vy += H() * 14 * dt; s.y += vy * dt; s.x = lerp(s.x, x1, ease(12, dt));
+          s.sy = lerp(1, 1.16, p); s.sx = 1 / Math.pow(s.sy, 0.7);
+          if (s.y >= y1) { s.y = y1; s.x = x1; s.flat = 0; ph = 5; t = 0; land(target, 1.2); }
+        } else {
+          if (target.kind !== "pond") syncAnchor();
+          if (settle(t, dir)) return true;
+        }
+        return false;
+      },
+      end() { s.flat = 0; },
+    };
+  }
+  // shared by the umbrella and the glider: a lazy descent that swings under its canopy
+  function sway(main, amp, period, sw, k) { const off = amp * Math.sin(TAU * sw / period); return { x: main + off, rot: -off / (s.S * k) }; }
+  function Glider(target, entry) {
+    let ph = entry ? 2 : 0, t = 0, x0, y0, x1, y1, ya, xs, dir, sw = 0, speed = 0;
+    return {
+      name: "glider",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
+        ya = y0 - H() * 0.9; xs = x0;
+        if (entry) { s.wing = 1; ya = y0; }
+      },
+      update(dt) {
+        t += dt; ({ x: x1, y: y1 } = target.pt());
+        if (ph === 0) {
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+        } else if (ph === 1) {   // hop up while the wing unfolds
+          const p = clamp(t / 0.36, 0, 1), k = eOutCubic(p);
+          s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.25, k); xs = s.x; s.rot = lerp(s.rot, 0, ease(12, dt));
+          s.sy = lerp(1.2, 1, p); s.sx = 1 / Math.pow(s.sy, 0.7); s.open = 1.1;
+          s.wing = clamp(t / 0.36, 0, 1);
+          if (p >= 1) { ph = 2; t = 0; ya = s.y; }
+        } else if (ph === 2) {   // long S-curves down, banking into each turn
+          if (!speed) speed = clamp((y1 - ya) / 1.7, H() * 2.2, H() * 13);
+          s.wing = clamp(s.wing + dt * 3, 0, 1);
+          const total = Math.max(1, y1 - H() * 0.5 - ya);
+          s.y += speed * dt; sw += dt;
+          const prog = clamp((s.y - ya) / total, 0, 1), m = sway(lerp(xs, x1, eInOutSine(prog)), s.S * 0.95 * (1 - prog), 1.7, sw, 1.7);
+          s.x = m.x; s.rot = lerp(s.rot, clamp(m.rot, -0.45, 0.45), ease(8, dt));
+          s.sy = lerp(s.sy, 1.04, ease(6, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          lookAt(x1, y1, 0.6, dt);
+          if (prog >= 1) { ph = 3; t = 0; }
+        } else if (ph === 3) {   // flare, fold the wing, drop onto the perch
+          const p = clamp(t / 0.3, 0, 1);
+          s.y = lerp(s.y, y1, ease(16, dt)); s.x = lerp(s.x, x1, ease(14, dt)); s.rot = lerp(s.rot, 0, ease(14, dt));
+          s.wing = 1 - smooth(0.35, 1, p);
+          if (p >= 1) { s.y = y1; s.x = x1; s.wing = 0; ph = 4; t = 0; land(target, 0.7); }
+        } else {
+          if (target.kind !== "pond") syncAnchor();
+          if (settle(t, dir, 0.2)) return true;
+        }
+        return false;
+      },
+      end() { s.wing = 0; },
+    };
+  }
+  function Parachute(target, entry) {
+    let ph = entry ? 2 : 0, t = 0, x0, y0, x1, y1, ya, xs, dir, sw = 0, speed = 0;
+    return {
+      name: "parachute",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
+        ya = y0 - H() * 1.1; xs = x0;
+        if (entry) { s.umb = 1; ya = y0; }
+      },
+      update(dt) {
+        t += dt; ({ x: x1, y: y1 } = target.pt());
+        if (ph === 0) {
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+        } else if (ph === 1) {   // pop up; the umbrella shoots open at the top
+          const p = clamp(t / 0.36, 0, 1), k = eOutCubic(p);
+          s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.2, k); xs = s.x; s.rot = lerp(s.rot, 0, ease(12, dt));
+          s.umb = clamp((t - 0.04) / 0.42, 0, 1);
+          s.sy = lerp(1.18, 1, p); s.sx = 1 / Math.pow(s.sy, 0.7); s.gy = lerp(s.gy, 0.8, ease(10, dt));
+          if (p >= 1) { ph = 2; t = 0; ya = s.y; }
+        } else if (ph === 2) {   // drift down like a leaf
+          if (!speed) speed = clamp((y1 - ya) / 1.9, H() * 1.8, H() * 12);
+          s.umb = clamp(s.umb + dt * 2.5, 0, 1);
+          const total = Math.max(1, y1 - H() * 0.4 - ya);
+          s.y += speed * dt; sw += dt;
+          const prog = clamp((s.y - ya) / total, 0, 1), m = sway(lerp(xs, x1, eInOutSine(prog)), s.S * 0.5 * (1 - prog * 0.8), 1.5, sw, 2.2);
+          s.x = m.x; s.rot = lerp(s.rot, clamp(m.rot, -0.35, 0.35), ease(8, dt));
+          s.gy = lerp(s.gy, -0.3, ease(3, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
+          if (prog >= 1) { ph = 3; t = 0; }
+        } else if (ph === 3) {   // touch down and fold it up
+          const p = clamp(t / 0.36, 0, 1);
+          s.y = lerp(s.y, y1, ease(14, dt)); s.x = lerp(s.x, x1, ease(14, dt)); s.rot = lerp(s.rot, 0, ease(14, dt));
+          s.umb = 1 - smooth(0.35, 1, p);
+          if (p >= 1) { s.y = y1; s.x = x1; s.umb = 0; ph = 4; t = 0; land(target, 0.6); }
+        } else {
+          if (target.kind !== "pond") syncAnchor();
+          if (settle(t, dir, 0.2)) return true;
+        }
+        return false;
+      },
+      end() { s.umb = 0; },
+    };
+  }
+  // going up: an umbrella opens and a gust carries it, straight up first and then over
+  function Updraft(target, entry) {
+    let ph = entry ? 1 : 0, t = 0, x0, y0, x1, y1, T, dir, sw = 0, hover, pm;
+    return {
+      name: "updraft",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
+        T = clamp(Math.abs(y1 - y0) / (s.S * 8), 0.9, 1.8); pm = x0;
+        if (entry) s.umb = 1;
+      },
+      update(dt) {
+        t += dt; ({ x: x1, y: y1 } = target.pt());
+        if (ph === 0) {   // look up, the umbrella grows and pops open
+          s.gy = lerp(s.gy, 1, ease(14, dt)); s.gx = lerp(s.gx, 0, ease(14, dt));
+          s.umb = clamp(t / 0.5, 0, 1);
+          const pop = t > 0.28 && t < 0.52 ? Math.sin(Math.PI * (t - 0.28) / 0.24) : 0;
+          s.sy = 1 - 0.1 * pop; s.sx = 1 + 0.08 * pop;
+          if (floating) s.sink = lerp(s.sink, 0, ease(14, dt));
+          if (t >= 0.56) { ph = 1; t = 0; leaveWater(); x0 = s.x; y0 = s.y; pm = x0; }
+        } else if (ph === 1) {
+          const u = clamp(t / T, 0, 1);
+          sw += dt;
+          const main = lerp(x0, x1, smooth(0.25, 1, u)), m = sway(main, s.S * 0.3 * Math.sin(Math.PI * u), 1.3, sw, 2.2);
+          s.y = lerp(y0, y1 - H() * 0.9, eInOutSine(u));
+          s.x = m.x;
+          const vx = (main - pm) / Math.max(dt, 1e-3); pm = main;
+          s.rot = lerp(s.rot, clamp(m.rot + vx / (s.S * 12), -0.35, 0.35), ease(10, dt));
+          s.sy = lerp(s.sy, 1.06, ease(8, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          if (Math.random() < dt * 28) wind(s.x, s.y, s.S);
+          s.gy = lerp(s.gy, 0.2, ease(3, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
+          if (u >= 1) { ph = 2; t = 0; hover = s.y; }
+        } else if (ph === 2) {   // sink onto the perch and fold the umbrella
+          const p = clamp(t / 0.45, 0, 1);
+          s.y = lerp(hover, y1, eInOutCubic(p)); s.x = lerp(s.x, x1, ease(12, dt)); s.rot = lerp(s.rot, 0, ease(12, dt));
+          s.sy = lerp(s.sy, 1, ease(10, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          s.umb = 1 - smooth(0.6, 1, p);
+          if (p >= 1) { s.y = y1; s.x = x1; ph = 3; t = 0; land(target, 0.5); }
+        } else {
+          s.umb = lerp(s.umb, 0, ease(14, dt)); syncAnchor();
+          if (settle(t, dir, 0.18)) { s.umb = 0; return true; }
+        }
+        return false;
+      },
+      end() { s.umb = 0; },
+    };
+  }
+  // going up: a propeller sprouts out of its head, spins up, and lifts it
+  function Propel(target, entry) {
+    let ph = entry ? 1 : 0, t = 0, x0, y0, x1, y1, T, dir, hover, pm;
+    return {
+      name: "propel",
+      start() {
+        anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
+        T = clamp(Math.abs(y1 - y0) / (s.S * 11), 0.75, 1.4); pm = x0;
+        if (entry) { s.prop = 1; s.spinV = 42; }
+      },
+      update(dt) {
+        t += dt; ({ x: x1, y: y1 } = target.pt());
+        s.spin += s.spinV * dt;
+        if (ph === 0) {   // sprout, spin up, start to buzz
+          s.prop = clamp(t / 0.3, 0, 1);
+          s.spinV = lerp(0, 42, smooth(0.2, 0.6, t));
+          const buzz = smooth(0.3, 0.6, t);
+          s.rot = 0.035 * buzz * Math.sin(clock * 70);
+          s.sy = 1 - 0.06 * buzz; s.sx = 1 + 0.04 * buzz;
+          s.gy = lerp(s.gy, 1, ease(14, dt));
+          if (floating) s.sink = lerp(s.sink, 0, ease(14, dt));
+          if (t >= 0.62) { ph = 1; t = 0; leaveWater(); x0 = s.x; y0 = s.y; pm = x0; }
+        } else if (ph === 1) {   // lift off, leaning into the direction of travel
+          const u = clamp(t / T, 0, 1), main = lerp(x0, x1, smooth(0.15, 0.95, u));
+          s.y = lerp(y0, y1 - H() * 0.9, eInOutCubic(u)) + Math.sin(clock * 9) * s.S * 0.03;
+          s.x = main;
+          const vx = (main - pm) / Math.max(dt, 1e-3); pm = main;
+          s.rot = lerp(s.rot, clamp(vx / (s.S * 10), -0.3, 0.3), ease(8, dt)) + 0.015 * Math.sin(clock * 45);
+          s.sy = lerp(s.sy, 1.05, ease(8, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          s.gy = lerp(s.gy, 0, ease(4, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
+          if (u >= 1) { ph = 2; t = 0; hover = s.y; }
+        } else if (ph === 2) {   // ease down onto the perch as the blades slow
+          const p = clamp(t / 0.4, 0, 1);
+          s.y = lerp(hover, y1, eInOutCubic(p)); s.x = lerp(s.x, x1, ease(14, dt)); s.rot = lerp(s.rot, 0, ease(12, dt));
+          s.spinV = lerp(42, 14, p);
+          if (p >= 1) { s.y = y1; s.x = x1; ph = 3; t = 0; land(target, 0.5); }
+        } else {   // the blades wind down and it pops back in
+          syncAnchor();
+          s.spinV = lerp(s.spinV, 0, ease(6, dt));
+          s.prop = 1 - smooth(0.15, 0.4, t);
+          if (settle(t, dir, 0.2) && t > 0.42) { s.prop = 0; s.spinV = 0; return true; }
+        }
+        return false;
+      },
+      end() { s.prop = 0; s.spinV = 0; },
+    };
+  }
+  function Ribbit() {
+    let t = 0;
+    return {
+      name: "ribbit", stay: true,
+      update(dt) {
+        t += dt;
+        const pulse = k => (k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0), p = pulse((t - 0.05) / 0.3) + pulse((t - 0.45) / 0.3);
+        s.sx = 1 + 0.16 * p; s.sy = 1 - 0.09 * p; s.rise = 1 + 0.12 * p; s.happy = t > 0.05 && t < 0.8 ? 1 : 0;
+        if (t >= 0.95) { s.sx = s.sy = 1; s.rise = 1; s.happy = 0; return true; }
+        return false;
+      },
+    };
+  }
+  // turns its head one way, then the other
+  function LookAround() {
+    let t = 0;
+    const d0 = Math.random() < 0.5 ? -1 : 1, keys = [[0, 0], [0.3, d0 * 0.8], [0.95, d0 * 0.8], [1.3, -d0 * 0.65], [1.95, -d0 * 0.65], [2.25, 0]];
+    return {
+      name: "look", stay: true, idle: true,
+      update(dt) {
+        t += dt;
+        for (let i = 0; i < keys.length - 1; i++) {
+          const [ta, va] = keys[i], [tb, vb] = keys[i + 1];
+          if (t >= ta && t < tb) s.turn = lerp(va, vb, eInOutCubic((t - ta) / (tb - ta)));
+        }
+        s.gx = lerp(s.gx, 0, ease(10, dt)); s.gy = lerp(s.gy, 0.1, ease(10, dt));
+        if (t >= 2.25) { s.turn = 0; return true; }
+        return false;
+      },
+      end() { s.turn = 0; },
+    };
+  }
+  function Startle() {
+    let t = 0;
+    return {
+      name: "startle", stay: true,
+      update(dt) {
+        t += dt;
+        s.open = t < 0.5 ? 1.3 : lerp(s.open, 1, ease(8, dt));
+        s.rise = lerp(s.rise, 1.15, ease(20, dt));
+        const p = t < 0.3 ? Math.sin(Math.PI * t / 0.3) : 0;
+        s.sy = 1 + 0.18 * p; s.sx = 1 - 0.12 * p;
+        if (t >= 0.7) { s.sy = s.sx = 1; s.rise = 1; return true; }
+        return false;
+      },
+    };
+  }
+  function Talk(text, dur = 3) {
+    let t = 0;
+    return {
+      name: "talk", idle: true, stay: true,
+      start() { showSay(text); sleepT = 0; dozing = false; s.open = 1; },
+      update(dt) {
+        t += dt;
+        const on = t < 0.9, w = Math.sin(t * TAU * 5);
+        s.sy = on ? 1 + 0.03 * w : lerp(s.sy, 1, ease(10, dt)); s.sx = on ? 1 - 0.02 * w : lerp(s.sx, 1, ease(10, dt));
+        if (t >= dur || (t > 0.6 && !onScreen())) { hideSay(); return true; }   // nobody to talk to once it scrolls away
+        return false;
+      },
+      end() { hideSay(); },
+    };
+  }
+  function Wake() {
+    let t = 0;
+    return {
+      name: "wake", noBlink: true,
+      start() { sleeping = false; s.open = 0; s.rise = 0; s.gx = 0; s.gy = 0; s.happy = 0; },
+      update(dt) {
+        t += dt;
+        s.rise = t < 0.45 ? 0 : t < 0.78 ? 1.15 * eOutBack(clamp((t - 0.45) / 0.33, 0, 1)) : lerp(s.rise, 1, ease(10, dt));
+        if (t < 0.82) s.open = 0;
+        else if (t < 0.98) s.open = 0.35 * eOutCubic((t - 0.82) / 0.16);
+        else if (t < 1.1) s.open = 0.35 * (1 - eInOutCubic((t - 0.98) / 0.12));
+        else if (t < 1.3) s.open = 1.2 * eOutBack(clamp((t - 1.1) / 0.2, 0, 1));
+        else s.open = lerp(s.open, 1, ease(10, dt));
+        const pop = t > 0.45 && t < 0.8 ? Math.sin(Math.PI * (t - 0.45) / 0.35) : 0, pop2 = t > 1.1 && t < 1.5 ? Math.sin(Math.PI * (t - 1.1) / 0.4) : 0;
+        s.sy = 1 + 0.05 * pop + 0.06 * pop2 + (t < 0.45 ? 0.015 * Math.sin(t * TAU / 1.4) : 0); s.sx = 1 - 0.04 * (pop + pop2);
+        const g = t < 1.4 ? [0, 0] : t < 1.62 ? [-0.9, 0.1] : t < 1.84 ? [0.9, 0.1] : [0, 0];
+        s.gx = lerp(s.gx, g[0], ease(26, dt)); s.gy = lerp(s.gy, g[1], ease(26, dt));
+        return t >= 1.95;
+      },
+    };
+  }
+  function ZoomTo(target, S1, onStart, dur = 0.8) {
+    let t = 0, x0, y0, Sa;
+    return {
+      name: "zoom",
+      start() { anchor = null; x0 = s.x; y0 = s.y; Sa = s.S; if (onStart) onStart(); },
+      update(dt) {
+        t += dt;
+        const p = clamp(t / dur, 0, 1), k = eInOutCubic(p), pt = target.pt();
+        s.S = lerp(Sa, S1, k); s.x = lerp(x0, pt.x, k);
+        s.y = lerp(y0, pt.y, k) - Math.sin(Math.PI * k) * S1 * 1.4;
+        s.sy = 1 + 0.12 * Math.sin(Math.PI * k); s.sx = 1 / Math.pow(s.sy, 0.7);
+        lookAt(pt.x, pt.y, 0.4, dt);
+        if (p >= 1) { s.x = pt.x; s.y = pt.y; land(target, 0.6); return true; }
+        return false;
+      },
+    };
+  }
+  function Settle() { let t = 0; return { name: "settle", update(dt) { t += dt; syncAnchor(); return settle(t, 1, 0.22); } }; }
+
+  // ---------- speech ----------
+  let sayOn = false;
+  function showSay(text) { say.textContent = text; say.classList.add("on"); sayOn = true; }
+  function hideSay() { say.classList.remove("on"); sayOn = false; }
+
+  // ---------- getting around ----------
+  function upMove() { let m = pick([Updraft, Propel]); if (m === lastUp && Math.random() < 0.7) m = m === Updraft ? Propel : Updraft; return (lastUp = m); }
+  function downMove() {
+    const r = Math.random();
+    let m = r < 0.42 ? Glider : r < 0.78 ? Parachute : Pancake;
+    if (m === lastDown && Math.random() < 0.7) m = m === Glider ? Parachute : Glider;
+    return (lastDown = m);
+  }
+  function travelTo(target) {
+    if (!target) return;
+    const p = target.pt(), sy = scrollY, h = H();
+    dozing = false;
+    if (reduce) { leaveWater(true); anchor = target; s.x = p.x; s.y = p.y; if (target.kind === "pond") { floating = true; s.sink = 0.5; } return; }
+    // far away: come in from the nearest screen edge instead of crossing the whole page
+    let entry = 0;
+    if (s.y < sy - h * 2) { leaveWater(true); s.y = sy - h * 1.8; s.x = p.x - s.S * 1.2; anchor = null; entry = -1; }
+    else if (s.y > sy + VH + h * 2) { leaveWater(true); s.y = sy + VH + h * 1.8; s.x = p.x + s.S; anchor = null; entry = 1; }
+    const dy = p.y - s.y;
+    if (entry === -1) play(downMove()(target, true));
+    else if (entry === 1) play(upMove()(target, true));
+    else if (target.kind === "pond") play(dy > 260 ? downMove()(target) : Hop(target, { power: 1.2 }));
+    else if (dy < -110) play(upMove()(target));
+    else if (dy > 320) play(downMove()(target));
+    else play(Hop(target));
+  }
+  const inView = p => { if (!p || !p.ok()) return false; const y = p.pt().y; return y > scrollY + 70 && y < scrollY + VH - 40; };
+  function goTalk(target, text) {
+    cancel();
+    // say it from somewhere you can see: the perch asked for, else where it already is, else near where you are reading
+    if (!inView(target)) target = inView(anchor) ? anchor : pickPerch();
+    if (target && target !== anchor) travelTo(target);
+    if (text) play(Talk(text));
+  }
+  function pickPerch() {
+    const sy = scrollY;
+    if (pond && sy + VH >= root.scrollHeight - 8) return pond;
+    const line = sy + VH * 0.38;
+    let best = null, bd = 1e9;
+    for (const p of follow) {
+      if (!p.ok()) continue;
+      const y = p.pt().y;
+      if (y < sy + VH * 0.14 || y > sy + VH * 0.82) continue;
+      const dd = Math.abs(y - line);
+      if (dd < bd) { bd = dd; best = p; }
+    }
+    return best;
+  }
+  let paused = false, lastScroll = -1e9, offSince = null;
+  function evaluate() {
+    if (intro || paused || busy()) return;
+    const now = performance.now(), scrolling = now - lastScroll < 160;
+    const ay = anchor ? anchor.pt().y : null, vis = ay !== null && ay > scrollY + 4 && ay < scrollY + VH - 4;
+    if (vis) offSince = null; else if (offSince === null) offSince = now;
+    // ride along with the perch while you scroll; only chase if it has been out of view for a while
+    if (scrolling && (vis || now - offSince < 700)) return;
+    const target = pickPerch();
+    if (!target || target === anchor) return;
+    if (anchor && anchor.kind !== "pond" && anchor.ok() && ay > scrollY + VH * 0.16 && ay < scrollY + VH * 0.76 && target.kind !== "pond") return;
+    travelTo(target);
+  }
+
+  // ---------- per-frame ----------
+  const onScreen = () => s.y > scrollY - s.S * 3 && s.y < scrollY + VH + s.S * 3;
+  function rest(dt) {
+    syncAnchor();
+    if (sleeping) { s.open = 0; s.rise = lerp(s.rise, 0, ease(6, dt)); return; }
+    s.sx = lerp(s.sx, 1, ease(10, dt)); s.sy = lerp(s.sy, 1, ease(10, dt)); s.rot = lerp(s.rot, 0, ease(8, dt));
+    s.happy = lerp(s.happy, 0, ease(10, dt)); s.turn = lerp(s.turn, 0, ease(10, dt));
+    if (floating) { s.rise = lerp(s.rise, 1, ease(10, dt)); return; }
+    if (dozing) {
+      s.open = lerp(s.open, 0, ease(1.6, dt)); s.rise = lerp(s.rise, 0.45, ease(1.2, dt));
+      s.gx = lerp(s.gx, 0, ease(3, dt)); s.gy = lerp(s.gy, -0.4, ease(3, dt));
+      if (clock > zAt) { zAt = clock + 1.9; zz(s.x + s.S * 0.3, s.y - H() * 0.85, s.S); }
+      return;
+    }
+    s.rise = lerp(s.rise, 1, ease(10, dt)); s.open = lerp(s.open, 1, ease(10, dt));
+    gazeAt -= dt;
+    if (pointer && Math.hypot(pointer.x - s.x, pointer.y - s.y) < 420) tg = [clamp((pointer.x - s.x) / (s.S * 2), -1, 1), clamp(-(pointer.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
+    else if (gazeAt <= 0) { gazeAt = rand(1.4, 3.6); tg = Math.random() < 0.3 ? [0, 0] : [rand(-0.8, 0.8), rand(-0.3, 0.5)]; }
+    s.gx = lerp(s.gx, tg[0], ease(16, dt)); s.gy = lerp(s.gy, tg[1], ease(16, dt));
+    if (reduce || !onScreen()) return;
+    idleAt -= dt;
+    if (idleAt <= 0) {
+      idleAt = rand(9, 16);
+      const r = Math.random();
+      if (r < 0.3) play(Ribbit());
+      else if (r < 0.62) play(LookAround());
+      else if (r < 0.9 && anchor) play(Hop(anchor, { small: true, trick: pick(["twirl", "flip", "back"]) }));
+    }
+    if (clock - lastAct > 30) { dozing = true; zAt = clock + 1.4; }
+  }
+  function water(dt) {
+    if (cur && !cur.idle) return;
+    const peek = 0.5 + 0.02 * Math.sin(clock * TAU / 2.3);
+    sinkV += ((peek - s.sink) * 40 - sinkV * 7) * dt; s.sink += sinkV * dt;
+    if (cur) return;
+    sleepT += dt;
+    s.open = sleepT < 3 ? lerp(1, 0.35, smooth(0.9, 2.3, sleepT)) : lerp(s.open, 0, ease(6, dt));
+    s.gx = lerp(s.gx, 0, ease(4, dt)); s.gy = lerp(s.gy, -0.2, ease(4, dt));
+    if (sleepT > zAt) { zAt = sleepT + 1.7; zz(s.x + s.S * 0.32, s.y - s.S * 0.2, s.S); }
+    if (Math.random() < dt * 0.3) ring(s.x, s.y, s.S * 0.6, 0);
+  }
+  function step(dt) {
+    clock += dt;
+    if (!cur && queue.length) { cur = queue.shift(); if (cur.start) cur.start(); }
+    if (cur && cur.stay) syncAnchor();
+    if (cur) { if (cur.update(dt)) { if (cur.end) cur.end(); cur = null; if (!queue.length) setTimeout(evaluate, 60); } }
+    else rest(dt);
+    if (floating) water(dt);
+    blinkAt -= dt;
+    if (blinkAt <= 0 && blinkT < 0) { blinkT = 0; blinkAt = Math.random() < 0.18 ? 0.3 : rand(2.4, 5.2); }
+    if (blinkT >= 0) { blinkT += dt; if (blinkT > 0.15) blinkT = -1; }
+    fxUpdate(dt);
+  }
+  function renderState() {
+    const r = Object.assign({}, s), idle = !cur || cur.idle;
+    if (idle && !reduce && !floating && !sleeping) { const b = Math.sin(clock * TAU / (dozing ? 3.6 : 2.6)), a = dozing ? 0.04 : 0.025; r.sy *= 1 + a * b; r.sx *= 1 - a * 0.68 * b; }
+    if (!reduce && blinkT >= 0 && r.open > 0.5 && !(cur && cur.noBlink)) r.open *= 1 - Math.sin(Math.PI * clamp(blinkT / 0.15, 0, 1));
+    return r;
+  }
+  function draw() {
+    const ox = scrollX, oy = scrollY;
+    sizeBox();
+    const bx = Math.round(s.x - ox - BW / 2), by = Math.round(s.y - oy + s.sink * H() - BH * 0.62);
+    if (bx !== boxX || by !== boxY) { boxX = bx; boxY = by; cv.style.transform = shCv.style.transform = `translate3d(${bx}px, ${by}px, 0)`; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!onScreen() && !fxBusy()) {
+      if (drawn) { ctx.clearRect(0, 0, BW, BH); sctx.clearRect(0, 0, BW, BH); drawn = false; }
+      hit.style.display = "none";
+      if (sayOn) say.style.opacity = "0";
+      return;
+    }
+    drawn = true;
+    if (say.style.opacity) say.style.opacity = "";
+    ctx.clearRect(0, 0, BW, BH); sctx.clearRect(0, 0, BW, BH);
+    ctx.save(); ctx.translate(-ox - bx, -oy - by); sctx.save(); sctx.translate(-ox - bx, -oy - by);
+    for (const rg of fx.rings) {
+      if (rg.t < 0) continue;
+      const k = rg.t / 1.2, rx = rg.S * (0.3 + 1.2 * eOutCubic(k));
+      ctx.strokeStyle = COL.ring; ctx.globalAlpha = 1 - k; ctx.lineWidth = Math.max(1.2, rg.S * 0.03 * (1 - k * 0.6));
+      ctx.beginPath(); ctx.ellipse(rg.x, rg.y, rx, rx * 0.26, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (!floating) {
+      const surfaces = [];
+      for (const p of follow) {
+        const cy = perchY.get(p);
+        if (cy === undefined || cy < s.y - s.S || cy > s.y + s.S * 3 || !p.ok()) continue;
+        const f = p.surface();
+        if (f && f.y > s.y - 2 && f.y < s.y + s.S * 3) surfaces.push(f);
+      }
+      castShadows(sctx, s, surfaces);
+    }
+    for (const p of fx.p) {
+      if (p.k === "puff") { sctx.fillStyle = `rgba(40, 42, 58, ${0.22 * p.life / p.max})`; sctx.beginPath(); sctx.arc(p.x, p.y, p.r * (1 + (1 - p.life / p.max)), 0, TAU); sctx.fill(); }
+      else if (p.k === "wind") { ctx.strokeStyle = `rgba(14, 14, 16, ${0.2 * p.life / p.max})`; ctx.lineWidth = Math.max(1.2, s.S * 0.03); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + p.r); ctx.stroke(); }
+    }
+    const r = renderState();
+    if (floating || r.sink > 0.002) {
+      const wy = r.y; r.y = wy + r.sink * H();
+      ctx.save(); ctx.beginPath(); ctx.rect(ox - 10, wy, VW + 20, VH * 4); ctx.clip(); r.alpha = 0.16; drawFrog(ctx, r); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(ox - 10, oy - VH, VW + 20, wy - oy + VH); ctx.clip(); r.alpha = 1; drawFrog(ctx, r); ctx.restore();
+    } else drawFrog(ctx, r);
+    for (const p of fx.p) if (p.k === "drop") { ctx.fillStyle = COL.drop; ctx.globalAlpha = clamp(p.life / 0.25, 0, 1); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+    for (const z of fx.zs) {
+      const k = z.t / 2.2;
+      ctx.fillStyle = `rgba(105, 105, 115, ${Math.sin(Math.PI * k) * 0.9})`;
+      ctx.font = `600 ${Math.max(10, z.S * (0.18 + 0.1 * k))}px "Mona Sans", sans-serif`;
+      ctx.fillText("z", z.x + z.dx * z.S * k * 2 + Math.sin(k * 6) * z.S * 0.05, z.y - z.S * 0.7 * k);
+    }
+    ctx.restore(); sctx.restore();
+    // the speech bubble and the click target follow the frog
+    const fxs = s.x - ox, fys = s.y - oy + s.sink * H();
+    if (sayOn) {
+      let bx = fxs + s.S * 0.4, by = fys - H() * 1.15 - say.offsetHeight;
+      bx = clamp(bx, 10, VW - say.offsetWidth - 10); by = clamp(by, 84, VH - say.offsetHeight - 10);
+      say.style.translate = `${bx}px ${by}px`;
+    }
+    if (!cur && !intro) {
+      hit.style.display = "block";
+      hit.style.width = `${s.S * 1.1}px`; hit.style.height = `${H() * 1.15}px`;
+      hit.style.translate = `${fxs - s.S * 0.55}px ${fys - H() * 1.1}px`;
+    } else hit.style.display = "none";
+  }
+  let last = 0;
+  function loop(now) {
+    const dt = Math.min(1 / 30, (now - (last || now)) / 1000);
+    last = now;
+    if (!paused) { step(dt); draw(); }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- reacting to the page ----------
+  function activity() { lastAct = clock; if (dozing) { dozing = false; if (!busy()) play(Startle()); } }
+  hit.addEventListener("pointerdown", e => {
+    e.preventDefault(); e.stopPropagation();
+    activity();
+    if (busy()) return;
+    const here = anchor || { kind: "here", ok: () => true, pt: () => ({ x: s.x, y: s.y }) };
+    play(Hop(here, { small: true, happy: true, trick: Math.random() < 0.65 ? pick(["flip", "back", "twirl", "twirl2"]) : null }));
+  });
+  addEventListener("pointermove", e => { pointer = { x: e.clientX + scrollX, y: e.clientY + scrollY }; activity(); }, { passive: true });
+  addEventListener("keydown", activity, { passive: true });
+  addEventListener("pointerdown", activity, { passive: true });
+  d.addEventListener("mouseout", e => { if (!e.relatedTarget) pointer = null; });
+  d.querySelectorAll(".job .row[aria-controls]").forEach(btn => btn.addEventListener("click", () => {
+    setTimeout(() => {
+      if (intro || btn.getAttribute("aria-expanded") !== "true") return;
+      const tile = btn.querySelector(".tile"), text = FACTS[btn.getAttribute("aria-controls")];
+      goTalk(tiles.get(tile), text);
+    }, 80);
+  }));
+  if (stageEl) new MutationObserver(() => {
+    if (intro) return;
+    goTalk(stageP && stageP.ok() ? stageP : projHead, FACTS[stageEl.dataset.on]);
+  }).observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
+  const copyBtn = d.querySelector(".copy");
+  if (copyBtn) copyBtn.addEventListener("click", () => { if (!intro) goTalk(null, FACTS.copy); });
+  let evalT;
+  addEventListener("scroll", () => {
+    lastScroll = performance.now(); activity();
+    clearTimeout(evalT); evalT = setTimeout(evaluate, 190);
+  }, { passive: true });
+  setInterval(() => { refreshPerches(); evaluate(); }, 400);
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); remeasure(); if (!intro) s.S = S0(); syncAnchor(); refreshPerches(); }, 100); });
+
+  // ---------- the opening ----------
+  let intro = false, cover = null;
+  const introEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
+  function endIntroListeners() { introEvents.forEach(ev => removeEventListener(ev, finishIntro, true)); }
+  // the intro only touches the elements it needs (the name, the canvases, its cover), never <html> or <body>
+  const nameSpans = [...d.querySelectorAll(".name .ln > span")];
+  function holdName(on, fast) {
+    const dur = fast ? 260 : 420;
+    nameSpans.forEach((sp, i) => {
+      if (!on) sp.style.transition = `transform ${dur}ms cubic-bezier(0.16, 1, 0.3, 1) ${i ? (fast ? 30 : 60) : 0}ms`;
+      sp.style.transform = on ? "translateY(104%)" : "";
+    });
+    if (!on) setTimeout(() => nameSpans.forEach(sp => { sp.style.transition = ""; }), dur + 150);
+  }
+  function raise(on) { cv.style.zIndex = on ? "60" : ""; shCv.style.zIndex = on ? "59" : ""; }
+  function dropCover(quick) {
+    if (!cover) return;
+    const c = cover; cover = null;
+    if (quick) c.classList.add("quick");
+    c.classList.add("off");
+    setTimeout(() => { c.style.display = "none"; raise(false); }, quick ? 200 : 480);
+  }
+  function finishIntro() {
+    if (!intro) return;
+    intro = false; cancel(); sleeping = false;
+    Object.assign(s, { open: 1, rise: 1 });
+    holdName(false, true);
+    dropCover(true);
+    if (hero) play(ZoomTo(hero, S0(), null, 0.32), Settle());
+    endIntroListeners();
+  }
+  resize();
+  s.S = S0();
+  refreshPerches();
+  const canIntro = !reduce && hero && scrollY < 40 && !location.hash && (() => { try { if (sessionStorage.getItem("frog-intro")) return false; sessionStorage.setItem("frog-intro", "1"); return true; } catch { return false; } })();
+  if (canIntro) {
+    intro = true;
+    holdName(true); raise(true);
+    cover = mk("div", "frog-cover"); d.body.append(cover);
+    s.S = Math.min(VW * 0.5, VH * 0.46 / HGT * 0.62, 400);
+    s.x = scrollX + VW / 2; s.y = scrollY + VH * 0.5 + H() * 0.5;
+    s.open = 0; s.rise = 0; sleeping = true;
+    play(Wake(), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
+      name: "intro-end",
+      update() { intro = false; endIntroListeners(); return true; },
+    }, Settle(), Talk(GREETING, 3.2));
+    introEvents.forEach(ev => addEventListener(ev, finishIntro, { capture: true, passive: true }));
+    setTimeout(finishIntro, 5000);
+  } else {
+    const p = pickPerch() || hero;
+    if (p) { anchor = p; if (p.kind === "pond") { floating = true; s.sink = 0.5; } syncAnchor(); }
+  }
+
+  if (/[?&]frogdebug\b/.test(location.search)) {
+    const perch = i => (i === "pond" ? pond : follow[i]);
+    const MOVES = { hop: (t, o) => Hop(t, o || {}), pancake: (t, o) => Pancake(t, o), glider: (t, o) => Glider(t, o), parachute: (t, o) => Parachute(t, o),
+      updraft: (t, o) => Updraft(t, o), propel: (t, o) => Propel(t, o), ribbit: () => Ribbit(), look: () => LookAround(), startle: () => Startle(), talk: (t, o) => Talk(o || "Hello there, this is a test.") };
+    window.__frog = {
+      s,
+      info: () => ({ cur: cur && cur.name, q: queue.map(a => a.name), anchor: anchor && anchor.kind, anchorEl: anchor && anchor.el && (anchor.el.className || anchor.el.tagName), x: Math.round(s.x), y: Math.round(s.y), sy: scrollY, floating, intro, dozing, say: sayOn }),
+      perches: () => follow.map((p, i) => ({ i, kind: p.kind, el: p.el.className || p.el.tagName, ok: p.ok(), x: Math.round(p.pt().x), y: Math.round(p.pt().y) })),
+      pause(v) { paused = v; if (v) idleAt = 1e9; },
+      step(n, dt = 1 / 60) { for (let i = 0; i < n; i++) step(dt); draw(); },
+      place(i) { const t = perch(i); cancel(); leaveWater(true); fx.p = []; fx.rings = []; fx.zs = []; anchor = t; syncAnchor(); if (t.kind === "pond") { floating = true; s.sink = 0.5; sinkV = 0; } },
+      go(name, i, o) { const t = perch(i); cancel(); play(MOVES[name](t, o)); },
+      doze(v) { dozing = v; if (v) { zAt = clock + 0.5; } },
+    };
+  }
+  requestAnimationFrame(loop);
+})();
+
 </script>
 </body>
 </html>

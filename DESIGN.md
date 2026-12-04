@@ -60,9 +60,35 @@ Mona Sans (variable width and weight), self-hosted.
 - Logo marks: one short move, then back to rest. Nothing loops.
 - Reduced motion: entrances, reveals and logo moves are off; menus switch instantly.
 
+## The frog
+
+A small green companion (src/frog.js, inlined at build). One flat loaf with two eye bumps, dot eyes, no mouth,
+no limbs. Every move is the body squashing, flipping, turning, or growing a prop out of the top of its head.
+
+- **Where it stands**: hero name, section headings (on the real tops of the letters under it, measured from
+  the font's ink), row logo tiles, the project stage, paper rows, the contact email, and the pond under the
+  footer. It picks the perch nearest the reading line and rides along with it while you scroll.
+- **Getting around**: short trips are real jumps (gravity, apex above the start). About 40% of jumps with
+  enough air get a trick: front flip or backflip (tucks into a ball, happy eyes), a 3D spin that shows its
+  back, or a double spin; landings vary (stick it, wobble). Going up: an umbrella opens and a gust carries
+  it, or a propeller sprouts and lifts it. Long drops: a paraglider, the umbrella as a parachute, or a
+  pancake glide. Far away: it enters from the nearest screen edge with the prop already out.
+- **Idle**: blinks, follows the pointer with its eyes, breathes, ribbits, turns its head to look around,
+  hops in place with a trick, dozes off after 30 s with no input (z's), startles awake.
+- **Talks**: a white bubble with one fun fact when a row opens, a project tab changes, or the email is
+  copied. It goes somewhere visible first.
+- **Intro**: once per session, a close-up that opens its eyes, then flies to the name. Any input skips it
+  with a 0.3 s flight.
+- **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
+- **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
+  body changes after load.
+- **Reduced motion**: no intro, no idle moves, it moves between perches instantly.
+- **Debug**: `?frogdebug` exposes `window.__frog` (pause, step, place, go) for frame-by-frame review.
+
 ## Checked with kymo
 
 kymo 0.3.0 drove the page on desktop and phone (51 interactions): presses, hover, Tab, Escape, reduced
-motion, targets and layout shift. It ended with no findings. Fixes along the way: Escape now folds the side
+motion, targets and layout shift. It ended with no findings, and again after the frog went in (change mode:
+no new findings, no slower feedback). Fixes along the way: Escape now folds the side
 menu, the closed menus no longer swallow taps, a few transforms now respect reduced motion, and phone
 targets are at least 44px.
