@@ -20,7 +20,7 @@ list, and static rows of title, one line and an arrow.
 | `--rule` | `#EBEBEE` | hairlines and pill borders |
 | `--wash` | `#F4F4F6` | chips, open rows |
 | Isotherm | `#0B0B0C` | its panel |
-| Fuel Gauge | `#FF5B1F` | its panel, with `#160A04` text (6.3:1) |
+| Fuel Gauge | `#D4410B` | its panel, with white text (4.6:1). White on the brand `#FF5B1F` is only 3.1:1, so the panel is a notch deeper; secondary text stays fully white there |
 | kymo | `#2E46F0` | its panel, with white text (6.5:1) |
 
 ## Type
@@ -28,27 +28,35 @@ list, and static rows of title, one line and an arrow.
 Mona Sans (variable width and weight), self-hosted.
 
 - Name: weight 640, width 108%, tracking -0.048em, up to 188px, set as two lines. "Mehta" is pushed in by
-  1.86em of the name size, so the tail of the "y" always lands in the notch between "M" and "e". The intro
-  and the research titles hang off that same axis.
+  1.86em of the name size, so the tail of the "y" always lands in the notch between "M" and "e". The opening
+  line and the research titles hang off that same axis.
+- Opening line: weight 580, width 104%, 26 to 36px (25px on phones). Each thing named carries its logo as
+  an inline app-icon tile (1.1em, 27% corners) that stays on the same line as its word.
 - Section headings: weight 620, width 116%, 34 to 58px.
 - Project names: weight 640, width 114%, 40 to 64px.
-- Body: 16px, 1.6 line height. Intro 19px.
+- Body: 16px, 1.6 line height. Hero paragraph 19px.
 
 ## Components
 
-- **Floating pills**: the link pill (a dark highlight fades in on the first link you point at, then slides
-  between links), the wordmark pill that grows in once the big name scrolls away, the left rail, and the
-  phone dock. All morph with `clip-path` or `transform`, so layout never animates.
+- **Hero**: the name, roles, the opening line ("I build software for farms, weather markets, wildfire
+  cameras and web apps", with the Seso, Isotherm, Fuel Gauge and kymo tiles), one paragraph, then Email,
+  GitHub and LinkedIn as pill buttons. A tile jumps to its spot: Seso opens its Experience row, the others
+  open their project. There is no header: the links live in the hero and again in the footer.
+- **Floating pills**: the left rail and the phone dock. Both morph with `clip-path` or `transform`, so
+  layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
-- **Profile icons**: the link pill shows GitHub, LinkedIn and email as filled marks from Bootstrap Icons
-  (MIT) in 36px round targets (44px on phones), each with an `aria-label`. The dark highlight turns into a
-  circle behind the icon you point at.
+- **Profile icons**: GitHub, LinkedIn and email as filled marks from Bootstrap Icons (MIT), inside the hero
+  buttons (46px tall).
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
   Hovering inverts the row to ink. Rows fold into place from the top as they scroll in.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
-  project. The new panel slides in from the side it comes from, its screenshot opens from a thin slit,
-  and its mark plays once. Clicking the open tab plays the mark again.
+  project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
+  second, different one peeks out from behind it (Isotherm: dashboard, phone app behind; Fuel Gauge: live
+  camera view, coverage map behind; kymo: report, terminal run behind). The new panel slides in from the
+  side it comes from, the main screen rises into place and the second one slides up from behind it, and
+  its mark plays once. Clicking the open tab plays the mark again.
+- **Footer**: Ithaca time and temperature, GitHub, LinkedIn and Email, the kymo note, then the pond.
 - **Index rows**: opening unrolls the details from the top while everything below slides down by the same
   distance; closing is the same motion in reverse.
 
@@ -76,14 +84,15 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Getting around**: short trips are real jumps (gravity, apex above the start). About 40% of jumps with
   enough air get a trick: front flip or backflip (tucks into a ball, happy eyes), a 3D spin that shows its
   back, or a double spin; landings vary (stick it, wobble). Going up: an umbrella opens and a gust carries
-  it, or a propeller sprouts and lifts it. Long drops: a paraglider, the umbrella as a parachute, or a
+  it, or a propeller sprouts and lifts it. Long drops: a paraglider (a wide flat wing on two lines from its
+  shoulders, no stem, so it never reads as the umbrella), the umbrella as a parachute, or a
   pancake glide. Far away: it enters from the nearest screen edge with the prop already out.
 - **3D**: the body is a loaf with depth; turning moves the eye bumps and eyes around it. It turns its head
   to follow your pointer, faces the way it jumps or flies, turns toward its bubble, looks around after some
   landings, and watches stones and leaves at the pond.
 - **Idle**: blinks, breathes, ribbits, looks around, hops in place with a trick, dozes off after 30 s with
   no input (z's), startles awake. Rocking on a surface pivots on the bottom corner, so it never dips in.
-- **The pond**: an SVG scene (tree, pebbles, lily pads, a flower, reeds) under the contact links. Hold on
+- **The pond**: an SVG scene (tree, pebbles, lily pads, a flower, reeds) at the end of the footer. Hold on
   the water and let go to skip a stone: a power bar rises and falls, a full bar gives up to 9 skips, the
   best score is kept in localStorage. Tap the tree to shake it and drop a leaf. The frog watches both and
   cheers a good throw.
@@ -92,8 +101,10 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   heading while you click through rows (one row is open at a time). The fact is dropped if it moves on.
 - **Bubble placement**: above it if there is room, else beside it, else below; never over the frog, kept
   inside the screen, and it avoids covering the words the frog sits on. It keeps its side while it works.
-- **Intro**: once per session, a close-up that opens its eyes, then flies to the name. Any input skips it
-  with a 0.3 s flight.
+- **Intro**: once per session, a close-up on a blank page. It wakes, looks around, winks, and says "Hi!
+  Welcome to Shourya's portfolio." in a larger bubble while turning toward it. Then it flies to the name,
+  the name rises, the rest of the hero fades up and the four logos pop in one by one, and it says it will
+  hop along and to tap it when it is thinking. Any input skips it with a 0.3 s flight.
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.

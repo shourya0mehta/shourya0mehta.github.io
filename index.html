@@ -69,22 +69,10 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .wrap { width: min(1120px, 100% - 2 * var(--gut)); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- header ---------- */
-.top { position: fixed; inset: 0 0 auto 0; z-index: 30; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(var(--gut), calc((100% - 1120px) / 2)); pointer-events: none; }
-.top > * { pointer-events: auto; }
-.wm { display: block; height: 44px; padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: inset 0 0 0 1px var(--rule); font-size: 16px; font-weight: 640; font-stretch: 112%; letter-spacing: -.02em; line-height: 44px; clip-path: inset(0 100% 0 0 round 999px); visibility: hidden; transition: clip-path var(--t-md) var(--ease-out), visibility 0s linear var(--t-md); }
-.wm span { display: block; opacity: 0; transform: translateX(-8px); transition: opacity var(--t-xs), transform var(--t-md) var(--ease-out); }
-.top.wm-on .wm { clip-path: inset(0 0 0 0 round 999px); visibility: visible; transition: clip-path var(--t-lg) var(--spring), visibility 0s; }
-.top.wm-on .wm span { opacity: 1; transform: none; transition: opacity var(--t-sm) 80ms, transform var(--t-md) var(--ease-out) 60ms; }
-.top-sh { filter: drop-shadow(0 8px 14px rgba(14, 14, 16, .1)); }
-.out { position: relative; display: flex; height: 44px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: inset 0 0 0 1px var(--rule); }
-.out .hl { position: absolute; inset: 4px; border-radius: 999px; background: var(--ink); opacity: 0; transition: clip-path var(--t-md) var(--spring), opacity var(--t-sm) var(--ease-out); pointer-events: none; }
-.out .hl.on { opacity: 1; }
-.out a { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; border-radius: 999px; transition: color var(--t-sm); }
+/* ---------- icons ---------- */
 .si { width: 18px; height: 18px; fill: currentColor; }
 .si-li { width: 16.5px; height: 16.5px; }
 .si-mail { width: 18.5px; height: 18.5px; }
-.out a.on { color: #FFFFFF; }
 
 /* ---------- side rail (desktop) ---------- */
 .rail { position: fixed; left: 28px; top: 50%; z-index: 25; transform: translateY(-50%); }
@@ -130,7 +118,7 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .dock[data-open="true"] .dock-chev { transform: rotate(180deg); }
 
 /* ---------- hero ---------- */
-.hero { padding-top: clamp(112px, 16vh, 164px); }
+.hero { padding-top: clamp(96px, 14vh, 150px); }
 .hero-head { position: relative; }
 .name { margin: 0; font-size: var(--ns); font-weight: 640; font-stretch: 108%; letter-spacing: -.048em; line-height: .86; }
 .ln { display: block; overflow: hidden; padding: .03em .04em .24em 0; margin-bottom: -.24em; }
@@ -140,7 +128,23 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .roles span { display: block; }
 .intro { margin-top: clamp(44px, 7vh, 76px); padding-left: var(--axis); }
 .intro p { max-width: 36em; margin: 0 0 14px; font-size: 19px; line-height: 1.55; color: var(--ink-2); }
-.intro p:last-child { margin-bottom: 0; }
+.intro p:last-of-type { margin-bottom: 0; }
+/* the opening line names what he builds, each with its logo; a logo jumps to that spot on the page */
+.intro .lede { max-width: 18.5em; margin: 0 0 20px; font-size: clamp(26px, 2.55vw, 36px); font-weight: 580; font-stretch: 104%; letter-spacing: -.03em; line-height: 1.26; color: var(--ink); text-wrap: pretty; }
+.nw { white-space: nowrap; }
+.mk { position: relative; display: inline-block; width: 1.1em; height: 1.1em; margin-right: .06em; border-radius: 27%; box-shadow: 0 7px 14px -9px rgba(14, 14, 16, .55); vertical-align: -.2em; transition: transform var(--t-md) var(--spring); -webkit-tap-highlight-color: transparent; }
+.mk img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.mk::after { content: ""; position: absolute; inset: -7px; }
+.mk:hover { transform: translateY(-3px) rotate(-7deg); }
+.mk:active { transform: scale(.92); }
+.reach { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 17px; border-radius: 999px; background: var(--ink); color: #FFFFFF; font-size: 15.5px; font-weight: 580; transition: transform var(--t-sm) var(--ease-out), background-color var(--t-sm); }
+.btn:hover { background: #2A2A30; }
+.btn:active { transform: scale(.97); }
+.btn.ghost { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.btn.ghost:hover { background: var(--wash); }
+.btn .si { width: 17px; height: 17px; }
+.btn .si-li { width: 15.5px; height: 15.5px; }
 
 /* ---------- sections ---------- */
 .sec { margin-top: clamp(104px, 14vh, 160px); scroll-margin-top: 96px; }
@@ -202,7 +206,7 @@ button.row, a.row { cursor: pointer; }
 .step:active { transform: scale(.94); }
 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .stage { position: relative; display: grid; height: clamp(520px, calc(100vh - 230px), 620px); border-radius: 30px; overflow: hidden; background: #0B0B0C; transition: background-color var(--t-lg) var(--ease-io); touch-action: pan-y; isolation: isolate; }
-.stage[data-on="fg"] { background: #FF5B1F; }
+.stage[data-on="fg"] { background: #D4410B; }
 .stage[data-on="ky"] { background: #2E46F0; }
 .world { --fg: #FFFFFF; --fg-2: rgba(255, 255, 255, .7); grid-area: 1 / 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); color: var(--fg); visibility: hidden; opacity: 0; }
 .world.is-on { visibility: visible; opacity: 1; }
@@ -210,7 +214,7 @@ button.row, a.row { cursor: pointer; }
 .world.is-in { animation: w-in 440ms var(--ease-out) both; }
 @keyframes w-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
 @keyframes w-out { from { opacity: 1; } to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -18px)); } }
-.w-fg { --fg: #160A04; --fg-2: rgba(22, 10, 4, .86); }
+.w-fg { --fg-2: #FFFFFF; }   /* white passes 4.6:1 on this orange only at full strength */
 .w-ky { --fg-2: rgba(255, 255, 255, .88); }
 .w-copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(30px, 3.6vw, 52px); min-width: 0; }
 .mark { display: grid; place-items: center; width: 104px; height: 104px; padding: 0; border: 0; border-radius: 26px; background: #FFFFFF; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 34px -20px rgba(0, 0, 0, .6); transition: transform var(--t-md) var(--ease-out); -webkit-tap-highlight-color: transparent; }
@@ -226,16 +230,18 @@ button.row, a.row { cursor: pointer; }
 .pill.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg-2); }
 .pill.ghost:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); }
 .world :focus-visible { outline-color: var(--fg); }
-.w-fg .pill:not(.ghost) { color: #FF5B1F; }
+.w-fg .pill:not(.ghost) { color: #D4410B; }
 .w-ky .pill:not(.ghost) { color: #2E46F0; }
 .w-shot { position: relative; margin: 0; min-width: 0; }
-.w-clip { position: absolute; overflow: hidden; border-radius: 16px; box-shadow: 0 40px 80px -36px rgba(0, 0, 0, .6); }
+/* two real screens per project: the main one bleeds off the right and bottom, a second one peeks out from behind it */
+.w-clip { position: absolute; overflow: hidden; border-radius: 18px; }
 .w-clip img { width: 100%; height: auto; }
-.w-iso .w-clip { width: min(380px, 78%); right: 8%; top: 50%; transform: translateY(-50%); }
-.w-fg .w-clip { width: 132%; left: 2%; bottom: -14%; border-radius: 18px; }
-.w-ky .w-clip { width: min(520px, 92%); right: 6%; top: 50%; transform: translateY(-50%); border-radius: 18px; }
-html.js .world .w-clip { clip-path: inset(0 50% 0 50% round 16px); transition: clip-path var(--t-md) var(--ease-out) 80ms; }
-html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
+.w-main { z-index: 2; width: 132%; left: 2%; bottom: -14%; box-shadow: 0 -12px 30px -20px rgba(0, 0, 0, .55), 0 40px 80px -36px rgba(0, 0, 0, .6); }
+.w-peek { z-index: 1; width: 108%; left: 18%; top: 5%; border-radius: 16px; box-shadow: 0 16px 36px -24px rgba(0, 0, 0, .5); }
+.w-iso .w-peek { width: 31%; left: auto; right: 6%; top: 4%; border-radius: 26px; }
+html.js .world .w-clip { opacity: 0; transform: translateY(20px); transition: opacity var(--t-md) var(--ease-out) 40ms, transform var(--t-md) var(--ease-out) 40ms; }
+html.js .world .w-peek { transform: translateY(72px); transition-delay: 130ms; }   /* 130 + 320 stays under 500ms */
+html.js .world.seen .w-clip { opacity: 1; transform: none; }
 
 /* mark motion: one short move each, then back to rest */
 .iso circle { transform-box: fill-box; transform-origin: center; }
@@ -245,9 +251,6 @@ html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
 .fg.play .needle { animation: fg var(--t-lg) var(--ease-out) both; }
 @keyframes fg { 0% { transform: rotate(0); } 28% { transform: rotate(-16deg); } 64% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
 .ky .mc { transition: none; }
-.gp img { transform-origin: 50% 90%; }
-.gp.play img { animation: sway var(--t-lg) var(--ease-io) both; }
-@keyframes sway { 0% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 64% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
 
 /* ---------- research ---------- */
 .papers > li { display: grid; grid-template-columns: var(--axis) minmax(0, 1fr); padding: 26px 0 28px; border-top: 1px solid var(--rule); }
@@ -273,20 +276,10 @@ html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
 .row.hov:hover .pm-arr { color: #FFFFFF; transform: translate(2px, -2px); }
 
 /* ---------- contact ---------- */
-.contact { padding-bottom: 40px; }
-.mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
-.mail { font-size: clamp(28px, 5.2vw, 70px); font-weight: 620; font-stretch: 110%; letter-spacing: -.05em; line-height: 1.05; background: linear-gradient(currentColor, currentColor) 0 96% / 0 3px no-repeat; transition: background-size var(--t-lg) var(--ease-out); }
-.mail:hover { background-size: 100% 3px; }
-.copy { position: relative; display: inline-grid; height: 42px; min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--wash); font-size: 14.5px; font-weight: 560; cursor: pointer; overflow: hidden; transition: background-color var(--t-sm); }
-.copy:hover { background: #E9E9ED; }
-.copy > span { grid-area: 1 / 1; align-self: center; transition: transform var(--t-md) var(--ease-out), opacity var(--t-sm); }
-.copy .c2 { transform: translateY(120%); opacity: 0; }
-.copy[data-done="true"] { background: var(--ink); color: #fff; }
-.copy[data-done="true"] .c1 { transform: translateY(-120%); opacity: 0; }
-.copy[data-done="true"] .c2 { transform: none; opacity: 1; }
-.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
-.meta nav { display: none; gap: 22px; }
-.meta a { padding: 12px 0; margin: -12px 0; transition: color var(--t-sm); }
+.foot { padding-bottom: 40px; }
+.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: clamp(72px, 10vw, 120px); padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
+.meta nav { display: flex; gap: 22px; }
+.meta a { padding: 12px 6px; margin: -12px -6px; transition: color var(--t-sm); }
 .meta a:hover { color: var(--ink); }
 .now { font-variant-numeric: tabular-nums; }
 
@@ -308,6 +301,7 @@ body { position: relative; }
 .frog-hit { position: absolute; left: 0; top: 0; z-index: 22; display: none; pointer-events: auto; }
 .frog-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 .frog-say { position: absolute; left: 0; top: 0; z-index: 23; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(14, 14, 16, .10), inset 0 0 0 1px var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .6; transform-origin: 0 100%; transition: opacity var(--t-xs) ease-out, scale var(--t-md) var(--spring); pointer-events: none; }
+.frog-say.big { max-width: min(310px, calc(100vw - 32px)); text-wrap: balance; padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
 .frog-say[data-c="bl"] { border-bottom-left-radius: 5px; transform-origin: 0 100%; }
 .frog-say[data-c="br"] { border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
 .frog-say[data-c="tl"] { border-top-left-radius: 5px; transform-origin: 0 0; }
@@ -364,7 +358,7 @@ body { position: relative; }
 @media (max-width: 1099px) {
   .rail { display: none; }
   .dock { display: block; }
-  .contact { padding-bottom: 96px; }
+  .foot { padding-bottom: 104px; }
 }
 @media (max-width: 1239px) {
   .roles { position: static; width: auto; margin-top: 26px; }
@@ -374,24 +368,22 @@ body { position: relative; }
   .stage { height: auto; }
   .world { grid-template-columns: 1fr; align-content: start; }
   .w-name { margin-top: 26px; padding-top: 0; }
-  .w-shot { padding: 0 clamp(22px, 5vw, 40px) clamp(22px, 5vw, 40px); }
-  .world .w-clip { position: relative; inset: auto; transform: none; width: 100%; }
-  .w-iso .w-clip { max-width: 420px; }
-  .w-fg .w-shot { padding-right: 0; }
-  .w-fg .w-clip { width: 118%; border-radius: 14px; }
+  .w-shot { aspect-ratio: 1 / .92; max-height: 560px; margin-top: 30px; }
+  .w-main { width: 112%; left: clamp(22px, 5vw, 40px); bottom: -10%; border-radius: 14px; }
+  .w-peek { width: 96%; left: calc(clamp(22px, 5vw, 40px) + 14%); top: 0; border-radius: 12px; }
+  .w-iso .w-peek { width: 30%; left: auto; right: 7%; top: 0; border-radius: 20px; }
 }
 @media (max-width: 719px) {
   :root { --ns: 22.5vw; --axis: 0px; }
   .name { line-height: .9; }
   body { font-size: 15.5px; }
-  .top { position: absolute; height: 64px; }
-  .top .top-sh:first-child { display: none; }
-  .top { justify-content: flex-end; }
-  .wm { font-size: 16px; }
   .ln2 { padding-left: .7em; }
   .roles { position: static; width: auto; margin-top: 22px; font-size: 15.5px; }
   .intro { margin-top: 18px; }
   .intro p { font-size: 17px; }
+  .intro .lede { font-size: 25px; }
+  .reach { gap: 8px; }
+  .btn { height: 46px; padding: 0 15px 0 13px; gap: 8px; font-size: 15px; }
   .row { grid-template-columns: 40px minmax(0, 1fr) 16px; column-gap: 14px; align-items: start; padding: 14px 14px; width: calc(100% + 28px); margin: 0 -14px; }
   .tile { width: 40px; height: 40px; }
   .rl { grid-column: 2; grid-template-columns: 1fr; row-gap: 0; margin-top: 6px; }
@@ -416,12 +408,8 @@ body { position: relative; }
   .tab { flex: 1; justify-content: center; gap: 6px; height: 44px; padding: 0 8px 0 4px; font-size: 13.5px; }
   .tab-mk { width: 26px; height: 26px; }
   .tab-mk img { width: 17px; height: 17px; }
-  .meta nav { display: flex; }
   .meta { flex-direction: column; }
-  .mail { font-size: 6.2vw; }
-  .out { height: 52px; }
-  .out a { width: 44px; }
-  .pill, .copy { height: 44px; }
+  .pill { height: 44px; }
   .chip { height: 44px; padding: 0 16px; }
 }
 @media (max-width: 899px) and (min-width: 720px) {
@@ -429,11 +417,12 @@ body { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.js .name .ln > span, html.js [data-fade], html.js .job[data-fold] { transform: none; opacity: 1; transition: none; }
-  html.js .world .w-clip { clip-path: none; transition: none; }
+  html.js .world .w-clip { opacity: 1; transform: none; transition: none; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
-  .iso.play circle, .fg.play .needle, .gp.play img { animation: none; }
-  .rail-surface, .rail .tag, .rail .dot, .dock-surface, .dock-list, .out .hl, .wm, .wm span, .pm::before, .pm::after, .copy > span, .mark, .dock-chev, .pill, .arr, .pm-arr { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .iso.play circle, .fg.play .needle { animation: none; }
+  .rail-surface, .rail .tag, .rail .dot, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .mk, .btn, .dock-chev, .pill, .arr, .pm-arr { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .mk:hover, .mk:active { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -443,15 +432,6 @@ body { position: relative; }
 <a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol><symbol id="s-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol><symbol id="s-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol><symbol id="s-mail" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></symbol></svg>
 
-<header class="top">
-  <div class="top-sh"><a class="wm" href="#about" aria-label="Shourya Mehta, back to top"><span>Shourya Mehta</span></a></div>
-  <div class="top-sh"><nav class="out" aria-label="Elsewhere">
-    <span class="hl" aria-hidden="true"></span>
-    <a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a>
-    <a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a>
-    <a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a>
-  </nav></div>
-</header>
 
 <nav class="rail" aria-label="Sections">
   <div class="rail-in">
@@ -463,7 +443,6 @@ body { position: relative; }
       <li><a href="#projects" data-sec="projects" aria-label="Projects" style="--i:2"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span></span></a></li>
       <li><a href="#research" data-sec="research" aria-label="Research" style="--i:3"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-research"/></svg></span><span class="lbl">Research</span></span></a></li>
       <li><a href="#leadership" data-sec="leadership" aria-label="Leadership" style="--i:4"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-leadership"/></svg></span><span class="lbl">Leadership</span></span></a></li>
-      <li><a href="#contact" data-sec="contact" aria-label="Contact" style="--i:5"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-contact"/></svg></span><span class="lbl">Contact</span></span></a></li>
     </ul>
   </div>
 </nav>
@@ -476,7 +455,6 @@ body { position: relative; }
     <li><a href="#projects" data-sec="projects"><svg class="i"><use href="#i-projects"/></svg>Projects</a></li>
     <li><a href="#research" data-sec="research"><svg class="i"><use href="#i-research"/></svg>Research</a></li>
     <li><a href="#leadership" data-sec="leadership"><svg class="i"><use href="#i-leadership"/></svg>Leadership</a></li>
-    <li><a href="#contact" data-sec="contact"><svg class="i"><use href="#i-contact"/></svg>Contact</a></li>
   </ul>
   <button class="dock-btn" type="button" aria-expanded="false" aria-controls="dock-list">
     <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
@@ -493,8 +471,13 @@ body { position: relative; }
       <p class="roles" data-fade style="--rd:260ms"><span>Member of Technical Staff at Seso</span><span>Information&nbsp;Science and Global&nbsp;Development&nbsp;at&nbsp;Cornell</span></p>
     </div>
     <div class="intro" data-fade style="--rd:340ms">
-      <p>At <a class="u" href="https://www.sesolabor.com/">Seso</a>, which makes visa and payroll software for farms, I build the billing platform and the evals for our payroll AI agent.</p>
-      <p>I'm looking for summer 2027 internships. The fastest way to reach me is <a class="u" href="mailto:shourya0mehta@gmail.com">email</a>.</p>
+      <p class="lede">I build software for <span class="nw"><a class="mk" href="#experience" data-row="seso" aria-label="Seso, in Experience"><img src="assets/logos/seso.webp" alt="" width="44" height="44"></a> farms,</span> <span class="nw"><a class="mk" href="#projects" data-p="iso" aria-label="Isotherm, in Projects"><img src="assets/marks/iso-tile.svg" alt="" width="44" height="44"></a> weather markets,</span> <span class="nw"><a class="mk" href="#projects" data-p="fg" aria-label="Fuel Gauge, in Projects"><img src="assets/marks/fg.svg" alt="" width="44" height="44"></a> wildfire cameras</span> and <span class="nw"><a class="mk" href="#projects" data-p="ky" aria-label="kymo, in Projects"><img src="assets/marks/ky-tile.svg" alt="" width="44" height="44"></a> web apps.</span></p>
+      <p>At <a class="u" href="https://www.sesolabor.com/">Seso</a> I build the billing platform and the evals for our payroll AI agent. The other three are my own projects. I'm looking for summer 2027 internships.</p>
+      <div class="reach">
+        <a class="btn" href="mailto:shourya0mehta@gmail.com"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg>Email</a>
+        <a class="btn ghost" href="https://github.com/shourya0mehta"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg>GitHub</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/shourya-mehta-a08096229/"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg>LinkedIn</a>
+      </div>
     </div>
   </section>
 
@@ -638,7 +621,7 @@ body { position: relative; }
             <a class="pill ghost" href="https://github.com/shourya0mehta/isotherm">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip"><img src="assets/shots/iso-card.webp" width="846" height="904" loading="lazy" alt="Isotherm's site: a forecast card comparing the market's odds and Isotherm's odds for tomorrow's Chicago high, with the trade it placed."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-phone.webp" width="600" height="1299" loading="lazy" alt="Isotherm's dashboard on a phone: Denver's high so far, the bot's best guess and the money it has in play. Sample data."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard: today's markets by city, Austin's high so far, the temperature curve against the range it bet on, and what the bot did in each range. Sample data."></div></figure>
       </article>
 
       <article class="world w-fg" id="w-fg" role="tabpanel" aria-labelledby="t-fg" data-world="fg" inert>
@@ -648,12 +631,12 @@ body { position: relative; }
           <p class="w-line">An open-source Python package that maps any wildfire camera's view onto real terrain from one photo, down to 0.04° error.</p>
           <p class="w-stack">Python · OpenCV · ONNX Runtime · GitHub Actions</p>
           <div class="w-links">
-            <a class="pill" style="background:#160A04" href="https://shourya0mehta.github.io/fuel-gauge/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+            <a class="pill" href="https://shourya0mehta.github.io/fuel-gauge/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://github.com/shourya0mehta/fuel-gauge">GitHub<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://pypi.org/project/fuelgauge/">PyPI<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip"><img src="assets/shots/fg-live.webp" width="1600" height="1025" loading="lazy" alt="Fuel Gauge's site: a live wildfire camera feed with the measured skyline traced in orange, distance bands, and the camera's heading, tilt, roll and 0.04 degree skyline error."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/fg-net.webp" width="1400" height="968" loading="lazy" alt="Fuel Gauge's coverage map of California: wildland seen by two or more cameras, seen by one, unseen, the largest unseen fires and proposed camera sites."></div><div class="w-clip w-main"><img src="assets/shots/fg-live.webp" width="1600" height="1025" loading="lazy" alt="Fuel Gauge's site: a live wildfire camera feed with the measured skyline traced in orange, distance bands, and the camera's heading, tilt, roll and 0.04 degree skyline error."></div></figure>
       </article>
 
       <article class="world w-ky" id="w-ky" role="tabpanel" aria-labelledby="t-ky" data-world="ky" inert>
@@ -667,7 +650,7 @@ body { position: relative; }
             <a class="pill ghost" href="https://github.com/shourya0mehta/kymo">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip"><img src="assets/shots/ky-recorder.webp" width="1108" height="711" loading="lazy" alt="kymo's site: the recorder, a chart of response times for button presses with three slow presses over the 100 millisecond budget marked in red."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/ky-term.webp" width="1400" height="597" loading="lazy" alt="kymo in a terminal: 31 findings on its demo app, each with where to look and the commands to replay and check a fix."></div><div class="w-clip w-main"><img src="assets/shots/ky-report.webp" width="1600" height="1000" loading="lazy" alt="kymo's report on its demo app: 31 things to smooth over, a chart of every press and keystroke against the 100 millisecond budget, and the first finding, focus that cannot be seen."></div></figure>
       </article>
     </div>
   </section>
@@ -680,14 +663,14 @@ body { position: relative; }
         <p class="vlinks"><a href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a><a href="https://neurips.cc/virtual/2026/174675">Poster<span class="arr" aria-hidden="true">↗</span></a></p>
         <div>
           <a class="ptitle" href="https://openreview.net/forum?id=BpQscPjdG9">The Split Decides the Score: Partition Instability in Cross-Region Crop Yield Benchmarks</a>
-          <p class="by"><b>Shourya Viren Mehta</b>, sole author.</p>
+          <p class="by"><b>Shourya Mehta</b>, sole author.</p>
         </div>
       </li>
       <li data-fade>
         <p class="venue"><b>AGU 2025</b>American Geophysical Union poster</p>
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/1JLz9pakbG1qZdf_Bp59WtAJVtnVspCWI/view">Evaluating the Predictive Skill of the Previous-Summer New Zealand SST Index for Snow Water Equivalent in the Western United States</a>
-          <p class="by"><b>Shourya Viren Mehta</b>, sole author.</p>
+          <p class="by"><b>Shourya Mehta</b>, sole author.</p>
         </div>
       </li>
       <li data-fade>
@@ -730,16 +713,12 @@ body { position: relative; }
     </ol>
   </section>
 
-  <section id="contact" class="sec wrap contact" aria-labelledby="h-con">
-    <h2 class="sec-h" id="h-con" data-fade>Contact</h2>
-    <div class="mail-row" data-fade>
-      <a class="mail" href="mailto:shourya0mehta@gmail.com">shourya0mehta@gmail.com</a>
-      <button class="copy" type="button" data-copy="shourya0mehta@gmail.com"><span class="c1">Copy</span><span class="c2" aria-hidden="true">Copied</span></button>
-      <span class="sr" role="status" id="copy-status"></span>
-    </div>
+</main>
+
+<footer class="foot wrap">
     <div class="meta">
       <span>Ithaca, NY <span class="now" id="now"></span></span>
-      <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a></nav>
+      <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a><a href="mailto:shourya0mehta@gmail.com">Email</a></nav>
       <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
     </div>
     <div class="pond" id="pond">
@@ -773,8 +752,7 @@ body { position: relative; }
       <button class="pond-btn" type="button" aria-label="Skip a stone: hold, then let go"></button>
     </div>
     <p class="pond-note" aria-live="polite">Hold on the pond, then let go to skip a stone.</p>
-  </section>
-</main>
+</footer>
 
 <script>
 (() => {
@@ -799,34 +777,6 @@ body { position: relative; }
     entering.forEach(el => io.observe(el));
   }
 
-  // ---- header: the name hands off to the small wordmark ----
-  const top = $(".top"), name = $(".name");
-  new IntersectionObserver(([e]) => top.classList.toggle("wm-on", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-60px 0px 0px 0px" }).observe(name);
-
-  // ---- link pill: one highlight that slides between links ----
-  const out = $(".out"), hl = $(".out .hl");
-  let hlOn = false;
-  const clipFor = (a, shrink) => {
-    const r = out.getBoundingClientRect(), b = a.getBoundingClientRect(), pad = 4;
-    const l = b.left - r.left - pad, rr = r.right - b.right - pad, half = shrink ? b.width / 2 : 0;
-    return `inset(0 ${rr + half}px 0 ${l + half}px round 999px)`;
-  };
-  const moveHl = a => {
-    if (!hlOn) { hl.style.transition = "none"; hl.style.clipPath = clipFor(a, false); void hl.offsetWidth; hl.style.transition = ""; }
-    hlOn = true;
-    hl.style.clipPath = clipFor(a, false);
-    hl.classList.add("on");
-    $$("a", out).forEach(x => x.classList.toggle("on", x === a));
-  };
-  const hideHl = () => {
-    hlOn = false;
-    hl.classList.remove("on");
-    $$("a", out).forEach(x => x.classList.remove("on"));
-  };
-  $$("a", out).forEach(a => { a.addEventListener("pointerenter", () => moveHl(a)); a.addEventListener("focus", () => moveHl(a)); });
-  out.addEventListener("pointerleave", hideHl);
-  out.addEventListener("focusout", e => { if (!out.contains(e.relatedTarget)) hideHl(); });
-
   // ---- rail: Escape folds it back until the pointer leaves ----
   const rail = $(".rail");
   d.addEventListener("keydown", e => {
@@ -838,12 +788,12 @@ body { position: relative; }
   rail.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) rail.classList.remove("shut"); });
 
   // ---- scroll spy: rail, dock label and progress ----
-  const ids = ["about", "experience", "projects", "research", "leadership", "contact"];
+  const ids = ["about", "experience", "projects", "research", "leadership"];
   const secs = ids.map(id => d.getElementById(id));
   const navLinks = $$("[data-sec]");
   const dock = $(".dock"), dockBtn = $(".dock-btn"), dockCur = $(".dock-cur"), ringFg = $(".ring .fg"), dockList = $("#dock-list");
   let current = "";
-  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research", leadership: "Leadership", contact: "Contact" };
+  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research", leadership: "Leadership" };
   const sizePill = () => { dock.style.setProperty("--pw", dockBtn.offsetWidth + "px"); };
   const spy = () => {
     const line = innerHeight * 0.38;
@@ -955,14 +905,12 @@ body { position: relative; }
     btn.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(kind, svg); });
     $(".w-name", w).addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(kind, svg); });
   });
-  const gpRow = $(".row.gp");
-  if (gpRow) gpRow.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play("gp", gpRow); });
 
   // ---- projects: tabs, arrows and swipes move between the three worlds ----
   const stage = $(".stage"), tabsEl = $(".tabs"), tabHl = $(".tab-hl"), tabs = $$(".tab");
   const order = ["iso", "fg", "ky"];
   const worldOf = id => $("#w-" + id), markOf = id => $("#w-" + id + " .mark svg");
-  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#FF5B1F", "#160A04"], ky: ["#2E46F0", "#FFFFFF"] };
+  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#D4410B", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"] };
   let curP = "iso";
   const placeHl = instant => {
     const tab = tabs[order.indexOf(curP)], r = tabsEl.getBoundingClientRect(), b = tab.getBoundingClientRect(), pad = 4;
@@ -992,6 +940,17 @@ body { position: relative; }
     } else inW.classList.add("seen");
   };
   tabs.forEach(tb => tb.addEventListener("click", () => showP(tb.dataset.p)));
+
+  // ---- the opening line: each logo jumps to its place on the page ----
+  $$(".intro .mk").forEach(mk => mk.addEventListener("click", e => {
+    e.preventDefault();
+    const go = (el, block) => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
+    if (mk.dataset.p) { showP(mk.dataset.p); go($("#projects"), "start"); return; }
+    const r = rows.find(o => o.more.id === "x-" + mk.dataset.row);
+    if (!r) return;
+    if (!r.li.classList.contains("on")) runRows(r, rows.find(o => o !== r && o.li.classList.contains("on")) || null);
+    go(r.li, "center");
+  }));
   $$(".step").forEach(b => b.addEventListener("click", () => {
     const i = order.indexOf(curP);
     showP(order[(i + Number(b.dataset.step) + order.length) % order.length]);
@@ -1022,18 +981,6 @@ body { position: relative; }
     }, { threshold: 0.45 });
     so.observe(stage);
   } else worldOf(curP).classList.add("seen");
-
-  // ---- copy the email address ----
-  const copyBtn = $(".copy"), status = $("#copy-status");
-  let copyT;
-  copyBtn.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(copyBtn.dataset.copy); }
-    catch { const r = d.createRange(); r.selectNodeContents($(".mail")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-    copyBtn.dataset.done = "true";
-    status.textContent = "Email address copied";
-    clearTimeout(copyT);
-    copyT = setTimeout(() => { copyBtn.dataset.done = "false"; status.textContent = ""; }, 1800);
-  });
 
   // ---- local time and weather in Ithaca ----
   const nowEl = $("#now");
@@ -1074,7 +1021,8 @@ body { position: relative; }
   const B = { a: 0.5, b: 0.245, n: 2.6, bx: 0.24, br: 0.195, lift: -0.06, er: 0.098, ey: -0.17 };
   const HGT = 0.59;   // height of the body as a share of its width
 
-  const GREETING = "Hi! I'll hop along while you scroll.";
+  const WELCOME = "Hi! Welcome to Shourya's portfolio.";
+  const GREETING = "I'll hop along while you scroll. Tap me when I'm thinking.";
   const FACTS = {
     "x-seso": "Fun fact: he moved Seso's finance team off spreadsheets in one week.",
     "x-pange": "PangeAI's agent pulls answers out of 98 geospatial datasets.",
@@ -1264,7 +1212,7 @@ body { position: relative; }
       const ex = side * g.bx + s.gx * g.r * 0.3;
       const x = ex * g.ct + ze * g.st, y = g.by + B.ey * g.r + s.gy * g.r * 0.22, r = er * s.eyeS;
       c.save(); c.translate(x, y); c.scale(nz, 1);
-      if (s.happy > 0.5) { c.lineWidth = lw * 1.25; c.beginPath(); c.arc(0, -r * 0.62, r * 1.1, 0.45, Math.PI - 0.45); c.stroke(); }
+      if (s.happy > 0.5 || (side === 1 && s.wink > 0.5)) { c.lineWidth = lw * 1.25; c.beginPath(); c.arc(0, -r * 0.62, r * 1.1, 0.45, Math.PI - 0.45); c.stroke(); }
       else if (s.open < 0.16) { c.lineWidth = lw; c.beginPath(); c.moveTo(-r * 0.95, 0); c.lineTo(r * 0.95, 0); c.stroke(); }
       else { c.beginPath(); c.ellipse(0, 0, r, Math.max(r * Math.min(1.3, s.open), lw * 0.55), 0, 0, TAU); c.fill(); }
       c.restore();
@@ -1310,13 +1258,18 @@ body { position: relative; }
     c.fillStyle = COL.stem; c.beginPath(); c.arc(0, top, 0.045 * Math.min(1, grow), 0, TAU); c.fill();
   }
   function drawGlider(c, s) {
-    // a chunky arched wing of four cells on a single stem, drawn like the umbrella and the propeller
-    const k = s.wing, grow = eOutCubic(clamp(k / 0.4, 0, 1)), top = 0.4 + 0.5 * grow;
-    stem(c, 0.38, top);
+    // a wide, flat wing held up by two lines from the shoulders; no stem, so it never reads as the umbrella
+    const k = s.wing, grow = eOutCubic(clamp(k / 0.4, 0, 1)), top = 0.44 + 0.78 * grow;
     const o = eOutBack(clamp((k - 0.3) / 0.7, 0, 1));
-    if (o < 0.02) return;
-    const span = 0.92 * o, lw = 0.17 * Math.min(1, 0.5 + 0.5 * o), arc = 0.36 * o, mid = top + lw * 0.45;
-    const P = a => [a * span, mid + arc * 0.25 - arc * a * a];
+    const span = lerp(0.26, 1.04, o), lw = 0.15 * Math.min(1, 0.5 + 0.5 * o), arc = 0.2 * o, mid = top + lw * 0.5;
+    const P = a => [a * span, mid + arc * 0.3 - arc * a * a];
+    // the lines first: the body hides where they start and the wing covers where they end
+    c.strokeStyle = COL.stem; c.lineWidth = 0.028; c.lineCap = "round";
+    for (const side of [-1, 1]) {
+      const [x, y] = P(side * 0.78);
+      c.beginPath(); c.moveTo(side * 0.3, 0.42); c.lineTo(x, y - lw * 0.42); c.stroke();
+    }
+    // drawn from the start, so the lines always end in the packed wing rather than in the air
     const band = (a0, a1, col, cap) => {
       c.strokeStyle = col; c.lineWidth = lw; c.lineCap = cap; c.lineJoin = "round";
       c.beginPath();
@@ -1388,7 +1341,7 @@ body { position: relative; }
   const fxBusy = () => fx.p.length || fx.rings.length || fx.zs.length;
 
   // ---------- the frog ----------
-  const s = { x: 0, y: 0, S: 40, sx: 1, sy: 1, rot: 0, turn: 0, flat: 0, rise: 1, open: 1, happy: 0, gx: 0, gy: 0, eyeS: 1, sink: 0, alpha: 1, air: false,
+  const s = { x: 0, y: 0, S: 40, sx: 1, sy: 1, rot: 0, turn: 0, flat: 0, rise: 1, open: 1, happy: 0, wink: 0, gx: 0, gy: 0, eyeS: 1, sink: 0, alpha: 1, air: false,
     umb: 0, prop: 0, wing: 0, spin: 0, spinV: 0 };
   let anchor = null, cur = null, queue = [], floating = false, sinkV = 0, sleepT = 0, zAt = 0, sleeping = false, dozing = false;
   let blinkAt = 2, blinkT = -1, gazeAt = 1, tg = [0, 0], turnT = 0, idleAt = rand(8, 13), clock = 0, lastAct = 0, pointer = null;
@@ -1847,6 +1800,26 @@ body { position: relative; }
       end() { s.turn = 0; },
     };
   }
+  function Welcome(text, dur = 2.6) {
+    let t = 0, said = false;
+    return {
+      name: "welcome", noBlink: true,
+      start() { s.gx = 0; s.gy = 0; },
+      update(dt) {
+        t += dt;
+        s.wink = t > 0.06 && t < 0.5 ? 1 : 0;
+        const sq = t < 0.5 ? Math.sin(Math.PI * t / 0.5) : 0, talk = said && t < 1.5 ? Math.sin((t - 0.4) * TAU * 5) : 0;
+        s.sy = 1 - 0.05 * sq + 0.025 * talk; s.sx = 1 + 0.04 * sq - 0.015 * talk;
+        if (!said && t > 0.34) { said = true; say.classList.add("big"); showSay(text); }
+        // turns toward its bubble while it talks, then back to you before it zooms out
+        const toward = ["br", "tr", "r"].includes(say.dataset.c) ? -1 : 1, on = said && t < dur - 0.5;
+        s.turn = lerp(s.turn, on ? toward * 0.36 : 0, ease(6, dt));
+        s.gx = lerp(s.gx, on ? toward * 0.3 : 0, ease(10, dt));
+        return t >= dur;
+      },
+      end() { s.wink = 0; s.turn = 0; s.gx = 0; hideSay(); setTimeout(() => { if (!sayOn()) say.classList.remove("big"); }, 220); },
+    };
+  }
   function ZoomTo(target, S1, onStart, dur = 0.8) {
     let t = 0, x0, y0, Sa;
     return {
@@ -1876,7 +1849,7 @@ body { position: relative; }
   function placeSay(fx, fb) {
     const w = say.offsetWidth, h = say.offsetHeight, fw = s.S * 1.04, fh = H() * 1.1, gap = 8;
     const fl = fx - fw / 2, fr = fx + fw / 2, ft = fb - fh, fm = ft + fh / 2;
-    const narrow = VW < 720, top = narrow ? 60 : 64, bottom = VH - (narrow ? 90 : 12);
+    const narrow = VW < 720, top = narrow ? 14 : 16, bottom = VH - (narrow ? 90 : 12);
     const C = [
       ["bl", fx + fw * 0.12, ft - gap - h],   // above it, leaning right
       ["br", fx - fw * 0.12 - w, ft - gap - h],   // above it, leaning left
@@ -2367,7 +2340,24 @@ body { position: relative; }
     });
     if (!on) setTimeout(() => nameSpans.forEach(sp => { sp.style.transition = ""; }), dur + 150);
   }
-  function raise(on) { cv.style.zIndex = on ? "60" : ""; shCv.style.zIndex = on ? "59" : ""; }
+  const heroBits = [...d.querySelectorAll(".hero .roles, .hero .intro")], heroMarks = [...d.querySelectorAll(".hero .mk")];
+  function holdHero(on, fast) {
+    const io = "cubic-bezier(0.16, 1, 0.3, 1)";
+    heroBits.forEach((el, i) => {
+      if (on) { el.style.transition = "none"; el.style.opacity = "0"; el.style.transform = "translateY(14px)"; return; }
+      const dl = fast ? i * 40 : 120 + i * 110;
+      el.style.transition = `opacity ${fast ? 220 : 380}ms ${io} ${dl}ms, transform ${fast ? 260 : 460}ms ${io} ${dl}ms`;
+      el.style.opacity = ""; el.style.transform = "";
+    });
+    heroMarks.forEach((mk, i) => {
+      if (on) { mk.style.transition = "none"; mk.style.scale = "0.4"; mk.style.opacity = "0"; return; }
+      const dl = fast ? 60 : 380 + i * 90;
+      mk.style.transition = `opacity 180ms ease-out ${dl}ms, scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1) ${dl}ms`;
+      mk.style.scale = ""; mk.style.opacity = "";
+    });
+    if (!on) setTimeout(() => { heroBits.forEach(el => { el.style.transition = ""; }); heroMarks.forEach(mk => { mk.style.transition = ""; }); }, 1500);
+  }
+  function raise(on) { cv.style.zIndex = on ? "60" : ""; shCv.style.zIndex = on ? "59" : ""; say.style.zIndex = on ? "61" : ""; }
   function dropCover(quick) {
     if (!cover) return;
     const c = cover; cover = null;
@@ -2378,8 +2368,9 @@ body { position: relative; }
   function finishIntro() {
     if (!intro) return;
     intro = false; cancel(); sleeping = false;
-    Object.assign(s, { open: 1, rise: 1, turn: 0 });
-    holdName(false, true);
+    Object.assign(s, { open: 1, rise: 1, turn: 0, wink: 0, gx: 0 });
+    hideSay(); say.classList.remove("big");
+    holdName(false, true); holdHero(false, true);
     dropCover(true);
     if (hero) play(ZoomTo(hero, S0(), null, 0.32), Settle());
     endIntroListeners();
@@ -2390,17 +2381,17 @@ body { position: relative; }
   const canIntro = !reduce && hero && scrollY < 40 && !location.hash && (() => { try { if (sessionStorage.getItem("frog-intro")) return false; sessionStorage.setItem("frog-intro", "1"); return true; } catch { return false; } })();
   if (canIntro) {
     intro = true;
-    holdName(true); raise(true);
+    holdName(true); holdHero(true); raise(true);
     cover = mk("div", "frog-cover"); d.body.append(cover);
     s.S = Math.min(VW * 0.5, VH * 0.46 / HGT * 0.62, 400);
     s.x = scrollX + VW / 2; s.y = scrollY + VH * 0.5 + H() * 0.5;
     s.open = 0; s.rise = 0; sleeping = true;
-    play(Wake(), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
+    play(Wake(), Welcome(WELCOME), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
       name: "intro-end",
-      update() { intro = false; endIntroListeners(); return true; },
-    }, Settle(), Talk(GREETING, 3.2));
+      update() { intro = false; endIntroListeners(); holdHero(false); return true; },
+    }, Settle(), Talk(GREETING, 3.6));
     introEvents.forEach(ev => addEventListener(ev, finishIntro, { capture: true, passive: true }));
-    setTimeout(finishIntro, 5000);
+    setTimeout(finishIntro, 9000);
   } else {
     const p = pickPerch() || hero;
     if (p) { anchor = p; if (p.kind === "pond") { floating = true; s.sink = 0.5; } syncAnchor(); }
