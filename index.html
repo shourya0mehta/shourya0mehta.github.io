@@ -76,21 +76,18 @@ a:hover > .arr { transform: translate(2px, -2px); }
 
 /* ---------- side rail (desktop) ---------- */
 .rail { position: fixed; left: 28px; top: 50%; z-index: 25; transform: translateY(-50%); }
-.rail-in { position: relative; width: 34px; padding: 9px 0; }
-.rail-sh { position: absolute; left: 0; top: 0; bottom: 0; width: 200px; filter: drop-shadow(0 10px 16px rgba(14, 14, 16, .12)); pointer-events: none; }
-.rail-surface { position: absolute; inset: 0; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--rule); clip-path: inset(0 calc(100% - 34px) 0 0 round 17px); transition: clip-path var(--t-md) var(--ease-out); }
-.rail a { position: relative; display: block; width: 34px; height: 30px; color: var(--muted); border-radius: 10px; }
-.rail .dot { position: absolute; left: 14px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: #C4C4CB; transition: background-color var(--t-sm); }
-.rail a[aria-current="true"] .dot { background: var(--ink); }
-.rail-ring { position: absolute; left: 9px; top: 16px; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); transform: translateY(calc(var(--ri, 0) * 30px)); transition: transform var(--t-lg) var(--spring); pointer-events: none; }
-.rail .tag { position: absolute; left: 34px; top: 0; width: 166px; height: 30px; display: flex; align-items: center; padding-right: 16px; opacity: 0; transform: translateX(-8px); visibility: hidden; transition: opacity var(--t-xs), transform var(--t-sm) var(--ease-out), visibility 0s linear var(--t-sm); }
-.rail .ico { display: flex; margin-right: 11px; color: var(--faint); transition: color var(--t-sm); }
-.rail a[aria-current="true"] .ico, .rail a:hover .ico { color: var(--ink); }
-.rail .lbl { font-size: 14px; font-weight: 500; white-space: nowrap; transition: color var(--t-sm); }
-.rail a[aria-current="true"] .lbl { color: var(--ink); }
-.rail a:hover .lbl { color: var(--ink); }
-.rail:not(.shut):hover .rail-surface, .rail:not(.shut):focus-within .rail-surface { clip-path: inset(0 0 0 0 round 20px); transition: clip-path var(--t-lg) var(--spring); }
-.rail:not(.shut):hover .tag, .rail:not(.shut):focus-within .tag { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-sm) calc(60ms + var(--i) * 22ms), transform var(--t-md) var(--ease-out) calc(60ms + var(--i) * 22ms), visibility 0s; }
+.rail-in { position: relative; width: 40px; padding: 6px 0; }
+.rail-sh { position: absolute; inset: 0; filter: drop-shadow(0 10px 16px rgba(14, 14, 16, .12)); pointer-events: none; }
+.rail-surface { position: absolute; inset: 0; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--rule); }
+/* one icon per section; the dark disc sits behind the section you are in and slides as you scroll */
+.rail a { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 36px; color: #A0A0A9; border-radius: 12px; transition: color var(--t-sm); }
+.rail a:hover { color: var(--ink); }
+.rail a[aria-current="true"] { color: #FFFFFF; }
+.rail .i { width: 17px; height: 17px; }
+.rail-ring { position: absolute; left: 6px; top: 10px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); transform: translateY(calc(var(--ri, 0) * 36px)); transition: transform var(--t-lg) var(--spring); pointer-events: none; }
+/* nothing opens: the name shows beside the icon you point at (Escape hides it until the pointer leaves) */
+.rail .tag { position: absolute; left: 46px; top: 50%; padding: 5px 10px; border-radius: 8px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 520; white-space: nowrap; opacity: 0; transform: translate(-6px, -50%); visibility: hidden; transition: opacity var(--t-xs), transform var(--t-sm) var(--ease-out), visibility 0s linear var(--t-sm); }
+.rail:not(.shut) a:hover .tag, .rail:not(.shut) a:focus-visible .tag { opacity: 1; visibility: visible; transform: translate(0, -50%); transition: opacity var(--t-sm) 100ms, transform var(--t-md) var(--ease-out) 100ms, visibility 0s 100ms; }
 .rail a:focus-visible { outline-offset: -3px; }
 
 /* section icons: one drawn family, 1.6px strokes */
@@ -206,7 +203,7 @@ button.row, a.row { cursor: pointer; }
 .step:active { transform: scale(.94); }
 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .stage { position: relative; display: grid; height: clamp(520px, calc(100vh - 230px), 620px); border-radius: 30px; overflow: hidden; background: #0B0B0C; transition: background-color var(--t-lg) var(--ease-io); touch-action: pan-y; isolation: isolate; }
-.stage[data-on="fg"] { background: #D4410B; }
+.stage[data-on="fg"] { background: #FF5B1F; }
 .stage[data-on="ky"] { background: #2E46F0; }
 .world { --fg: #FFFFFF; --fg-2: rgba(255, 255, 255, .7); grid-area: 1 / 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); color: var(--fg); visibility: hidden; opacity: 0; }
 .world.is-on { visibility: visible; opacity: 1; }
@@ -214,7 +211,7 @@ button.row, a.row { cursor: pointer; }
 .world.is-in { animation: w-in 440ms var(--ease-out) both; }
 @keyframes w-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
 @keyframes w-out { from { opacity: 1; } to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -18px)); } }
-.w-fg { --fg-2: #FFFFFF; }   /* white passes 4.6:1 on this orange only at full strength */
+.w-fg { --fg-2: #FFFFFF; }   /* secondary text stays fully white on the orange */
 .w-ky { --fg-2: rgba(255, 255, 255, .88); }
 .w-copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(30px, 3.6vw, 52px); min-width: 0; }
 .mark { display: grid; place-items: center; width: 104px; height: 104px; padding: 0; border: 0; border-radius: 26px; background: #FFFFFF; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 34px -20px rgba(0, 0, 0, .6); transition: transform var(--t-md) var(--ease-out); -webkit-tap-highlight-color: transparent; }
@@ -230,7 +227,7 @@ button.row, a.row { cursor: pointer; }
 .pill.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg-2); }
 .pill.ghost:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); }
 .world :focus-visible { outline-color: var(--fg); }
-.w-fg .pill:not(.ghost) { color: #D4410B; }
+.w-fg .pill:not(.ghost) { color: #FF5B1F; }
 .w-ky .pill:not(.ghost) { color: #2E46F0; }
 .w-shot { position: relative; margin: 0; min-width: 0; }
 /* two real screens per project: the main one bleeds off the right and bottom, a second one peeks out from behind it */
@@ -238,6 +235,7 @@ button.row, a.row { cursor: pointer; }
 .w-clip img { width: 100%; height: auto; }
 .w-main { z-index: 2; width: 132%; left: 2%; bottom: -14%; box-shadow: 0 -12px 30px -20px rgba(0, 0, 0, .55), 0 40px 80px -36px rgba(0, 0, 0, .6); }
 .w-peek { z-index: 1; width: 108%; left: 18%; top: 5%; border-radius: 16px; box-shadow: 0 16px 36px -24px rgba(0, 0, 0, .5); }
+.w-iso .w-main { width: 126%; }   /* keeps the dashboard's bought range fully in view */
 html.js .world .w-clip { opacity: 0; transform: translateY(20px); transition: opacity var(--t-md) var(--ease-out) 40ms, transform var(--t-md) var(--ease-out) 40ms; }
 html.js .world .w-peek { transform: translateY(72px); transition-delay: 130ms; }   /* 130 + 320 stays under 500ms */
 html.js .world.seen .w-clip { opacity: 1; transform: none; }
@@ -268,13 +266,7 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .vlinks a:hover { text-decoration-color: var(--ink); }
 .vlinks .arr { font-size: 12px; color: var(--muted); }
 
-/* ---------- leadership ---------- */
-.note { grid-column: 2 / -1; margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); transition: color var(--t-sm); }
-@media (hover: hover) { .row.hov:hover .note { color: rgba(255, 255, 255, .88); } }
-.pm-arr { justify-self: end; align-self: center; font-size: 15px; color: var(--faint); transition: color var(--t-sm), transform var(--t-md) var(--ease-out); }
-.row.hov:hover .pm-arr { color: #FFFFFF; transform: translate(2px, -2px); }
-
-/* ---------- contact ---------- */
+/* ---------- footer ---------- */
 .foot { padding-bottom: 88px; }
 .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: clamp(72px, 10vw, 120px); padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
 .meta nav { display: flex; gap: 22px; }
@@ -395,10 +387,18 @@ body { position: relative; }
   .papers > li > .venue, .papers > li > .vlinks, .papers > li > div { grid-column: 1; grid-row: auto; }
   .papers > li > .vlinks { margin: 2px 0 6px; }
   .venue { padding-right: 0; }
-  .mark { width: 88px; height: 88px; border-radius: 22px; }
-  .mark svg { width: 60px; height: 60px; }
-  .w-fg .mark svg { width: 66px; height: 66px; }
-  .w-line { font-size: 16.5px; }
+  .mark { width: 56px; height: 56px; border-radius: 15px; }
+  .mark svg { width: 38px; height: 38px; }
+  .w-fg .mark svg { width: 42px; height: 42px; }
+  .w-copy { padding: 22px 22px 4px; }
+  .w-name { margin-top: 16px; font-size: 38px; }
+  .w-line { margin-top: 8px; font-size: 15.5px; line-height: 1.45; }
+  .w-stack { margin-top: 8px; font-size: 13px; }
+  .w-links { margin-top: 14px; }
+  .w-shot { aspect-ratio: auto; height: 250px; max-height: none; margin-top: 18px; }
+  .w-main { width: 100%; left: 22px; bottom: -12%; }
+  .w-iso .w-main { width: 100%; }
+  .w-peek { width: 92%; left: calc(22px + 12%); top: 0; }
   .stage { border-radius: 24px; }
   .p-bar { margin-bottom: 14px; }
   .steps { display: none; }
@@ -419,7 +419,7 @@ body { position: relative; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
   .iso.play circle, .fg.play .needle { animation: none; }
-  .rail-surface, .rail .tag, .rail .dot, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .mk, .btn, .dock-chev, .pill, .arr, .pm-arr { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .mk, .btn, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
   .mk:hover, .mk:active { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .frog-say { scale: 1; transition: opacity var(--t-xs) ease-out; } }
@@ -437,11 +437,10 @@ body { position: relative; }
     <div class="rail-sh"><div class="rail-surface"></div></div>
     <span class="rail-ring" aria-hidden="true"></span>
     <ul>
-      <li><a href="#about" data-sec="about" aria-label="About" style="--i:0"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-about"/></svg></span><span class="lbl">About</span></span></a></li>
-      <li><a href="#experience" data-sec="experience" aria-label="Experience" style="--i:1"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-experience"/></svg></span><span class="lbl">Experience</span></span></a></li>
-      <li><a href="#projects" data-sec="projects" aria-label="Projects" style="--i:2"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span></span></a></li>
-      <li><a href="#research" data-sec="research" aria-label="Research" style="--i:3"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-research"/></svg></span><span class="lbl">Research</span></span></a></li>
-      <li><a href="#leadership" data-sec="leadership" aria-label="Leadership" style="--i:4"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-leadership"/></svg></span><span class="lbl">Leadership</span></span></a></li>
+      <li><a href="#about" data-sec="about" aria-label="About" style="--i:0"><svg class="i" aria-hidden="true"><use href="#i-about"/></svg><span class="tag" aria-hidden="true">About</span></a></li>
+      <li><a href="#experience" data-sec="experience" aria-label="Experience" style="--i:1"><svg class="i" aria-hidden="true"><use href="#i-experience"/></svg><span class="tag" aria-hidden="true">Experience</span></a></li>
+      <li><a href="#projects" data-sec="projects" aria-label="Projects" style="--i:2"><svg class="i" aria-hidden="true"><use href="#i-projects"/></svg><span class="tag" aria-hidden="true">Projects</span></a></li>
+      <li><a href="#research" data-sec="research" aria-label="Research" style="--i:3"><svg class="i" aria-hidden="true"><use href="#i-research"/></svg><span class="tag" aria-hidden="true">Research</span></a></li>
     </ul>
   </div>
 </nav>
@@ -453,7 +452,6 @@ body { position: relative; }
     <li><a href="#experience" data-sec="experience"><svg class="i"><use href="#i-experience"/></svg>Experience</a></li>
     <li><a href="#projects" data-sec="projects"><svg class="i"><use href="#i-projects"/></svg>Projects</a></li>
     <li><a href="#research" data-sec="research"><svg class="i"><use href="#i-research"/></svg>Research</a></li>
-    <li><a href="#leadership" data-sec="leadership"><svg class="i"><use href="#i-leadership"/></svg>Leadership</a></li>
   </ul>
   <button class="dock-btn" type="button" aria-expanded="false" aria-controls="dock-list">
     <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
@@ -591,6 +589,37 @@ body { position: relative; }
           <div class="go"><a class="chip" href="https://ieeexplore.ieee.org/document/10826785">Paper<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/EpicGamer3386/LLM-Conversational-Acuity">GitHub<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
+      <li class="job" data-fold>
+        <button class="row hov" type="button" aria-expanded="false" aria-controls="x-goahead">
+          <span class="tile"><img src="assets/logos/goahead.webp" alt="" width="44" height="44"></span>
+          <span class="co"><span class="co-n">GoAhead Ventures</span><span class="co-d">Pre-seed and seed venture fund</span></span>
+          <span class="rl"><span class="r"><span class="r-t">Venture Scout</span><span class="r-d">2025 – now</span></span></span>
+          <span class="pm" aria-hidden="true"></span>
+        </button>
+        <div class="more" id="x-goahead"><div class="in">
+          <ul class="pts">
+            <li>Evaluated the technical approach of pre-seed and seed AI and climate startups, presenting monthly deal research to leadership</li>
+          </ul>
+          <ul class="pts">
+            <li>Screened new startups every week and joined diligence calls on term sheets and founder-market fit</li>
+          </ul>
+          <div class="go"><a class="chip" href="https://www.goaheadvc.com/">Site<span class="arr" aria-hidden="true">↗</span></a></div>
+        </div></div>
+      </li>
+      <li class="job" data-fold>
+        <button class="row hov" type="button" aria-expanded="false" aria-controls="x-gp">
+          <span class="tile"><img src="assets/logos/greenpulse.webp" alt="" width="44" height="44"></span>
+          <span class="co"><span class="co-n">Green Pulse Education</span><span class="co-d">Eco-literacy nonprofit</span></span>
+          <span class="rl"><span class="r"><span class="r-t">Global Co-Founder and President</span><span class="r-d">2023 – now</span></span></span>
+          <span class="pm" aria-hidden="true"></span>
+        </button>
+        <div class="more" id="x-gp"><div class="in">
+          <ul class="pts">
+            <li>Grew an eco-literacy nonprofit to 30+ school chapters on 4 continents, reaching 10k+ students</li>
+          </ul>
+          <div class="go"><a class="chip" href="https://www.greenpulseedu.org/">Site<span class="arr" aria-hidden="true">↗</span></a></div>
+        </div></div>
+      </li>
     </ol>
   </section>
 
@@ -620,12 +649,12 @@ body { position: relative; }
             <a class="pill ghost" href="https://github.com/shourya0mehta/isotherm">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-site.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's site: the headline, beats NOAA's forecast, then trades on it, next to a forecast card for tomorrow's Chicago high."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard: today's markets by city, Austin's high so far, the temperature curve against the range it bet on, and what the bot did in each range. Sample data."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-how.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's site, how it works: free weather data, a forecast with a chance for every degree, a blend with the market, the trade and the settlement, above a chart of the chance for each whole degree."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard with sample data: today's markets by city, and Chicago, where it gives the 36 to 37 degree range a 61% chance against the market's 24% and bought it, above the day's temperature chart."></div></figure>
       </article>
 
       <article class="world w-fg" id="w-fg" role="tabpanel" aria-labelledby="t-fg" data-world="fg" inert>
         <div class="w-copy">
-          <button class="mark" type="button" aria-label="Play the Fuel Gauge logo"><svg class="fg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="58" fill="#D4410B"/><g transform="translate(30.72,29.24) scale(0.76)" fill="#FFFFFF"><path class="dial" d="M251.46 104.23 A160 160 0 0 0 4.54 104.23 L36.9 130.9 L59.36 120.37 L93.25 109.07 L139 63.32 L169.8 87.52 L188.27 79.31 L233.3 119.2Z"/><path class="needle" d="M128 206 L213.77 135.3 L183.73 108.69 L166.2 116.48 L141 96.68 L106.75 130.93 L68.64 143.63 L58.25 148.5Z"/></g></svg></button>
+          <button class="mark" type="button" aria-label="Play the Fuel Gauge logo"><svg class="fg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="58" fill="#FF5B1F"/><g transform="translate(30.72,29.24) scale(0.76)" fill="#FFFFFF"><path class="dial" d="M251.46 104.23 A160 160 0 0 0 4.54 104.23 L36.9 130.9 L59.36 120.37 L93.25 109.07 L139 63.32 L169.8 87.52 L188.27 79.31 L233.3 119.2Z"/><path class="needle" d="M128 206 L213.77 135.3 L183.73 108.69 L166.2 116.48 L141 96.68 L106.75 130.93 L68.64 143.63 L58.25 148.5Z"/></g></svg></button>
           <h3 class="w-name" id="p-fg">Fuel Gauge</h3>
           <p class="w-line">An open-source Python package that maps any wildfire camera's view onto real terrain from one photo, down to 0.04° error.</p>
           <p class="w-stack">Python · OpenCV · ONNX Runtime · GitHub Actions</p>
@@ -659,9 +688,9 @@ body { position: relative; }
     <ul class="papers">
       <li data-fade>
         <p class="venue"><b>NeurIPS 2026</b>Tackling Climate Change with Machine Learning workshop</p>
-        <p class="vlinks"><a href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a><a href="https://neurips.cc/virtual/2026/174675">Poster<span class="arr" aria-hidden="true">↗</span></a></p>
+        <p class="vlinks"><a href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a></p>
         <div>
-          <a class="ptitle" href="https://openreview.net/forum?id=BpQscPjdG9">The Split Decides the Score: Partition Instability in Cross-Region Crop Yield Benchmarks</a>
+          <a class="ptitle" href="https://neurips.cc/virtual/2026/loc/sydney/174675">The Split Decides the Score: Partition Instability in Cross-Region Crop Yield Benchmarks</a>
           <p class="by"><b>Shourya Mehta</b>, sole author.</p>
         </div>
       </li>
@@ -695,21 +724,6 @@ body { position: relative; }
         </div>
       </li>
     </ul>
-  </section>
-
-  <section id="leadership" class="sec wrap" aria-labelledby="h-lead">
-    <h2 class="sec-h" id="h-lead" data-fade>Leadership</h2>
-    <ol class="index">
-      <li class="job" data-fold>
-        <a class="row hov gp" href="https://www.greenpulseedu.org/">
-          <span class="tile"><img src="assets/logos/greenpulse.webp" alt="" width="44" height="44"></span>
-          <span class="co"><span class="co-n">Green Pulse Education</span><span class="co-d">Nonprofit</span></span>
-          <span class="rl"><span class="r"><span class="r-t">Global Co-Founder and President</span><span class="r-d">2023 – now</span></span></span>
-          <span class="pm-arr" aria-hidden="true">↗</span>
-          <span class="note">Grew an eco-literacy nonprofit to 30+ school chapters on 4 continents, reaching 10k+ students.</span>
-        </a>
-      </li>
-    </ol>
   </section>
 
 </main>
@@ -776,7 +790,7 @@ body { position: relative; }
     entering.forEach(el => io.observe(el));
   }
 
-  // ---- rail: Escape folds it back until the pointer leaves ----
+  // ---- rail: Escape hides the name tag until the pointer leaves ----
   const rail = $(".rail");
   d.addEventListener("keydown", e => {
     if (e.key !== "Escape" || !(rail.matches(":hover") || rail.contains(d.activeElement))) return;
@@ -787,12 +801,12 @@ body { position: relative; }
   rail.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) rail.classList.remove("shut"); });
 
   // ---- scroll spy: rail, dock label and progress ----
-  const ids = ["about", "experience", "projects", "research", "leadership"];
+  const ids = ["about", "experience", "projects", "research"];
   const secs = ids.map(id => d.getElementById(id));
   const navLinks = $$("[data-sec]");
   const dock = $(".dock"), dockBtn = $(".dock-btn"), dockCur = $(".dock-cur"), ringFg = $(".ring .fg"), dockList = $("#dock-list");
   let current = "";
-  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research", leadership: "Leadership" };
+  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research" };
   const sizePill = () => { dock.style.setProperty("--pw", dockBtn.offsetWidth + "px"); };
   const spy = () => {
     const line = innerHeight * 0.38;
@@ -856,7 +870,7 @@ body { position: relative; }
     if (hA) { fold = closing.more.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], opt("forwards")); list.push(fold); }
     for (const el of new Set([...shut, ...grow])) {
       const from = grow.has(el) ? -hB : 0, to = shut.has(el) ? -hA : 0;
-      if (from !== to) list.push(el.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], opt(to ? "forwards" : "none")));
+      if (from !== to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
     }
     const m = { list, closing: hA ? closing : null };
     moving = m;
@@ -870,44 +884,47 @@ body { position: relative; }
 
   // ---- marks: every mark plays one short move, then rests ----
   const replay = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
-  // kymo: the blip in its mouth runs one lap, out to the right, back in from the left and home
-  const kyLap = svg => new Promise(done => {
+  // kymo: the bump its mouth already has becomes a sine wave that spreads through the whole mouth, rolls to the
+  // right for two cycles and settles back into the bump (two whole cycles, so it lands where it started)
+  const kyWave = svg => new Promise(done => {
     const cols = $$(".mc", svg);
     if (!cols.length) return done();
-    if (!svg._ky) svg._ky = cols.map(g => { const d = g.getAttribute("d"); return { g, d, x: +/M(\d+)/.exec(d)[1], ys: [...d.matchAll(/M\d+ (\d+)/g)].map(m => +m[1]) }; });
-    const C = svg._ky, n = C.length, gap = 6, L = n + gap, base = 40, dur = 620;
-    const track = C.map(c => c.ys).concat(Array.from({ length: gap }, () => [base]));   // a stretch off the mouth, so it fully leaves before it comes back
-    const io = p => 1 - Math.pow(1 - p, 3);   // moves on the first frame, then eases into place
-    const run = svg._kyRun = {};   // a new press restarts the lap instead of fighting the old one
+    if (!svg._ky) svg._ky = cols.map(g => { const d = g.getAttribute("d"); return { g, d, x: +/M(\d+)/.exec(d)[1] }; });
+    const C = svg._ky, base = 40, dur = 860, i0 = 6.5, k = 2 * Math.PI / 4.4, p0 = 0.43, amp = 1.35;
+    const run = svg._kyRun = {};   // a new press restarts it instead of fighting the old one
     C.forEach(c => c.g.setAttribute("d", c.d));
-    let t0 = 0, last = 0;
+    let t0 = 0, sig = "";
     const step = now => {
       if (svg._kyRun !== run) return done();
       if (!t0) t0 = now;
-      const p = Math.min(1, (now - t0) / dur), sh = Math.max(1, Math.round(io(p) * L)) % L;
-      if (sh !== last) {
-        last = sh;
-        C.forEach((c, i) => { const ys = track[((i - sh) % L + L) % L]; c.g.setAttribute("d", ys.map(y => `M${c.x} ${y}h4v4h-4z`).join("")); });
-      }
-      if (p < 1) requestAnimationFrame(step); else { C.forEach(c => c.g.setAttribute("d", c.d)); done(); }
+      const t = Math.min(1, (now - t0) / dur), ph = 4 * Math.PI * t;
+      const reach = t < 0.3 ? 2.5 + 8.5 * t / 0.3 : t > 0.75 ? 1.5 + 9.5 * (1 - t) / 0.25 : 11;
+      const offs = C.map((c, i) => (Math.abs(i - i0) > reach ? null : Math.round(amp * Math.sin(k * (i - i0) + p0 - ph))));
+      const key = offs.join();
+      if (key !== sig) { sig = key; C.forEach((c, i) => c.g.setAttribute("d", offs[i] === null ? c.d : `M${c.x} ${base + 4 * offs[i]}h4v4h-4z`)); }
+      if (t < 1) requestAnimationFrame(step); else { C.forEach(c => c.g.setAttribute("d", c.d)); done(); }
     };
     requestAnimationFrame(step);
   });
   const players = {
     iso: el => { replay(el, "play"); return 560; },
     fg: el => { replay(el, "play"); return 460; },
-    ky: el => { kyLap(el); return 640; },
+    ky: el => { kyWave(el); return 880; },
     gp: el => { replay(el, "play"); return 460; },
   };
   const busy = new WeakMap();
-  const play = (kind, el) => {
-    if (reduce || !el || busy.get(el)) return;
+  const play = (kind, el, force) => {
+    if (reduce || !el || (!force && busy.get(el))) return;
     busy.set(el, true);
     setTimeout(() => busy.set(el, false), players[kind](el));
   };
   $$(".world").forEach(w => {
     const kind = w.dataset.world, btn = $(".mark", w), svg = $("svg", btn);
-    btn.addEventListener("click", () => play(kind, svg));
+    btn.addEventListener("click", () => {
+      // the press itself answers at once with a small squeeze, then the logo plays its move
+      if (!reduce) btn.animate([{ transform: "scale(.93)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.16, 1, .3, 1)" });
+      play(kind, svg, true);
+    });
     btn.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(kind, svg); });
     $(".w-name", w).addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(kind, svg); });
   });
@@ -916,7 +933,7 @@ body { position: relative; }
   const stage = $(".stage"), tabsEl = $(".tabs"), tabHl = $(".tab-hl"), tabs = $$(".tab");
   const order = ["iso", "fg", "ky"];
   const worldOf = id => $("#w-" + id), markOf = id => $("#w-" + id + " .mark svg");
-  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#D4410B", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"] };
+  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#FF5B1F", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"] };
   let curP = "iso";
   const placeHl = instant => {
     const tab = tabs[order.indexOf(curP)], r = tabsEl.getBoundingClientRect(), b = tab.getBoundingClientRect(), pad = 4;

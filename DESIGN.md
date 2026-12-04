@@ -20,7 +20,7 @@ list, and static rows of title, one line and an arrow.
 | `--rule` | `#EBEBEE` | hairlines and pill borders |
 | `--wash` | `#F4F4F6` | chips, open rows |
 | Isotherm | `#0B0B0C` | its panel |
-| Fuel Gauge | `#D4410B` | its panel, with white text (4.6:1). White on the brand `#FF5B1F` is only 3.1:1, so the panel is a notch deeper; secondary text stays fully white there |
+| Fuel Gauge | `#FF5B1F` | its panel and mark, with white text to match the other two. White on this orange is 3.1:1: fine for the project name, under the usual 4.5:1 for the small text, so secondary text stays fully white |
 | kymo | `#2E46F0` | its panel, with white text (6.5:1) |
 
 ## Type
@@ -42,22 +42,33 @@ Mona Sans (variable width and weight), self-hosted.
   cameras and web apps", with the Seso, Isotherm, Fuel Gauge and kymo tiles), one paragraph, then Email,
   GitHub and LinkedIn as pill buttons. A tile jumps to its spot: Seso opens its Experience row, the others
   open their project. There is no header: the links live in the hero and again in the footer.
-- **Floating pills**: the left rail and the phone dock. Both morph with `clip-path` or `transform`, so
+- **Left rail (desktop)**: a slim white pill with one icon per section. A dark disc sits behind the section
+  you are in and slides as you scroll (spring). Nothing opens: pointing at an icon shows its name in a small
+  dark tag beside it, and Escape hides the tag until the pointer leaves.
+- **Phone dock**: the floating menu at the bottom on phones; it morphs with `clip-path` and `transform`, so
   layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
 - **Profile icons**: GitHub, LinkedIn and email as filled marks from Bootstrap Icons (MIT), inside the hero
   buttons (46px tall).
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
+  Experience holds the jobs, then GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he
+  co-founded); there is no separate Leadership section. When a row opens, the rows below slide with the
+  `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
   Hovering inverts the row to ink. Rows fold into place from the top as they scroll in.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
-  second, different one the same size peeks out from behind it (Isotherm: dashboard, its site behind; Fuel
-  Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind). The screens behind
+  second, different one the same size peeks out from behind it (Isotherm: its live dashboard page, its How it
+  works page behind; Fuel Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind).
+  The Isotherm dashboard shot is the real dashboard page fed a made-up snapshot (encrypted the way the page
+  expects, opened with `?src=`), set on a market where its forecast and the market disagree (61% against 24%);
+  the page says "Sample data, not real results" in its header. The screens behind
   are full browser views with the site's own top bar, so they read as screens, not loose pictures. The new panel slides in from the
   side it comes from, the main screen rises into place and the second one slides up from behind it, and
   its mark plays once. Clicking the open tab plays the mark again.
 - **Footer**: Ithaca time and temperature, GitHub, LinkedIn and Email, the kymo note, then the pond.
+- **Phones**: a project panel fits on one screen with its tabs (about 730px at 390 by 844): a 56px mark,
+  38px name, 15.5px description and a 250px strip with the two screens.
 - **Index rows**: opening unrolls the details from the top while everything below slides down by the same
   distance; closing is the same motion in reverse.
 
@@ -66,9 +77,10 @@ Mona Sans (variable width and weight), self-hosted.
 - Durations: 140, 200, 320 and 460ms. Easing: `cubic-bezier(.16, 1, .3, 1)` to enter,
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
 - Only `transform`, `opacity` and `clip-path` animate.
-- Logo marks: one short move, then back to rest. Nothing loops. kymo's mark runs the blip in its mouth one
-  lap: out to the right, back in from the left, and home (620 ms, stepped a pixel column at a time).
-- The Fuel Gauge mark uses the panel's `#D4410B` on this site so the logo and its panel match.
+- Logo marks: one short move, then back to rest. Nothing loops. A press always restarts the move (hovering
+  does not pile moves up). In kymo's mark, the bump its mouth already has
+  turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
+  settles back into the bump (860 ms; two whole cycles, so it ends where it began).
 - Reduced motion: entrances, reveals and logo moves are off; menus switch instantly.
 
 ## The frog
