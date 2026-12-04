@@ -80,6 +80,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   the font's ink), the top of the project stage, the right end of paper rows, and the pond. The right end of
   an experience row is a last resort, used only after a 1 s pause when nothing above is in view. Anything
   that is not a heading, the name, the stage or the pond sits on the right half of the screen.
+  At the end of the page it heads for the pond as soon as the middle of the pond is on screen, even if the
+  last heading is still in view.
 - **Scrolling**: it rides along with its perch. Its canvases, bubble and click target live in one layer in
   page coordinates (absolute, not fixed), so they scroll with the words in the same frame and never lag or
   dip into the text. It moves only after you stop scrolling for about 0.3 s and has wanted the same new

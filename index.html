@@ -275,7 +275,7 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .row.hov:hover .pm-arr { color: #FFFFFF; transform: translate(2px, -2px); }
 
 /* ---------- contact ---------- */
-.foot { padding-bottom: 40px; }
+.foot { padding-bottom: 88px; }
 .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: clamp(72px, 10vw, 120px); padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
 .meta nav { display: flex; gap: 22px; }
 .meta a { padding: 12px 6px; margin: -12px -6px; transition: color var(--t-sm); }
@@ -1947,7 +1947,12 @@ body { position: relative; }
   }
   function pickPerch() {
     const sy = scrollY;
-    if (pond && sy + VH >= root.scrollHeight - 8) return pond;
+    if (pond) {
+      // the end of the page: once the middle of the pond is on screen (or you are at the bottom), that is where it goes,
+      // even if the last heading is still in view above it
+      const w = pond.read();
+      if (sy + VH >= root.scrollHeight - 48 || (w.cy - w.ry * 3 >= sy && w.cy <= sy + VH - 12)) return pond;
+    }
     const line = sy + VH * 0.38, cands = pond ? follow.concat(pond) : follow;
     let best = null, bd = 1e9, lazy = null, ld = 1e9;
     for (const p of cands) {
