@@ -51,8 +51,9 @@ Mona Sans (variable width and weight), self-hosted.
 - **Profile icons**: GitHub, LinkedIn and email as filled marks from Bootstrap Icons (MIT), inside the hero
   buttons (46px tall).
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
-  Experience holds the jobs, then GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he
-  co-founded); there is no separate Leadership section. When a row opens, the rows below slide with the
+  Experience lists the engineering and research roles first; below a small "Beyond engineering" label
+  come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
+  non-engineering roles never sort to the top. There is no separate Leadership section. When a row opens, the rows below slide with the
   `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
   Hovering inverts the row to ink. Rows fold into place from the top as they scroll in.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
@@ -66,7 +67,8 @@ Mona Sans (variable width and weight), self-hosted.
   are full browser views with the site's own top bar, so they read as screens, not loose pictures. The new panel slides in from the
   side it comes from, the main screen rises into place and the second one slides up from behind it, and
   its mark plays once. Clicking the open tab plays the mark again.
-- **Footer**: Ithaca time and temperature, GitHub, LinkedIn and Email, the kymo note, then the pond.
+- **Footer**: the pond scene, its note, and last of all a line with Ithaca time and temperature, GitHub,
+  LinkedIn and Email, and the kymo note.
 - **Phones**: a project panel fits on one screen with its tabs (about 730px at 390 by 844): a 56px mark,
   38px name, 15.5px description and a 250px strip with the two screens.
 - **Index rows**: opening unrolls the details from the top while everything below slides down by the same

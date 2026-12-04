@@ -266,9 +266,11 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .vlinks a:hover { text-decoration-color: var(--ink); }
 .vlinks .arr { font-size: 12px; color: var(--muted); }
 
+.grp { margin: 40px 0 6px; font-size: 14px; font-weight: 560; color: var(--muted); }
+
 /* ---------- footer ---------- */
-.foot { padding-bottom: 88px; }
-.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: clamp(72px, 10vw, 120px); padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
+.foot { padding-bottom: 40px; }
+.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
 .meta nav { display: flex; gap: 22px; }
 .meta a { padding: 12px 6px; margin: -12px -6px; transition: color var(--t-sm); }
 .meta a:hover { color: var(--ink); }
@@ -312,7 +314,7 @@ body { position: relative; }
 .frog-cover.off { opacity: 0; }
 .frog-cover.quick { transition-duration: .16s; }
 /* the pond: where the frog naps, with a tree to shake and stones to skip */
-.pond { position: relative; width: min(100%, 760px); aspect-ratio: 3 / 1; margin: 30px auto 0; }
+.pond { position: relative; width: min(100%, 760px); aspect-ratio: 3 / 1; margin: clamp(48px, 7vw, 96px) auto 0; }
 .pond-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .pond-art .bank { fill: #EEF6F0; }
 .pond-art .grass { fill: none; stroke: #9BD7AC; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -589,9 +591,12 @@ body { position: relative; }
           <div class="go"><a class="chip" href="https://ieeexplore.ieee.org/document/10826785">Paper<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/EpicGamer3386/LLM-Conversational-Acuity">GitHub<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
       </li>
+    </ol>
+    <p class="grp" data-fade>Beyond engineering</p>
+    <ol class="index">
       <li class="job" data-fold>
         <button class="row hov" type="button" aria-expanded="false" aria-controls="x-goahead">
-          <span class="tile"><img src="assets/logos/goahead.webp" alt="" width="44" height="44"></span>
+          <span class="tile"><img src="assets/logos/goahead.svg" alt="" width="44" height="44"></span>
           <span class="co"><span class="co-n">GoAhead Ventures</span><span class="co-d">Pre-seed and seed venture fund</span></span>
           <span class="rl"><span class="r"><span class="r-t">Venture Scout</span><span class="r-d">2025 – now</span></span></span>
           <span class="pm" aria-hidden="true"></span>
@@ -729,11 +734,6 @@ body { position: relative; }
 </main>
 
 <footer class="foot wrap">
-    <div class="meta">
-      <span>Ithaca, NY <span class="now" id="now"></span></span>
-      <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a><a href="mailto:shourya0mehta@gmail.com">Email</a></nav>
-      <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
-    </div>
     <div class="pond" id="pond">
       <svg class="pond-art" viewBox="60 0 720 240" aria-hidden="true" focusable="false">
         <ellipse class="bank" cx="440" cy="206" rx="336" ry="30"/>
@@ -765,6 +765,11 @@ body { position: relative; }
       <button class="pond-btn" type="button" aria-label="Skip a stone: hold, then let go"></button>
     </div>
     <p class="pond-note" aria-live="polite">Hold on the pond, then let go to skip a stone.</p>
+    <div class="meta">
+      <span>Ithaca, NY <span class="now" id="now"></span></span>
+      <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a><a href="mailto:shourya0mehta@gmail.com">Email</a></nav>
+      <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
+    </div>
 </footer>
 
 <script>
@@ -847,6 +852,7 @@ body { position: relative; }
   const below = li => {
     const els = [];
     for (let n = li.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
+    for (let n = li.parentElement.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
     for (let s = li.closest("section").nextElementSibling; s; s = s.nextElementSibling) els.push(s);
     return els;
   };
