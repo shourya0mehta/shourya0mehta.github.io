@@ -65,18 +65,33 @@ Mona Sans (variable width and weight), self-hosted.
 A small green companion (src/frog.js, inlined at build). One flat loaf with two eye bumps, dot eyes, no mouth,
 no limbs. Every move is the body squashing, flipping, turning, or growing a prop out of the top of its head.
 
-- **Where it stands**: hero name, section headings (on the real tops of the letters under it, measured from
-  the font's ink), row logo tiles, the project stage, paper rows, the contact email, and the pond under the
-  footer. It picks the perch nearest the reading line and rides along with it while you scroll.
+- **Where it stands**: the name, section headings (on the tallest letter under its whole body, measured from
+  the font's ink), the top of the project stage, the right end of paper rows, and the pond. The right end of
+  an experience row is a last resort, used only after a 1 s pause when nothing above is in view. Anything
+  that is not a heading, the name, the stage or the pond sits on the right half of the screen.
+- **Scrolling**: it rides along with its perch. Its canvases, bubble and click target live in one layer in
+  page coordinates (absolute, not fixed), so they scroll with the words in the same frame and never lag or
+  dip into the text. It moves only after you stop scrolling for about 0.3 s and has wanted the same new
+  perch for about 0.4 s.
 - **Getting around**: short trips are real jumps (gravity, apex above the start). About 40% of jumps with
   enough air get a trick: front flip or backflip (tucks into a ball, happy eyes), a 3D spin that shows its
   back, or a double spin; landings vary (stick it, wobble). Going up: an umbrella opens and a gust carries
   it, or a propeller sprouts and lifts it. Long drops: a paraglider, the umbrella as a parachute, or a
   pancake glide. Far away: it enters from the nearest screen edge with the prop already out.
-- **Idle**: blinks, follows the pointer with its eyes, breathes, ribbits, turns its head to look around,
-  hops in place with a trick, dozes off after 30 s with no input (z's), startles awake.
-- **Talks**: a white bubble with one fun fact when a row opens, a project tab changes, or the email is
-  copied. It goes somewhere visible first.
+- **3D**: the body is a loaf with depth; turning moves the eye bumps and eyes around it. It turns its head
+  to follow your pointer, faces the way it jumps or flies, turns toward its bubble, looks around after some
+  landings, and watches stones and leaves at the pond.
+- **Idle**: blinks, breathes, ribbits, looks around, hops in place with a trick, dozes off after 30 s with
+  no input (z's), startles awake. Rocking on a surface pivots on the bottom corner, so it never dips in.
+- **The pond**: an SVG scene (tree, pebbles, lily pads, a flower, reeds) under the contact links. Hold on
+  the water and let go to skip a stone: a power bar rises and falls, a full bar gives up to 9 skips, the
+  best score is kept in localStorage. Tap the tree to shake it and drop a leaf. The frog watches both and
+  cheers a good throw.
+- **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, but it only
+  shows a quiet "..." pill after 1.2 s. Click the frog or the pill to hear it. In Experience it stays on the
+  heading while you click through rows (one row is open at a time). The fact is dropped if it moves on.
+- **Bubble placement**: above it if there is room, else beside it, else below; never over the frog, kept
+  inside the screen, and it avoids covering the words the frog sits on. It keeps its side while it works.
 - **Intro**: once per session, a close-up that opens its eyes, then flies to the name. Any input skips it
   with a 0.3 s flight.
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
@@ -84,6 +99,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   body changes after load.
 - **Reduced motion**: no intro, no idle moves, it moves between perches instantly.
 - **Debug**: `?frogdebug` exposes `window.__frog` (pause, step, place, go) for frame-by-frame review.
+- **Later (bookmarked)**: when it is just sitting somewhere, let it waddle sideways along the surface
+  (side-on in 3D, a little bob per step) instead of only idling in place.
 
 ## Checked with kymo
 

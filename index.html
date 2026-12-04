@@ -259,9 +259,14 @@ html.js .world.seen .w-clip { clip-path: inset(0 0 0 0 round 16px); }
 .by { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .by b { font-weight: 600; color: var(--ink-2); }
 .by .aff { white-space: nowrap; }
-.papers .go { margin-top: 14px; }
+.papers > li > .venue { grid-column: 1; }
+.papers > li > .vlinks { grid-column: 1; grid-row: 2; align-self: start; display: flex; gap: 18px; margin: 12px 0 0; font-size: 14px; font-weight: 500; }
+.papers > li > div { grid-column: 2; grid-row: 1 / span 2; }
+.vlinks a { display: inline-flex; align-items: center; gap: 3px; padding: 12px 0; margin: -12px 0; color: var(--ink); text-decoration: underline; text-decoration-color: #CFCFD5; text-underline-offset: 4px; transition: text-decoration-color var(--t-sm); }
+.vlinks a:hover { text-decoration-color: var(--ink); }
+.vlinks .arr { font-size: 12px; color: var(--muted); }
 
-/* ---------- leadership and education ---------- */
+/* ---------- leadership ---------- */
 .note { grid-column: 2 / -1; margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); transition: color var(--t-sm); }
 @media (hover: hover) { .row.hov:hover .note { color: rgba(255, 255, 255, .88); } }
 .pm-arr { justify-self: end; align-self: center; font-size: 15px; color: var(--faint); transition: color var(--t-sm), transform var(--t-md) var(--ease-out); }
@@ -295,22 +300,64 @@ html.js .job[data-fold] { opacity: 0; transform: rotateX(-78deg); transition: tr
 html.js .job[data-fold].in { opacity: 1; transform: none; }
 
 /* ---------- frog ---------- */
-.frog-cv, .frog-sh { position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; }
+body { position: relative; }
+.frog-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.frog-cv, .frog-sh { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .frog-sh { z-index: 21; mix-blend-mode: multiply; }
 .frog-cv { z-index: 22; }
-.frog-hit { position: fixed; left: 0; top: 0; z-index: 22; display: none; }
+.frog-hit { position: absolute; left: 0; top: 0; z-index: 22; display: none; pointer-events: auto; }
 .frog-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
-.frog-say { position: fixed; left: 0; top: 0; z-index: 23; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px 16px 16px 5px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(14, 14, 16, .10), inset 0 0 0 1px var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .6; transform-origin: 0 100%; transition: opacity var(--t-xs) ease-out, scale var(--t-md) var(--spring); pointer-events: none; }
+.frog-say { position: absolute; left: 0; top: 0; z-index: 23; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(14, 14, 16, .10), inset 0 0 0 1px var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .6; transform-origin: 0 100%; transition: opacity var(--t-xs) ease-out, scale var(--t-md) var(--spring); pointer-events: none; }
+.frog-say[data-c="bl"] { border-bottom-left-radius: 5px; transform-origin: 0 100%; }
+.frog-say[data-c="br"] { border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
+.frog-say[data-c="tl"] { border-top-left-radius: 5px; transform-origin: 0 0; }
+.frog-say[data-c="tr"] { border-top-right-radius: 5px; transform-origin: 100% 0; }
+.frog-say[data-c="l"] { border-top-left-radius: 7px; border-bottom-left-radius: 7px; transform-origin: 0 50%; }
+.frog-say[data-c="r"] { border-top-right-radius: 7px; border-bottom-right-radius: 7px; transform-origin: 100% 50%; }
 .frog-say.on { opacity: 1; scale: 1; }
+.frog-say.think { display: flex; gap: 4px; padding: 10px 12px; border-radius: 999px; cursor: pointer; transition: opacity var(--t-sm) ease-out, scale var(--t-md) var(--spring), background-color var(--t-sm); }
+.frog-say.think.on { pointer-events: auto; }
+.frog-say.think[data-c="bl"] { border-bottom-left-radius: 6px; } .frog-say.think[data-c="br"] { border-bottom-right-radius: 6px; }
+.frog-say.think[data-c="tl"] { border-top-left-radius: 6px; } .frog-say.think[data-c="tr"] { border-top-right-radius: 6px; }
+.frog-say.think:hover { background: var(--wash); }
+.frog-say.think i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: frog-dots 1.3s ease-in-out infinite; }
+.frog-say.think i:nth-child(2) { animation-delay: .16s; } .frog-say.think i:nth-child(3) { animation-delay: .32s; }
+@keyframes frog-dots { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 .frog-cover { position: fixed; inset: 0; z-index: 58; background: var(--paper); pointer-events: none; transition: opacity .42s var(--ease-out); }
 .frog-cover.off { opacity: 0; }
 .frog-cover.quick { transition-duration: .16s; }
-.frog-pond { position: relative; height: 120px; margin-top: 18px; pointer-events: none; }
-.frog-pond::before { content: ""; position: absolute; left: 50%; top: 56%; width: min(72%, 440px); height: min(64px, 56%); border-radius: 50%; background: #E3F0FF; transform: translate(-50%, -50%); }
-.frog-pond::after { content: ""; position: absolute; left: calc(50% - min(19.8%, 121px) - 29px); top: calc(56% - 10px); width: 58px; height: 24px; border-radius: 50%; background: conic-gradient(from 104deg, #9AD9A8 0deg 332deg, transparent 332deg); animation: frog-pad 4.8s ease-in-out infinite; }
-@keyframes frog-pad { 50% { transform: translateY(1.5px); } }
+/* the pond: where the frog naps, with a tree to shake and stones to skip */
+.pond { position: relative; width: min(100%, 760px); aspect-ratio: 3 / 1; margin: 30px auto 0; }
+.pond-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.pond-art .bank { fill: #EEF6F0; }
+.pond-art .grass { fill: none; stroke: #9BD7AC; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pond-art .trunk { fill: #A28C76; }
+.pond-art .twig { fill: none; stroke: #A28C76; stroke-width: 5; stroke-linecap: round; }
+.pond-art .c1 { fill: #8FD3A3; } .pond-art .c2 { fill: #6FC189; } .pond-art .c3 { fill: #7CC896; } .pond-art .c4 { fill: #5FB47B; }
+.pond-art .pebbles ellipse { fill: #CFCFD7; } .pond-art .pebbles .pb2 { fill: #BCBCC6; } .pond-art .pebbles .pb3 { fill: #DCDCE2; }
+.pond-art .water { fill: #DCEBFC; }
+.pond-art .glint { fill: none; stroke: #FFFFFF; stroke-width: 2.5; stroke-linecap: round; opacity: .85; }
+.pond-art .pad, .pond-art .pad path { fill: #9AD9A8; }
+.pond-art .fl ellipse { fill: #F7A8C4; } .pond-art .fl .fc { fill: #FFD45C; }
+.pond-art .stem { fill: none; stroke: #6BB37F; stroke-width: 3; stroke-linecap: round; }
+.pond-art .head { fill: #8C6B4E; }
+.pond-art .blade { fill: #86CF9A; }
+.pond-art .pad, .pond-art .reed, .pond-art .crown { transform-box: fill-box; }
+.pond-art .reed { transform-origin: 50% 100%; animation: reed-sway 5.6s ease-in-out infinite alternate; }
+.pond-art .rd2 { animation-duration: 6.4s; animation-delay: -2s; } .pond-art .rd3 { animation-duration: 7s; animation-delay: -4s; }
+.pond-art .pad { animation: pad-bob 4.8s ease-in-out infinite; } .pond-art .p2 { animation-delay: -1.6s; } .pond-art .p3 { animation-delay: -3.1s; }
+.pond-art .crown { transform-origin: 50% 100%; }
+.pond-art .tree.shake .crown { animation: crown-shake 460ms var(--ease-out); }
+@keyframes reed-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.2deg); } }
+@keyframes pad-bob { 50% { transform: translateY(1.5px); } }
+@keyframes crown-shake { 20% { transform: rotate(-3.5deg); } 45% { transform: rotate(2.5deg); } 70% { transform: rotate(-1.2deg); } }
+.pond-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pond-btn, .tree-btn { position: absolute; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; touch-action: pan-y; }
+.pond-btn { left: 24%; top: 58%; width: 66%; height: max(40%, 48px); }
+.tree-btn { left: 4%; top: 6%; width: 21%; height: 60%; border-radius: 40%; }
+.pond-note { min-height: 1.5em; margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) { .frog-say { transition: none; } .frog-pond::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .frog-say { transition: none; } .frog-say.think i { animation: none; opacity: .7; } .pond-art .reed, .pond-art .pad, .pond-art .tree.shake .crown { animation: none; } }
 
 /* ---------- layout breakpoints ---------- */
 @media (min-width: 1100px) { .dock { display: none !important; } }
@@ -355,6 +402,8 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   .note { grid-column: 2 / -1; }
   .more .in { padding: 8px 0 24px 0; grid-template-columns: 1fr; }
   .papers > li { grid-template-columns: 1fr; gap: 6px; }
+  .papers > li > .venue, .papers > li > .vlinks, .papers > li > div { grid-column: 1; grid-row: auto; }
+  .papers > li > .vlinks { margin: 2px 0 6px; }
   .venue { padding-right: 0; }
   .mark { width: 88px; height: 88px; border-radius: 22px; }
   .mark svg { width: 60px; height: 60px; }
@@ -392,7 +441,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-education" viewBox="0 0 24 24"><path d="M2.5 9.2 12 4.8l9.5 4.4-9.5 4.4zM6.5 11.2v4.6c0 1.6 2.5 3.1 5.5 3.1s5.5-1.5 5.5-3.1v-4.6M21.5 9.2v5.3"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol><symbol id="s-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol><symbol id="s-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol><symbol id="s-mail" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol><symbol id="s-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol><symbol id="s-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol><symbol id="s-mail" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></symbol></svg>
 
 <header class="top">
   <div class="top-sh"><a class="wm" href="#about" aria-label="Shourya Mehta, back to top"><span>Shourya Mehta</span></a></div>
@@ -414,8 +463,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       <li><a href="#projects" data-sec="projects" aria-label="Projects" style="--i:2"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span></span></a></li>
       <li><a href="#research" data-sec="research" aria-label="Research" style="--i:3"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-research"/></svg></span><span class="lbl">Research</span></span></a></li>
       <li><a href="#leadership" data-sec="leadership" aria-label="Leadership" style="--i:4"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-leadership"/></svg></span><span class="lbl">Leadership</span></span></a></li>
-      <li><a href="#education" data-sec="education" aria-label="Education" style="--i:5"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-education"/></svg></span><span class="lbl">Education</span></span></a></li>
-      <li><a href="#contact" data-sec="contact" aria-label="Contact" style="--i:6"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-contact"/></svg></span><span class="lbl">Contact</span></span></a></li>
+      <li><a href="#contact" data-sec="contact" aria-label="Contact" style="--i:5"><span class="dot"></span><span class="tag"><span class="ico"><svg class="i"><use href="#i-contact"/></svg></span><span class="lbl">Contact</span></span></a></li>
     </ul>
   </div>
 </nav>
@@ -428,7 +476,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     <li><a href="#projects" data-sec="projects"><svg class="i"><use href="#i-projects"/></svg>Projects</a></li>
     <li><a href="#research" data-sec="research"><svg class="i"><use href="#i-research"/></svg>Research</a></li>
     <li><a href="#leadership" data-sec="leadership"><svg class="i"><use href="#i-leadership"/></svg>Leadership</a></li>
-    <li><a href="#education" data-sec="education"><svg class="i"><use href="#i-education"/></svg>Education</a></li>
     <li><a href="#contact" data-sec="contact"><svg class="i"><use href="#i-contact"/></svg>Contact</a></li>
   </ul>
   <button class="dock-btn" type="button" aria-expanded="false" aria-controls="dock-list">
@@ -630,10 +677,10 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     <ul class="papers">
       <li data-fade>
         <p class="venue"><b>NeurIPS 2026</b>Tackling Climate Change with Machine Learning workshop</p>
+        <p class="vlinks"><a href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a><a href="https://neurips.cc/virtual/2026/174675">Poster<span class="arr" aria-hidden="true">↗</span></a></p>
         <div>
           <a class="ptitle" href="https://openreview.net/forum?id=BpQscPjdG9">The Split Decides the Score: Partition Instability in Cross-Region Crop Yield Benchmarks</a>
           <p class="by"><b>Shourya Viren Mehta</b>, sole author.</p>
-          <div class="go"><a class="chip" href="https://openreview.net/forum?id=BpQscPjdG9">OpenReview<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://neurips.cc/virtual/2026/174675">Poster<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
       <li data-fade>
@@ -641,15 +688,14 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/1JLz9pakbG1qZdf_Bp59WtAJVtnVspCWI/view">Evaluating the Predictive Skill of the Previous-Summer New Zealand SST Index for Snow Water Equivalent in the Western United States</a>
           <p class="by"><b>Shourya Viren Mehta</b>, sole author.</p>
-          <div class="go"><a class="chip" href="https://drive.google.com/file/d/1JLz9pakbG1qZdf_Bp59WtAJVtnVspCWI/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
       <li data-fade>
         <p class="venue"><b>IEEE ICTC 2024</b>Information and Communication Technology Convergence</p>
+        <p class="vlinks"><a href="https://github.com/EpicGamer3386/LLM-Conversational-Acuity">Code<span class="arr" aria-hidden="true">↗</span></a></p>
         <div>
           <a class="ptitle" href="https://ieeexplore.ieee.org/document/10826785">Enhancing LLM Conversational Acuity Using Pragmatic Measures</a>
           <p class="by"><b>Shourya Mehta</b> and 7 co-authors. Selected as 1 of 2 presenters.</p>
-          <div class="go"><a class="chip" href="https://ieeexplore.ieee.org/document/10826785">IEEE Xplore<span class="arr" aria-hidden="true">↗</span></a><a class="chip" href="https://github.com/EpicGamer3386/LLM-Conversational-Acuity">Code<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
       <li data-fade>
@@ -657,7 +703,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Human-Induced Hydrological Changes in Lake Beseka, East Africa: Evaluating the Role of Irrigation Using Remote Sensing and Modeling</a>
           <p class="by">Wondwosen&nbsp;M.&nbsp;Seyoum, <b>Shourya&nbsp;Mehta</b>, Esayas&nbsp;Gebremichael. <span class="aff">Illinois State.</span></p>
-          <div class="go"><a class="chip" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
       <li data-fade>
@@ -665,7 +710,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/19AGCTRywHtQKSRyENi5FzP3o5bjCmGik/view">Effects of Diverse Corn Cropping Systems on the Soil Health via Shifts in Microbial Community Structure and Soil Characteristics</a>
           <p class="by">Shabda&nbsp;Gajbhiye, <b>Shourya&nbsp;Mehta</b>, Alison&nbsp;J.&nbsp;Duff, Paul&nbsp;C.&nbsp;Stoy, Susanne&nbsp;Wiesner. <span class="aff">UW–Madison.</span></p>
-          <div class="go"><a class="chip" href="https://drive.google.com/file/d/19AGCTRywHtQKSRyENi5FzP3o5bjCmGik/view">Poster PDF<span class="arr" aria-hidden="true">↗</span></a></div>
         </div>
       </li>
     </ul>
@@ -686,26 +730,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     </ol>
   </section>
 
-  <section id="education" class="sec wrap edu" aria-labelledby="h-edu">
-    <h2 class="sec-h" id="h-edu" data-fade>Education</h2>
-    <ol class="index">
-      <li class="job" data-fold>
-        <div class="row">
-          <span class="tile"><img src="assets/logos/cornell.webp" alt="" width="44" height="44"></span>
-          <span class="co"><span class="co-n">Cornell University</span><span class="co-d">Ithaca, NY</span></span>
-          <span class="rl"><span class="r"><span class="r-t">B.S. Information Science (Data Science) and Global Development</span><span class="r-d">Expected May 2028</span></span></span>
-        </div>
-      </li>
-      <li class="job" data-fold>
-        <div class="row">
-          <span class="tile"><img src="assets/logos/illinois.webp" alt="" width="44" height="44"></span>
-          <span class="co"><span class="co-n">University of Illinois Urbana-Champaign</span><span class="co-d">Urbana, IL</span></span>
-          <span class="rl"><span class="r"><span class="r-t">Computer Science and GIS, first year. GPA 3.93, Dean's List</span><span class="r-d">2025 – 2026</span></span></span>
-        </div>
-      </li>
-    </ol>
-  </section>
-
   <section id="contact" class="sec wrap contact" aria-labelledby="h-con">
     <h2 class="sec-h" id="h-con" data-fade>Contact</h2>
     <div class="mail-row" data-fade>
@@ -718,7 +742,37 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a></nav>
       <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
     </div>
-    <div class="frog-pond" aria-hidden="true"></div>
+    <div class="pond" id="pond">
+      <svg class="pond-art" viewBox="60 0 720 240" aria-hidden="true" focusable="false">
+        <ellipse class="bank" cx="440" cy="206" rx="336" ry="30"/>
+        <path class="grass" d="M104 210l3-9 2 9M112 211l2-7 2 7M300 226l2-8 2 8M309 227l2-6 2 6M612 230l2-8 2 8M620 230l2-6 2 6M742 214l3-9 2 9"/>
+        <g class="tree">
+          <path class="trunk" d="M160 214C162 186 165 158 167 122H179C179 158 181 186 185 214Z"/>
+          <path class="twig" d="M171 166C160 156 150 151 139 150"/>
+          <g class="crown">
+            <circle class="c3" cx="136" cy="106" r="40"/>
+            <circle class="c2" cx="200" cy="100" r="44"/>
+            <circle class="c1" cx="167" cy="62" r="43"/>
+            <circle class="c4" cx="171" cy="116" r="32"/>
+          </g>
+        </g>
+        <g class="pebbles"><ellipse cx="214" cy="210" rx="11" ry="7"/><ellipse class="pb2" cx="229" cy="214" rx="8" ry="5.5"/><ellipse class="pb3" cx="204" cy="216" rx="7" ry="4.5"/></g>
+        <ellipse class="water" cx="470" cy="202" rx="222" ry="30"/>
+        <path class="glint" d="M556 192h20M384 211h12"/>
+        <path class="pad p1" d="M318.0 207.0L333.9 212.9A22 8.5 0 1 1 340.0 207.3Z"/>
+        <path class="pad p2" d="M392.0 192.0L375.3 193.2A17 6.5 0 1 1 381.5 197.1Z"/>
+        <g class="pad p3"><path d="M628.0 205.0L610.6 201.3A20 7.5 0 1 1 608.4 206.5Z"/><g class="fl"><ellipse cx="626.0" cy="197.8" rx="4.2" ry="3"/><ellipse cx="630.9" cy="200.0" rx="4.2" ry="3"/><ellipse cx="629.1" cy="203.6" rx="4.2" ry="3"/><ellipse cx="622.9" cy="203.6" rx="4.2" ry="3"/><ellipse cx="621.1" cy="200.0" rx="4.2" ry="3"/><circle class="fc" cx="626" cy="201" r="2.6"/></g></g>
+        <g class="reeds">
+          <g class="reed rd1"><path class="stem" d="M700 214C701 190 699 168 696 150"/><rect class="head" x="692" y="140" width="8" height="24" rx="4"/></g>
+          <g class="reed rd2"><path class="stem" d="M712 216C713 192 714 172 716 156"/><rect class="head" x="712" y="148" width="8" height="22" rx="4"/></g>
+          <g class="reed rd3"><path class="blade" d="M706 216C704 196 694 182 682 172C694 186 700 198 702 216Z"/><path class="blade" d="M722 216C724 198 734 186 746 178C736 190 728 202 726 216Z"/></g>
+        </g>
+      </svg>
+      <canvas class="pond-cv" aria-hidden="true"></canvas>
+      <button class="tree-btn" type="button" aria-label="Shake the tree"></button>
+      <button class="pond-btn" type="button" aria-label="Skip a stone: hold, then let go"></button>
+    </div>
+    <p class="pond-note" aria-live="polite">Hold on the pond, then let go to skip a stone.</p>
   </section>
 </main>
 
@@ -784,12 +838,12 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   rail.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) rail.classList.remove("shut"); });
 
   // ---- scroll spy: rail, dock label and progress ----
-  const ids = ["about", "experience", "projects", "research", "leadership", "education", "contact"];
+  const ids = ["about", "experience", "projects", "research", "leadership", "contact"];
   const secs = ids.map(id => d.getElementById(id));
   const navLinks = $$("[data-sec]");
   const dock = $(".dock"), dockBtn = $(".dock-btn"), dockCur = $(".dock-cur"), ringFg = $(".ring .fg"), dockList = $("#dock-list");
   let current = "";
-  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research", leadership: "Leadership", education: "Education", contact: "Contact" };
+  const labels = { about: "About", experience: "Experience", projects: "Projects", research: "Research", leadership: "Leadership", contact: "Contact" };
   const sizePill = () => { dock.style.setProperty("--pw", dockBtn.offsetWidth + "px"); };
   const spy = () => {
     const line = innerHeight * 0.38;
@@ -833,31 +887,37 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     for (let s = li.closest("section").nextElementSibling; s; s = s.nextElementSibling) els.push(s);
     return els;
   };
-  $$("button.row[aria-controls]").forEach(btn => {
-    const li = btn.closest(".job"), more = $(".more", li);
-    let running = [];
-    const settle = () => { running.forEach(a => a.cancel()); running = []; };
-    btn.addEventListener("click", () => {
-      const opening = !li.classList.contains("on");
-      settle();
-      li.classList.toggle("on", opening);
-      btn.setAttribute("aria-expanded", String(opening));
-      if (reduce) { li.classList.toggle("open", opening); return; }
-      const fol = below(li);
-      if (opening) {
-        li.classList.add("open");
-        const h = more.offsetHeight;
-        running = [more.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .35 }, { clipPath: "inset(0 0 0% 0)", opacity: 1 }], { duration: ROW_MS, easing: ROW_EASE })]
-          .concat(fol.map(el => el.animate([{ transform: `translateY(${-h}px)` }, { transform: "translateY(0)" }], { duration: ROW_MS, easing: ROW_EASE })));
-      } else {
-        if (!li.classList.contains("open")) return;
-        const h = more.offsetHeight;
-        const a = more.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], { duration: ROW_MS, easing: ROW_EASE, fill: "forwards" });
-        running = [a].concat(fol.map(el => el.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-h}px)` }], { duration: ROW_MS, easing: ROW_EASE, fill: "forwards" })));
-        a.onfinish = () => { li.classList.remove("open"); settle(); };
-      }
-    });
-  });
+  // One row is open at a time: opening a row folds the open one. Both motions run as one: every element below
+  // gets a single slide from where it starts to where it ends up, so nothing jumps and nothing fights.
+  const rows = $$("button.row[aria-controls]").map(btn => ({ btn, li: btn.closest(".job"), more: $(".more", btn.closest(".job")) }));
+  let moving = null;
+  const settleRows = () => { if (!moving) return; const m = moving; moving = null; if (m.closing) m.closing.li.classList.remove("open"); m.list.forEach(a => a.cancel()); };
+  const runRows = (opening, closing) => {
+    settleRows();
+    if (closing) { closing.li.classList.remove("on"); closing.btn.setAttribute("aria-expanded", "false"); }
+    if (opening) { opening.li.classList.add("on"); opening.btn.setAttribute("aria-expanded", "true"); }
+    if (reduce) { if (closing) closing.li.classList.remove("open"); if (opening) opening.li.classList.add("open"); return; }
+    const hA = closing && closing.li.classList.contains("open") ? closing.more.offsetHeight : 0;
+    if (opening) opening.li.classList.add("open");
+    const hB = opening ? opening.more.offsetHeight : 0;
+    const shut = new Set(hA ? below(closing.li) : []), grow = new Set(opening ? below(opening.li) : []);
+    const list = [], opt = fill => ({ duration: ROW_MS, easing: ROW_EASE, fill });
+    if (opening) list.push(opening.more.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .35 }, { clipPath: "inset(0 0 0% 0)", opacity: 1 }], opt("none")));
+    let fold = null;
+    if (hA) { fold = closing.more.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], opt("forwards")); list.push(fold); }
+    for (const el of new Set([...shut, ...grow])) {
+      const from = grow.has(el) ? -hB : 0, to = shut.has(el) ? -hA : 0;
+      if (from !== to) list.push(el.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], opt(to ? "forwards" : "none")));
+    }
+    const m = { list, closing: hA ? closing : null };
+    moving = m;
+    const end = () => { if (moving === m) settleRows(); };
+    if (fold) fold.onfinish = end; else setTimeout(end, ROW_MS + 40);
+  };
+  rows.forEach(r => r.btn.addEventListener("click", () => {
+    if (r.li.classList.contains("on")) runRows(null, r);
+    else runRows(r, rows.find(o => o !== r && o.li.classList.contains("on")) || null);
+  }));
 
   // ---- marks: every mark plays one short move, then rests ----
   const replay = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
@@ -988,10 +1048,11 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
 })();
 </script>
 <script>
-/* The frog: a small companion that wakes up on the hero, follows you down the page, reacts to what you open,
-   and naps in the pond at the bottom. Drawn on two fixed canvases: one for the frog and one for its shadow,
-   which multiplies with whatever it stands on. No limbs: every move is the body squashing, flipping, turning,
-   or growing a prop out of the top of its head (an umbrella, a propeller, a glider wing). */
+/* The frog: a small companion that wakes up on the hero, follows you down the page, keeps a fun fact ready
+   for whatever you open (click him or his "..." to hear it), and naps in the pond at the bottom, where you can
+   shake a tree and skip stones. Drawn on two small canvases that travel with him: one for the frog and one
+   for his shadow, which multiplies with whatever he stands on. No limbs: every move is the body squashing,
+   flipping, turning in 3D, or growing a prop out of the top of his head (an umbrella, a propeller, a glider). */
 (() => {
   "use strict";
   const d = document, root = d.documentElement;
@@ -1028,8 +1089,12 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
 
   // ---------- layers ----------
   const mk = (tag, cls) => { const el = d.createElement(tag); el.className = cls; el.setAttribute("aria-hidden", "true"); return el; };
+  // everything it draws sits in one layer laid over the page in page coordinates, so when you scroll the frog
+  // moves with the words in the same frame instead of catching up a frame later (which looked like it dipped)
+  const layer = mk("div", "frog-layer");
   const shCv = mk("canvas", "frog-sh"), cv = mk("canvas", "frog-cv"), say = mk("div", "frog-say"), hit = mk("div", "frog-hit");
-  d.body.append(shCv, cv, say, hit);
+  layer.append(shCv, cv, say, hit);
+  d.body.append(layer);
   const sctx = shCv.getContext("2d"), ctx = cv.getContext("2d");
   if (!ctx || !sctx) return;
   // the canvases are a small box that travels with the frog, so each frame only repaints the area around it
@@ -1088,7 +1153,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       const r = range.getBoundingClientRect();
       if (ep !== epoch) {   // it rests on the letters right under it, not the tallest one in the word
         ep = epoch;
-        const cx = (r.left + r.right) / 2, half = S0() * 0.32;
+        const cx = (r.left + r.right) / 2, half = S0() * 0.46;
         let u = "";
         for (let i = run[0]; i < run[1]; i++) {
           range.setStart(node, i); range.setEnd(node, i + 1);
@@ -1101,6 +1166,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     };
     return {
       kind: "text", el,
+      box() { range.setStart(node, 0); range.setEnd(node, t.length); return range.getBoundingClientRect(); },   // the words themselves, not the block
       ok: () => el.offsetParent !== null,
       pt() { const e = read(); return { x: (e.x0 + e.x1) / 2 + scrollX, y: e.y + scrollY }; },
       surface() {
@@ -1111,11 +1177,12 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       },
     };
   }
-  function rectPerch(el, fx = 0.5, ok = () => true) {
+  // lazy perches (the logo tiles) are only used when nothing better is in view, and only after a pause
+  function rectPerch(el, fx = 0.5, ok = () => true, lazy = false) {
     if (!el) return null;
     let rad = null;
     return {
-      kind: "rect", el, ok,
+      kind: "rect", el, ok, lazy,
       pt() { const r = el.getBoundingClientRect(); return { x: r.left + r.width * fx + scrollX, y: r.top + scrollY }; },
       surface() {
         const r = el.getBoundingClientRect();
@@ -1124,13 +1191,14 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       },
     };
   }
+  const waterEl = d.querySelector(".pond-art .water");
   function pondPerch(el) {
     if (!el) return null;
     const read = () => {
       const r = el.getBoundingClientRect();
-      return { cx: r.left + r.width / 2 + scrollX, cy: r.top + r.height * 0.56 + scrollY, rx: Math.min(r.width * 0.36, 220), ry: Math.min(32, r.height * 0.28) };
+      return { cx: r.left + r.width / 2 + scrollX, cy: r.top + r.height / 2 + scrollY, rx: r.width / 2, ry: r.height / 2 };
     };
-    return { kind: "pond", el, read, ok: () => true, pt() { const p = read(); return { x: p.cx + p.rx * 0.14, y: p.cy }; }, surface: () => null };
+    return { kind: "pond", el, read, ok: () => true, pt() { const p = read(); return { x: p.cx + p.rx * 0.2, y: p.cy - p.ry * 0.05 }; }, surface: () => null };
   }
   const stageEl = d.querySelector("#projects .stage"), tabsEl = d.querySelector("#projects .tabs"), stepsEl = d.querySelector("#projects .steps");
   function stagePerch() {
@@ -1151,24 +1219,21 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
 
   const heroName = d.querySelector(".name .ln > span");
   const hero = textPerch(heroName);
-  const tiles = new Map();
   const follow = [];
   const add = p => { if (p) follow.push(p); return p; };
   add(hero);
   d.querySelectorAll("main section").forEach(sec => {
     if (sec.id === "about") return;
     add(textPerch(sec.querySelector(".sec-h")));
-    sec.querySelectorAll(".job .row .tile").forEach(tile => {
-      const job = tile.closest(".job"), p = rectPerch(tile, 0.5, () => job.classList.contains("in") && tile.offsetParent !== null);
-      tiles.set(tile, p); add(p);
-    });
+    // rows: off to the right end of the row, so it never sits on the logos or the text you are reading
+    sec.querySelectorAll(".job").forEach(job => { const row = job.querySelector(".row"); if (row) add(rectPerch(row, 0.95, () => job.classList.contains("in") && row.offsetParent !== null, true)); });
     if (sec.id === "projects") add(stagePerch());
     sec.querySelectorAll(".papers > li").forEach(li => add(rectPerch(li, 0.93, () => li.classList.contains("in"))));
-    if (sec.id === "contact") add(textPerch(sec.querySelector(".mail")));
   });
-  const pond = pondPerch(d.querySelector(".frog-pond"));
+  const pond = pondPerch(waterEl);
   const stageP = follow.find(p => p.el === stageEl) || null;
-  const projHead = follow.find(p => p.kind === "text" && p.el.closest("#projects")) || null;
+  const headOf = id => follow.find(p => p.kind === "text" && p.el.closest(`#${id}`)) || null;
+  const projHead = headOf("projects"), expHead = headOf("experience");
   const perchY = new Map();
   function refreshPerches() { for (const p of follow) { try { perchY.set(p, p.pt().y); } catch { perchY.delete(p); } } }
 
@@ -1245,33 +1310,32 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     c.fillStyle = COL.stem; c.beginPath(); c.arc(0, top, 0.045 * Math.min(1, grow), 0, TAU); c.fill();
   }
   function drawGlider(c, s) {
-    // a little paraglider: an arched canopy of cells, lines running down to a knot above the head
-    const k = s.wing, grow = eOutCubic(clamp(k / 0.35, 0, 1)), knot = 0.4 + 0.2 * grow;
-    stem(c, 0.38, knot);
-    const o = eOutBack(clamp((k - 0.25) / 0.75, 0, 1));
+    // a chunky arched wing of four cells on a single stem, drawn like the umbrella and the propeller
+    const k = s.wing, grow = eOutCubic(clamp(k / 0.4, 0, 1)), top = 0.4 + 0.5 * grow;
+    stem(c, 0.38, top);
+    const o = eOutBack(clamp((k - 0.3) / 0.7, 0, 1));
     if (o < 0.02) return;
-    const span = 1.12 * o, top = knot + 0.62 * Math.min(1, 0.35 + 0.65 * o), N = 7;
-    const mid = a => top - 0.3 * a * a * o, th = a => (0.07 + 0.09 * (1 - a * a)) * Math.min(1, 0.4 + 0.6 * o);
-    c.strokeStyle = "rgba(14, 14, 16, 0.55)"; c.lineWidth = 0.013;
-    c.beginPath();
-    for (const a of [-0.92, -0.5, -0.12, 0.12, 0.5, 0.92]) { c.moveTo(0, knot); c.lineTo(a * span, mid(a) - th(a) / 2); }
-    c.stroke();
-    for (let i = 0; i < N; i++) {
-      const a0 = -1 + 2 * i / N, a1 = -1 + 2 * (i + 1) / N;
-      c.fillStyle = i % 2 ? COL.accent2 : COL.accent;
+    const span = 0.92 * o, lw = 0.17 * Math.min(1, 0.5 + 0.5 * o), arc = 0.36 * o, mid = top + lw * 0.45;
+    const P = a => [a * span, mid + arc * 0.25 - arc * a * a];
+    const band = (a0, a1, col, cap) => {
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = cap; c.lineJoin = "round";
       c.beginPath();
-      for (let j = 0; j <= 4; j++) { const a = lerp(a0, a1, j / 4); c.lineTo(a * span, mid(a) + th(a) / 2); }
-      for (let j = 4; j >= 0; j--) { const a = lerp(a0, a1, j / 4); c.lineTo(a * span, mid(a) - th(a) / 2); }
-      c.closePath(); c.fill();
-    }
+      for (let j = 0; j <= 10; j++) { const [x, y] = P(lerp(a0, a1, j / 10)); if (j) c.lineTo(x, y); else c.moveTo(x, y); }
+      c.stroke();
+    };
+    // tips first with round caps, then the inner cells on top, so every joint is clean
+    band(-1, -0.5, COL.accent, "round");
+    band(0.5, 1, COL.accent2, "round");
+    band(-0.5, 0, COL.accent2, "butt");
+    band(0, 0.5, COL.accent, "butt");
   }
   function drawFrog(c, s) {
     const S = s.S;
     c.save();
     c.globalAlpha = s.alpha;
     c.translate(s.x, s.y);
-    const pv = HGT * 0.45 * S * s.sy;
-    c.translate(0, -pv); c.rotate(s.rot); c.translate(0, pv);
+    if (s.air) { const pv = HGT * 0.45 * S * s.sy; c.translate(0, -pv); c.rotate(s.rot); c.translate(0, pv); }
+    else if (s.rot) { const px = Math.sign(s.rot) * 0.47 * S * s.sx; c.translate(px, 0); c.rotate(s.rot); c.translate(-px, 0); }
     c.scale(s.sx * S, -s.sy * S);
     if (s.umb > 0.01) drawUmbrella(c, s);
     if (s.prop > 0.01) drawPropeller(c, s);
@@ -1324,24 +1388,28 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   const fxBusy = () => fx.p.length || fx.rings.length || fx.zs.length;
 
   // ---------- the frog ----------
-  const s = { x: 0, y: 0, S: 40, sx: 1, sy: 1, rot: 0, turn: 0, flat: 0, rise: 1, open: 1, happy: 0, gx: 0, gy: 0, eyeS: 1, sink: 0, alpha: 1,
+  const s = { x: 0, y: 0, S: 40, sx: 1, sy: 1, rot: 0, turn: 0, flat: 0, rise: 1, open: 1, happy: 0, gx: 0, gy: 0, eyeS: 1, sink: 0, alpha: 1, air: false,
     umb: 0, prop: 0, wing: 0, spin: 0, spinV: 0 };
   let anchor = null, cur = null, queue = [], floating = false, sinkV = 0, sleepT = 0, zAt = 0, sleeping = false, dozing = false;
-  let blinkAt = 2, blinkT = -1, gazeAt = 1, tg = [0, 0], idleAt = rand(9, 15), clock = 0, lastAct = 0, pointer = null;
+  let blinkAt = 2, blinkT = -1, gazeAt = 1, tg = [0, 0], turnT = 0, idleAt = rand(8, 13), clock = 0, lastAct = 0, pointer = null;
+  let vx = 0, lastX = null, watch = null;   // watch: a point (page coords) it should keep its head turned toward
   const H = () => s.S * HGT;
   const busy = () => !!cur || queue.length > 0;
   function play(...acts) { queue.push(...acts); }
   function cancel() {
     if (cur && cur.end) cur.end();
     cur = null; queue = []; hideSay();
-    Object.assign(s, { rot: 0, turn: 0, flat: 0, umb: 0, prop: 0, wing: 0, spinV: 0, sx: 1, sy: 1, happy: 0 });
+    Object.assign(s, { rot: 0, flat: 0, umb: 0, prop: 0, wing: 0, spinV: 0, sx: 1, sy: 1, happy: 0, air: false });
   }
   function lookAt(x, y, amt = 1, dt = 1 / 60) {
     const dx = (x - s.x) / (s.S * 2), dy = -(y - (s.y - H() * 0.6)) / (s.S * 2.6);
     s.gx = lerp(s.gx, clamp(dx, -1, 1) * amt, ease(22, dt)); s.gy = lerp(s.gy, clamp(dy, -0.9, 0.9) * amt, ease(22, dt));
   }
+  // the 3D head turn: face the way it is moving, or whatever it is looking at
+  const faceMotion = (dt, k = 6, lim = 0.8) => { s.turn = lerp(s.turn, clamp(vx / (s.S * 5), -lim, lim), ease(k, dt)); };
+  const faceToward = (x, dt, k = 6, lim = 0.95) => { s.turn = lerp(s.turn, clamp((x - s.x) / (s.S * 4), -lim, lim), ease(k, dt)); };
   function land(target, power = 1) {
-    anchor = target;
+    anchor = target; s.air = false;
     if (target.kind === "pond") return enterWater();
     if (power > 0.4) puff(s.x, s.y - 1, s.S);
   }
@@ -1362,12 +1430,14 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     s.rot = 0.03 * dir * k * w + (wob ? 0.2 * dir * Math.exp(-t / 0.26) * Math.sin(TAU * t / 0.36) : 0);
     s.rise = 1 + 0.12 * Math.exp(-t / 0.14) * Math.cos(TAU * t / 0.3);
     s.open = t < 0.08 ? 0.5 : lerp(s.open, 1, ease(18, 1 / 60));
+    s.turn = lerp(s.turn, 0, ease(5, 1 / 60));
     if (t > (wob ? 0.95 : 0.42)) { s.sy = s.sx = 1; s.rot = 0; s.rise = 1; s.open = 1; return true; }
     return false;
   }
   function crouch(t, dir, x1, y1, dt, deep = 1) {
     const p = clamp(t / 0.12, 0, 1), k = eOutCubic(p) * deep;
     s.sy = lerp(1, 0.73, k); s.sx = lerp(1, 1.19, k); s.rot = -0.08 * dir * k; s.rise = lerp(1, 0.84, k);
+    s.turn = lerp(s.turn, dir * 0.55, ease(16, dt));
     lookAt(x1, y1 - H() * 0.4, 1, dt);
     return p >= 1;
   }
@@ -1382,12 +1452,13 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   }
   // a real jump: up to an apex above the start, then gravity; tricks ask for more air
   function Hop(target, o = {}) {
-    let ph = 0, t = 0, x0, y0, x1, y1, Y1, T, v0, g, dir, trick, sink0, finish;
+    let ph = 0, t = 0, x0, y0, x1, y1, Y1, T, v0, g, dir, trick, sink0, finish, face;
     return {
       name: "hop",
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: Y1 } = target.pt()); y1 = Y1;
         dir = Math.sign(x1 - x0) || (Math.random() < 0.5 ? -1 : 1);
+        face = Math.abs(x1 - x0) > s.S * 0.4 ? dir : 0;   // turns to face where it is going, then back to you
         g = s.S * 64;
         const dx = Math.abs(x1 - x0), D = Y1 - y0;
         const air = clear => { const h1 = D >= 0 ? clear : clear * 0.6 - D, h2 = h1 + D; return { h1, T: Math.sqrt(2 * h1 / g) + Math.sqrt(2 * Math.max(1, h2) / g) }; };
@@ -1402,11 +1473,12 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       update(dt) {
         t += dt;
         if (ph === 0) {
-          const p = clamp(t / 0.12, 0, 1), k = eOutCubic(p);
+          const p = clamp(t / 0.14, 0, 1), k = eOutCubic(p);
           s.sy = lerp(1, 0.72, k); s.sx = lerp(1, 1.2, k); s.rot = o.small ? 0 : -0.08 * dir * k; s.rise = lerp(1, 0.82, k);
+          s.turn = lerp(s.turn, face * 0.6, ease(16, dt));
           if (floating) s.sink = lerp(sink0, 0.1, k);
           if (o.happy) s.happy = k; else lookAt(x1, Y1 - H() * 0.4, 1, dt);
-          if (p >= 1) { ph = 1; t = 0; leaveWater(); }
+          if (p >= 1) { ph = 1; t = 0; leaveWater(); s.air = true; }
         } else if (ph === 1) {
           const tt = Math.min(t, T), u = tt / T;
           ({ x: x1, y: y1 } = target.pt());
@@ -1417,21 +1489,24 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           s.rise = lerp(s.rise, vy < 0 ? 1.12 : 1, ease(16, dt));
           const q = smooth(0.1 * T, 0.84 * T, tt), tuck = Math.sin(Math.PI * q);
           if (trick === "flip" || trick === "back") {
-            // tuck into a ball and roll over: forward with the jump, or backwards against it
+            // tuck into a ball and roll over, seen three-quarters on so the turn reads in depth
             s.rot = (trick === "flip" ? dir : -dir) * TAU * q;
+            s.turn = lerp(s.turn, (face || dir) * 0.45, ease(10, dt));
             s.rise = lerp(1, 0.2, tuck); s.sx *= 1 - 0.14 * tuck; s.sy *= 1 + 0.08 * tuck;
             s.happy = q > 0.06 && q < 0.94 ? 1 : 0;
           } else if (trick === "twirl" || trick === "twirl2") {
-            s.turn = dir * TAU * (trick === "twirl2" ? 2 : 1) * q;   // spin around, showing its back halfway
+            s.turn = face * 0.6 + dir * TAU * (trick === "twirl2" ? 2 : 1) * q;   // spins around, showing its back halfway
             s.rot = lerp(s.rot, 0.1 * dir * Math.sin(Math.PI * u), ease(20, dt));
             s.open = 1.1;
           } else {
             s.rot = lerp(s.rot, o.small ? 0 : 0.14 * dir * Math.sin(Math.PI * u), ease(20, dt));
+            s.turn = lerp(s.turn, face * (u < 0.7 ? 0.6 : 0.2), ease(8, dt));
             s.open = o.happy ? 1 : vy < 0 ? 1.15 : lerp(s.open, 1, ease(10, dt));
             if (!o.happy) lookAt(x1, y1 - H() * 0.3, 1, dt);
           }
           if (t >= T) {
-            ph = 2; t = 0; s.x = x1; s.y = y1; s.rot = 0; s.turn = 0; s.rise = 1;
+            ph = 2; t = 0; s.x = x1; s.y = y1; s.rot = 0; s.rise = 1;
+            if (trick === "twirl" || trick === "twirl2") s.turn = face * 0.6;
             if (finish === "stick") s.happy = 1;
             land(target, o.small ? 0.3 : (o.power || 1));
           }
@@ -1444,7 +1519,6 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         }
         return false;
       },
-      end() { s.turn = 0; },
     };
   }
   // flattens into a pancake and sails down in S-curves
@@ -1454,12 +1528,12 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       name: "pancake",
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1; ya = y0 - H() * 1.2;
-        if (entry) { s.flat = 1; ya = y0; xs = x0; }
+        if (entry) { s.flat = 1; ya = y0; xs = x0; s.air = true; }
       },
       update(dt) {
         t += dt; ({ x: x1, y: y1 } = target.pt());
         if (ph === 0) {
-          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); s.air = true; }
         } else if (ph === 1) {
           const p = clamp(t / 0.28, 0, 1), k = eOutCubic(p);
           s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.3, k); xs = s.x; s.rot = 0;
@@ -1476,6 +1550,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           const prog = clamp((s.y - ya) / total, 0, 1), amp = s.S * 0.42 * (1 - prog);
           s.x = lerp(xs, x1, eInOutSine(prog)) + amp * Math.sin(TAU * sw / 1.15);
           s.rot = 0.2 * Math.cos(TAU * sw / 1.15) * (1 - prog * 0.6);
+          faceMotion(dt, 5, 0.6);
           lookAt(x1, y1, 0.6, dt);
           if (s.y >= y1 - Math.max(H() * 0.9, speed * 0.24)) { ph = 4; t = 0; vy = speed; }
         } else if (ph === 4) {
@@ -1502,19 +1577,19 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
         ya = y0 - H() * 0.9; xs = x0;
-        if (entry) { s.wing = 1; ya = y0; }
+        if (entry) { s.wing = 1; ya = y0; s.air = true; }
       },
       update(dt) {
         t += dt; ({ x: x1, y: y1 } = target.pt());
         if (ph === 0) {
-          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); s.air = true; }
         } else if (ph === 1) {   // hop up while the wing unfolds
           const p = clamp(t / 0.36, 0, 1), k = eOutCubic(p);
           s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.25, k); xs = s.x; s.rot = lerp(s.rot, 0, ease(12, dt));
           s.sy = lerp(1.2, 1, p); s.sx = 1 / Math.pow(s.sy, 0.7); s.open = 1.1;
           s.wing = clamp(t / 0.36, 0, 1);
           if (p >= 1) { ph = 2; t = 0; ya = s.y; }
-        } else if (ph === 2) {   // long S-curves down, banking into each turn
+        } else if (ph === 2) {   // long S-curves down, banking and looking into each turn
           if (!speed) speed = clamp((y1 - ya) / 1.7, H() * 2.2, H() * 13);
           s.wing = clamp(s.wing + dt * 3, 0, 1);
           const total = Math.max(1, y1 - H() * 0.5 - ya);
@@ -1522,6 +1597,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           const prog = clamp((s.y - ya) / total, 0, 1), m = sway(lerp(xs, x1, eInOutSine(prog)), s.S * 0.95 * (1 - prog), 1.7, sw, 1.7);
           s.x = m.x; s.rot = lerp(s.rot, clamp(m.rot, -0.45, 0.45), ease(8, dt));
           s.sy = lerp(s.sy, 1.04, ease(6, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          faceMotion(dt, 5);
           lookAt(x1, y1, 0.6, dt);
           if (prog >= 1) { ph = 3; t = 0; }
         } else if (ph === 3) {   // flare, fold the wing, drop onto the perch
@@ -1545,25 +1621,26 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
         ya = y0 - H() * 1.1; xs = x0;
-        if (entry) { s.umb = 1; ya = y0; }
+        if (entry) { s.umb = 1; ya = y0; s.air = true; }
       },
       update(dt) {
         t += dt; ({ x: x1, y: y1 } = target.pt());
         if (ph === 0) {
-          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); }
+          if (crouch(t, dir, x1, y1, dt)) { ph = 1; t = 0; leaveWater(); s.air = true; }
         } else if (ph === 1) {   // pop up; the umbrella shoots open at the top
           const p = clamp(t / 0.36, 0, 1), k = eOutCubic(p);
           s.y = lerp(y0, ya, k); s.x = lerp(x0, x0 + dir * s.S * 0.2, k); xs = s.x; s.rot = lerp(s.rot, 0, ease(12, dt));
           s.umb = clamp((t - 0.04) / 0.42, 0, 1);
           s.sy = lerp(1.18, 1, p); s.sx = 1 / Math.pow(s.sy, 0.7); s.gy = lerp(s.gy, 0.8, ease(10, dt));
           if (p >= 1) { ph = 2; t = 0; ya = s.y; }
-        } else if (ph === 2) {   // drift down like a leaf
+        } else if (ph === 2) {   // drift down like a leaf, head turning with each swing
           if (!speed) speed = clamp((y1 - ya) / 1.9, H() * 1.8, H() * 12);
           s.umb = clamp(s.umb + dt * 2.5, 0, 1);
           const total = Math.max(1, y1 - H() * 0.4 - ya);
           s.y += speed * dt; sw += dt;
           const prog = clamp((s.y - ya) / total, 0, 1), m = sway(lerp(xs, x1, eInOutSine(prog)), s.S * 0.5 * (1 - prog * 0.8), 1.5, sw, 2.2);
           s.x = m.x; s.rot = lerp(s.rot, clamp(m.rot, -0.35, 0.35), ease(8, dt));
+          faceMotion(dt, 4, 0.7);
           s.gy = lerp(s.gy, -0.3, ease(3, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
           if (prog >= 1) { ph = 3; t = 0; }
         } else if (ph === 3) {   // touch down and fold it up
@@ -1588,26 +1665,28 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
         T = clamp(Math.abs(y1 - y0) / (s.S * 8), 0.9, 1.8); pm = x0;
-        if (entry) s.umb = 1;
+        if (entry) { s.umb = 1; s.air = true; }
       },
       update(dt) {
         t += dt; ({ x: x1, y: y1 } = target.pt());
-        if (ph === 0) {   // look up, the umbrella grows and pops open
+        if (ph === 0) {   // look up (and a little toward where it is headed), the umbrella grows and pops open
           s.gy = lerp(s.gy, 1, ease(14, dt)); s.gx = lerp(s.gx, 0, ease(14, dt));
+          s.turn = lerp(s.turn, dir * 0.35, ease(8, dt));
           s.umb = clamp(t / 0.5, 0, 1);
           const pop = t > 0.28 && t < 0.52 ? Math.sin(Math.PI * (t - 0.28) / 0.24) : 0;
           s.sy = 1 - 0.1 * pop; s.sx = 1 + 0.08 * pop;
           if (floating) s.sink = lerp(s.sink, 0, ease(14, dt));
-          if (t >= 0.56) { ph = 1; t = 0; leaveWater(); x0 = s.x; y0 = s.y; pm = x0; }
+          if (t >= 0.56) { ph = 1; t = 0; leaveWater(); s.air = true; x0 = s.x; y0 = s.y; pm = x0; }
         } else if (ph === 1) {
           const u = clamp(t / T, 0, 1);
           sw += dt;
           const main = lerp(x0, x1, smooth(0.25, 1, u)), m = sway(main, s.S * 0.3 * Math.sin(Math.PI * u), 1.3, sw, 2.2);
           s.y = lerp(y0, y1 - H() * 0.9, eInOutSine(u));
           s.x = m.x;
-          const vx = (main - pm) / Math.max(dt, 1e-3); pm = main;
-          s.rot = lerp(s.rot, clamp(m.rot + vx / (s.S * 12), -0.35, 0.35), ease(10, dt));
+          const v = (main - pm) / Math.max(dt, 1e-3); pm = main;
+          s.rot = lerp(s.rot, clamp(m.rot + v / (s.S * 12), -0.35, 0.35), ease(10, dt));
           s.sy = lerp(s.sy, 1.06, ease(8, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          faceMotion(dt, 4, 0.75);
           if (Math.random() < dt * 28) wind(s.x, s.y, s.S);
           s.gy = lerp(s.gy, 0.2, ease(3, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
           if (u >= 1) { ph = 2; t = 0; hover = s.y; }
@@ -1634,7 +1713,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       start() {
         anchor = null; x0 = s.x; y0 = s.y; ({ x: x1, y: y1 } = target.pt()); dir = Math.sign(x1 - x0) || 1;
         T = clamp(Math.abs(y1 - y0) / (s.S * 11), 0.75, 1.4); pm = x0;
-        if (entry) { s.prop = 1; s.spinV = 42; }
+        if (entry) { s.prop = 1; s.spinV = 42; s.air = true; }
       },
       update(dt) {
         t += dt; ({ x: x1, y: y1 } = target.pt());
@@ -1646,15 +1725,17 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           s.rot = 0.035 * buzz * Math.sin(clock * 70);
           s.sy = 1 - 0.06 * buzz; s.sx = 1 + 0.04 * buzz;
           s.gy = lerp(s.gy, 1, ease(14, dt));
+          s.turn = lerp(s.turn, dir * 0.3 * (1 - buzz) + 0.12 * Math.sin(clock * 9), ease(8, dt));
           if (floating) s.sink = lerp(s.sink, 0, ease(14, dt));
-          if (t >= 0.62) { ph = 1; t = 0; leaveWater(); x0 = s.x; y0 = s.y; pm = x0; }
-        } else if (ph === 1) {   // lift off, leaning into the direction of travel
+          if (t >= 0.62) { ph = 1; t = 0; leaveWater(); s.air = true; x0 = s.x; y0 = s.y; pm = x0; }
+        } else if (ph === 1) {   // lift off, leaning and looking into the direction of travel
           const u = clamp(t / T, 0, 1), main = lerp(x0, x1, smooth(0.15, 0.95, u));
           s.y = lerp(y0, y1 - H() * 0.9, eInOutCubic(u)) + Math.sin(clock * 9) * s.S * 0.03;
           s.x = main;
-          const vx = (main - pm) / Math.max(dt, 1e-3); pm = main;
-          s.rot = lerp(s.rot, clamp(vx / (s.S * 10), -0.3, 0.3), ease(8, dt)) + 0.015 * Math.sin(clock * 45);
+          const v = (main - pm) / Math.max(dt, 1e-3); pm = main;
+          s.rot = lerp(s.rot, clamp(v / (s.S * 10), -0.3, 0.3), ease(8, dt)) + 0.015 * Math.sin(clock * 45);
           s.sy = lerp(s.sy, 1.05, ease(8, dt)); s.sx = 1 / Math.pow(s.sy, 0.7);
+          faceMotion(dt, 5, 0.8);
           s.gy = lerp(s.gy, 0, ease(4, dt)); s.gx = lerp(s.gx, clamp((x1 - s.x) / (s.S * 3), -0.8, 0.8), ease(4, dt));
           if (u >= 1) { ph = 2; t = 0; hover = s.y; }
         } else if (ph === 2) {   // ease down onto the perch as the blades slow
@@ -1675,21 +1756,24 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   }
   function Ribbit() {
     let t = 0;
+    const d0 = Math.random() < 0.5 ? -1 : 1;
     return {
       name: "ribbit", stay: true,
       update(dt) {
         t += dt;
         const pulse = k => (k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0), p = pulse((t - 0.05) / 0.3) + pulse((t - 0.45) / 0.3);
         s.sx = 1 + 0.16 * p; s.sy = 1 - 0.09 * p; s.rise = 1 + 0.12 * p; s.happy = t > 0.05 && t < 0.8 ? 1 : 0;
+        s.turn = lerp(s.turn, t < 0.4 ? d0 * 0.3 : -d0 * 0.3, ease(8, dt));
         if (t >= 0.95) { s.sx = s.sy = 1; s.rise = 1; s.happy = 0; return true; }
         return false;
       },
     };
   }
-  // turns its head one way, then the other
+  // turns its head one way, then the other, sometimes all the way round to peek behind
   function LookAround() {
     let t = 0;
-    const d0 = Math.random() < 0.5 ? -1 : 1, keys = [[0, 0], [0.3, d0 * 0.8], [0.95, d0 * 0.8], [1.3, -d0 * 0.65], [1.95, -d0 * 0.65], [2.25, 0]];
+    const d0 = Math.random() < 0.5 ? -1 : 1, far = Math.random() < 0.3 ? 1.35 : 0.85;
+    const keys = [[0, s.turn], [0.32, d0 * far], [1.0, d0 * far], [1.38, -d0 * 0.7], [2.0, -d0 * 0.7], [2.3, 0]];
     return {
       name: "look", stay: true, idle: true,
       update(dt) {
@@ -1699,10 +1783,9 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
           if (t >= ta && t < tb) s.turn = lerp(va, vb, eInOutCubic((t - ta) / (tb - ta)));
         }
         s.gx = lerp(s.gx, 0, ease(10, dt)); s.gy = lerp(s.gy, 0.1, ease(10, dt));
-        if (t >= 2.25) { s.turn = 0; return true; }
+        if (t >= 2.3) { s.turn = 0; return true; }
         return false;
       },
-      end() { s.turn = 0; },
     };
   }
   function Startle() {
@@ -1715,13 +1798,15 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         s.rise = lerp(s.rise, 1.15, ease(20, dt));
         const p = t < 0.3 ? Math.sin(Math.PI * t / 0.3) : 0;
         s.sy = 1 + 0.18 * p; s.sx = 1 - 0.12 * p;
+        s.turn = t < 0.25 ? lerp(s.turn, 0.5, ease(20, dt)) : lerp(s.turn, 0, ease(6, dt));
         if (t >= 0.7) { s.sy = s.sx = 1; s.rise = 1; return true; }
         return false;
       },
     };
   }
-  function Talk(text, dur = 3) {
+  function Talk(text, dur) {
     let t = 0;
+    dur = dur || clamp(1.6 + text.length * 0.034, 2.4, 5);
     return {
       name: "talk", idle: true, stay: true,
       start() { showSay(text); sleepT = 0; dozing = false; s.open = 1; },
@@ -1729,6 +1814,9 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         t += dt;
         const on = t < 0.9, w = Math.sin(t * TAU * 5);
         s.sy = on ? 1 + 0.03 * w : lerp(s.sy, 1, ease(10, dt)); s.sx = on ? 1 - 0.02 * w : lerp(s.sx, 1, ease(10, dt));
+        // turns toward its bubble while it talks, then back to you
+        const toward = ["br", "tr", "r"].includes(say.dataset.c) ? -1 : 1;
+        s.turn = lerp(s.turn, t < dur - 0.4 ? toward * 0.32 : 0, ease(6, dt));
         if (t >= dur || (t > 0.6 && !onScreen())) { hideSay(); return true; }   // nobody to talk to once it scrolls away
         return false;
       },
@@ -1750,23 +1838,27 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
         else s.open = lerp(s.open, 1, ease(10, dt));
         const pop = t > 0.45 && t < 0.8 ? Math.sin(Math.PI * (t - 0.45) / 0.35) : 0, pop2 = t > 1.1 && t < 1.5 ? Math.sin(Math.PI * (t - 1.1) / 0.4) : 0;
         s.sy = 1 + 0.05 * pop + 0.06 * pop2 + (t < 0.45 ? 0.015 * Math.sin(t * TAU / 1.4) : 0); s.sx = 1 - 0.04 * (pop + pop2);
-        const g = t < 1.4 ? [0, 0] : t < 1.62 ? [-0.9, 0.1] : t < 1.84 ? [0.9, 0.1] : [0, 0];
+        // a big head turn each way: "where am I?"
+        const g = t < 1.4 ? [0, 0] : t < 1.62 ? [-0.6, 0.1] : t < 1.84 ? [0.6, 0.1] : [0, 0];
         s.gx = lerp(s.gx, g[0], ease(26, dt)); s.gy = lerp(s.gy, g[1], ease(26, dt));
+        s.turn = lerp(s.turn, g[0] * 1.15, ease(16, dt));
         return t >= 1.95;
       },
+      end() { s.turn = 0; },
     };
   }
   function ZoomTo(target, S1, onStart, dur = 0.8) {
     let t = 0, x0, y0, Sa;
     return {
       name: "zoom",
-      start() { anchor = null; x0 = s.x; y0 = s.y; Sa = s.S; if (onStart) onStart(); },
+      start() { anchor = null; x0 = s.x; y0 = s.y; Sa = s.S; s.air = true; if (onStart) onStart(); },
       update(dt) {
         t += dt;
         const p = clamp(t / dur, 0, 1), k = eInOutCubic(p), pt = target.pt();
         s.S = lerp(Sa, S1, k); s.x = lerp(x0, pt.x, k);
         s.y = lerp(y0, pt.y, k) - Math.sin(Math.PI * k) * S1 * 1.4;
         s.sy = 1 + 0.12 * Math.sin(Math.PI * k); s.sx = 1 / Math.pow(s.sy, 0.7);
+        s.turn = lerp(s.turn, 0, ease(8, dt));
         lookAt(pt.x, pt.y, 0.4, dt);
         if (p >= 1) { s.x = pt.x; s.y = pt.y; land(target, 0.6); return true; }
         return false;
@@ -1775,10 +1867,70 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   }
   function Settle() { let t = 0; return { name: "settle", update(dt) { t += dt; syncAnchor(); return settle(t, 1, 0.22); } }; }
 
-  // ---------- speech ----------
-  let sayOn = false;
-  function showSay(text) { say.textContent = text; say.classList.add("on"); sayOn = true; }
-  function hideSay() { say.classList.remove("on"); sayOn = false; }
+  // ---------- speech: a bubble that keeps clear of the frog and the screen edges ----------
+  let sayMode = null, side = -1;
+  function showSay(text) { say.classList.remove("think"); say.textContent = text; sayMode = "say"; side = -1; say.classList.add("on"); }
+  function showThink() { say.classList.add("think"); say.innerHTML = "<i></i><i></i><i></i>"; sayMode = "think"; side = -1; say.classList.add("on"); }
+  function hideSay() { say.classList.remove("on"); sayMode = null; }
+  const sayOn = () => sayMode !== null;
+  function placeSay(fx, fb) {
+    const w = say.offsetWidth, h = say.offsetHeight, fw = s.S * 1.04, fh = H() * 1.1, gap = 8;
+    const fl = fx - fw / 2, fr = fx + fw / 2, ft = fb - fh, fm = ft + fh / 2;
+    const narrow = VW < 720, top = narrow ? 60 : 64, bottom = VH - (narrow ? 90 : 12);
+    const C = [
+      ["bl", fx + fw * 0.12, ft - gap - h],   // above it, leaning right
+      ["br", fx - fw * 0.12 - w, ft - gap - h],   // above it, leaning left
+      ["l", fr + gap, fm - h / 2],   // beside it, right
+      ["r", fl - gap - w, fm - h / 2],   // beside it, left
+      ["tl", fx + fw * 0.12, fb + gap],   // below it
+      ["tr", fx - fw * 0.12 - w, fb + gap],
+    ];
+    const area = (x, y, a) => Math.max(0, Math.min(x + w, a.right) - Math.max(x, a.left)) * Math.max(0, Math.min(y + h, a.bottom) - Math.max(y, a.top));
+    const frogBox = { left: fl - 4, right: fr + 4, top: ft - 4, bottom: fb + 4 };
+    const words = anchor && anchor.box ? anchor.box() : null;   // try not to cover the words it sits on
+    const hard = ([, x, y]) => (Math.max(0, 10 - x) + Math.max(0, x + w - (VW - 10)) + Math.max(0, top - y) + Math.max(0, y + h - bottom)) * 10 + area(x, y, frogBox) * 10;
+    const cost = (c, i) => hard(c) + (words ? area(c[1], c[2], words) * 0.004 : 0) + i * 0.6;
+    let best = 0, bc = Infinity;
+    C.forEach((c, i) => { const k = cost(c, i); if (k < bc) { bc = k; best = i; } });
+    // keep the side it already has while that still works, so the bubble doesn't hop around
+    if (side < 0 || hard(C[side]) > 60 || cost(C[side], side) > bc + 3) side = best;
+    const [corner, x, y] = C[side];
+    say.dataset.c = corner;
+    say.style.translate = `${Math.round(clamp(x, 10, VW - w - 10) + scrollX)}px ${Math.round(y + scrollY)}px`;
+  }
+
+  // ---------- fun facts wait to be asked for ----------
+  // Opening something gives it a fact to share, but it only shows a quiet "..." after a moment. Click the frog
+  // or the dots to hear it, so the first thing your eye lands on is the content, not the bubble.
+  let pending = null;
+  function offerFact(text, where) {
+    if (!text || intro) return;
+    if (sayMode === "say") { if (cur && cur.name === "talk") cancel(); else hideSay(); }
+    pending = { text, where: inView(where) ? where : null, at: clock + 1.2, until: clock + 18 };
+    if (pending.where && pending.where !== anchor) { if (!busy() || (cur && cur.idle)) { cancel(); travelTo(pending.where); } }
+    else if (!pending.where && !inView(anchor) && !busy()) { const p = pickPerch(); if (p && p !== anchor) { pending.where = p; travelTo(p); } }
+  }
+  function revealFact() {
+    if (!pending) return false;
+    const text = pending.text;
+    pending = null;
+    if (cur && cur.idle) cancel();
+    hideSay();
+    play(Talk(text));
+    return true;
+  }
+  function updateThink() {
+    if (!pending) { if (sayMode === "think") hideSay(); return; }
+    if (clock > pending.until) { pending = null; if (sayMode === "think") hideSay(); return; }
+    const w = pending.where;
+    // it was busy getting somewhere else when the fact came up: head back to where it belongs
+    if (w && w !== anchor && !busy() && inView(w)) { travelTo(w); return; }
+    const free = !cur || (cur.idle && cur.name !== "talk");
+    const ready = clock >= pending.at && free && !intro && onScreen() && (!w || w === anchor);
+    if (ready && sayMode !== "think") showThink();
+    else if (!ready && sayMode === "think") hideSay();
+  }
+  say.addEventListener("click", () => { if (sayMode === "think") { activity(); revealFact(); } });
 
   // ---------- getting around ----------
   function upMove() { let m = pick([Updraft, Propel]); if (m === lastUp && Math.random() < 0.7) m = m === Updraft ? Propel : Updraft; return (lastUp = m); }
@@ -1790,6 +1942,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   }
   function travelTo(target) {
     if (!target) return;
+    if (pending && pending.where && target !== pending.where) pending = null;   // you moved on, so the fact goes too
     const p = target.pt(), sy = scrollY, h = H();
     dozing = false;
     if (reduce) { leaveWater(true); anchor = target; s.x = p.x; s.y = p.y; if (target.kind === "pond") { floating = true; s.sink = 0.5; } return; }
@@ -1804,82 +1957,115 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     else if (dy < -110) play(upMove()(target));
     else if (dy > 320) play(downMove()(target));
     else play(Hop(target));
+    // now and then, after landing somewhere new, it has a look around
+    if (!reduce && !pending && Math.random() < 0.3) play(LookAround());
   }
   const inView = p => { if (!p || !p.ok()) return false; const y = p.pt().y; return y > scrollY + 70 && y < scrollY + VH - 40; };
-  function goTalk(target, text) {
+  function talkNow(text) {
     cancel();
-    // say it from somewhere you can see: the perch asked for, else where it already is, else near where you are reading
-    if (!inView(target)) target = inView(anchor) ? anchor : pickPerch();
-    if (target && target !== anchor) travelTo(target);
-    if (text) play(Talk(text));
+    if (!inView(anchor)) { const p = pickPerch(); if (p && p !== anchor) travelTo(p); }
+    play(Talk(text));
   }
   function pickPerch() {
     const sy = scrollY;
     if (pond && sy + VH >= root.scrollHeight - 8) return pond;
-    const line = sy + VH * 0.38;
-    let best = null, bd = 1e9;
-    for (const p of follow) {
+    const line = sy + VH * 0.38, cands = pond ? follow.concat(pond) : follow;
+    let best = null, bd = 1e9, lazy = null, ld = 1e9;
+    for (const p of cands) {
       if (!p.ok()) continue;
       const y = p.pt().y;
-      if (y < sy + VH * 0.14 || y > sy + VH * 0.82) continue;
+      if (y < sy + VH * (p.lazy ? 0.14 : 0.09) || y > sy + VH * 0.82) continue;
       const dd = Math.abs(y - line);
-      if (dd < bd) { bd = dd; best = p; }
+      if (p.lazy) { if (dd < ld) { ld = dd; lazy = p; } }
+      else if (dd < bd) { bd = dd; best = p; }
     }
-    return best;
+    return best || lazy;
   }
-  let paused = false, lastScroll = -1e9, offSince = null;
+  let paused = false, lastScroll = -1e9, offSince = null, want = null, wantSince = 0;
   function evaluate() {
     if (intro || paused || busy()) return;
-    const now = performance.now(), scrolling = now - lastScroll < 160;
+    const now = performance.now(), scrolling = now - lastScroll < 320;
     const ay = anchor ? anchor.pt().y : null, vis = ay !== null && ay > scrollY + 4 && ay < scrollY + VH - 4;
     if (vis) offSince = null; else if (offSince === null) offSince = now;
     // ride along with the perch while you scroll; only chase if it has been out of view for a while
     if (scrolling && (vis || now - offSince < 700)) return;
+    if (pending && pending.where === anchor && vis) return;
     const target = pickPerch();
-    if (!target || target === anchor) return;
-    if (anchor && anchor.kind !== "pond" && anchor.ok() && ay > scrollY + VH * 0.16 && ay < scrollY + VH * 0.76 && target.kind !== "pond") return;
+    if (!target || target === anchor) { want = null; return; }
+    const comfy = anchor && anchor.kind !== "pond" && anchor.ok() && ay > scrollY + VH * 0.16 && ay < scrollY + VH * 0.76;
+    if (comfy && target.kind !== "pond" && (!anchor.lazy || target.lazy)) return;
+    // don't jump the moment something else is closer: want it for a beat (longer for the row ends, a last resort)
+    const wait = target.lazy ? 1000 : vis ? 380 : 0;
+    if (wait) {
+      if (want !== target) { want = target; wantSince = now; return; }
+      if (now - wantSince < wait) return;
+    }
+    want = null;
     travelTo(target);
   }
 
   // ---------- per-frame ----------
   const onScreen = () => s.y > scrollY - s.S * 3 && s.y < scrollY + VH + s.S * 3;
+  // where the eyes and head point while it rests: something it is watching, your pointer, or a wandering glance
+  function look(dt, near = 460) {
+    gazeAt -= dt;
+    if (watch) {
+      tg = [clamp((watch.x - s.x) / (s.S * 2), -1, 1) * 0.6, clamp(-(watch.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
+      turnT = clamp((watch.x - s.x) / (s.S * 3.5), -1.1, 1.1);
+    } else if (pointer && Math.hypot(pointer.x - s.x, pointer.y - s.y) < near) {
+      tg = [clamp((pointer.x - s.x) / (s.S * 2), -1, 1) * 0.55, clamp(-(pointer.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
+      turnT = clamp((pointer.x - s.x) / (s.S * 6), -0.75, 0.75);
+    } else if (sayMode === "think") { tg = [0.35, 0.8]; turnT = 0.4; }
+    else if (gazeAt <= 0) {
+      gazeAt = rand(1.4, 3.6);
+      const r = Math.random();
+      tg = r < 0.3 ? [0, 0] : [rand(-0.8, 0.8), rand(-0.3, 0.5)];
+      turnT = r < 0.3 ? 0 : clamp(tg[0] * 0.7 + rand(-0.15, 0.15), -0.6, 0.6);
+    }
+    s.gx = lerp(s.gx, tg[0], ease(16, dt)); s.gy = lerp(s.gy, tg[1], ease(16, dt));
+    s.turn = lerp(s.turn, turnT, ease(5, dt));
+  }
   function rest(dt) {
     syncAnchor();
     if (sleeping) { s.open = 0; s.rise = lerp(s.rise, 0, ease(6, dt)); return; }
     s.sx = lerp(s.sx, 1, ease(10, dt)); s.sy = lerp(s.sy, 1, ease(10, dt)); s.rot = lerp(s.rot, 0, ease(8, dt));
-    s.happy = lerp(s.happy, 0, ease(10, dt)); s.turn = lerp(s.turn, 0, ease(10, dt));
-    if (floating) { s.rise = lerp(s.rise, 1, ease(10, dt)); return; }
+    s.happy = lerp(s.happy, 0, ease(10, dt));
+    if (floating) { s.rise = lerp(s.rise, 1, ease(10, dt)); return; }   // water() runs the eyes and head in the pond
     if (dozing) {
       s.open = lerp(s.open, 0, ease(1.6, dt)); s.rise = lerp(s.rise, 0.45, ease(1.2, dt));
-      s.gx = lerp(s.gx, 0, ease(3, dt)); s.gy = lerp(s.gy, -0.4, ease(3, dt));
+      s.gx = lerp(s.gx, 0, ease(3, dt)); s.gy = lerp(s.gy, -0.4, ease(3, dt)); s.turn = lerp(s.turn, 0, ease(3, dt));
       if (clock > zAt) { zAt = clock + 1.9; zz(s.x + s.S * 0.3, s.y - H() * 0.85, s.S); }
       return;
     }
     s.rise = lerp(s.rise, 1, ease(10, dt)); s.open = lerp(s.open, 1, ease(10, dt));
-    gazeAt -= dt;
-    if (pointer && Math.hypot(pointer.x - s.x, pointer.y - s.y) < 420) tg = [clamp((pointer.x - s.x) / (s.S * 2), -1, 1), clamp(-(pointer.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
-    else if (gazeAt <= 0) { gazeAt = rand(1.4, 3.6); tg = Math.random() < 0.3 ? [0, 0] : [rand(-0.8, 0.8), rand(-0.3, 0.5)]; }
-    s.gx = lerp(s.gx, tg[0], ease(16, dt)); s.gy = lerp(s.gy, tg[1], ease(16, dt));
+    look(dt);
     if (reduce || !onScreen()) return;
     idleAt -= dt;
     if (idleAt <= 0) {
-      idleAt = rand(9, 16);
+      idleAt = rand(8, 14);
       const r = Math.random();
-      if (r < 0.3) play(Ribbit());
-      else if (r < 0.62) play(LookAround());
-      else if (r < 0.9 && anchor) play(Hop(anchor, { small: true, trick: pick(["twirl", "flip", "back"]) }));
+      if (r < 0.45) play(LookAround());
+      else if (r < 0.68) play(Ribbit());
+      else if (r < 0.92 && anchor) play(Hop(anchor, { small: true, trick: pick(["twirl", "flip", "back"]) }));
     }
-    if (clock - lastAct > 30) { dozing = true; zAt = clock + 1.4; }
+    if (clock - lastAct > 30 && !pending && !watch) { dozing = true; zAt = clock + 1.4; }
   }
   function water(dt) {
     if (cur && !cur.idle) return;
     const peek = 0.5 + 0.02 * Math.sin(clock * TAU / 2.3);
     sinkV += ((peek - s.sink) * 40 - sinkV * 7) * dt; s.sink += sinkV * dt;
     if (cur) return;
+    // awake while something is going on at the pond or your pointer is close; drifts off to sleep otherwise
+    const near = pointer && Math.hypot(pointer.x - s.x, pointer.y - s.y) < 320;
+    if (watch || near || game.charging) { sleepT = 0; zAt = 3.2; }
     sleepT += dt;
-    s.open = sleepT < 3 ? lerp(1, 0.35, smooth(0.9, 2.3, sleepT)) : lerp(s.open, 0, ease(6, dt));
-    s.gx = lerp(s.gx, 0, ease(4, dt)); s.gy = lerp(s.gy, -0.2, ease(4, dt));
-    if (sleepT > zAt) { zAt = sleepT + 1.7; zz(s.x + s.S * 0.32, s.y - s.S * 0.2, s.S); }
+    if (sleepT < 0.6) { s.open = lerp(s.open, watch ? 1.12 : 1, ease(10, dt)); look(dt, 320); }
+    else {
+      s.open = sleepT < 3 ? lerp(1, 0.35, smooth(0.9, 2.3, sleepT)) : lerp(s.open, 0, ease(6, dt));
+      s.gx = lerp(s.gx, 0, ease(4, dt)); s.gy = lerp(s.gy, -0.2, ease(4, dt));
+      s.turn = lerp(s.turn, 0, ease(2, dt));
+      if (sleepT > zAt) { zAt = sleepT + 1.7; zz(s.x + s.S * 0.32, s.y - s.S * 0.2, s.S); }
+    }
     if (Math.random() < dt * 0.3) ring(s.x, s.y, s.S * 0.6, 0);
   }
   function step(dt) {
@@ -1889,10 +2075,13 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     if (cur) { if (cur.update(dt)) { if (cur.end) cur.end(); cur = null; if (!queue.length) setTimeout(evaluate, 60); } }
     else rest(dt);
     if (floating) water(dt);
+    vx = lastX === null ? 0 : lerp(vx, (s.x - lastX) / Math.max(dt, 1e-3), ease(12, dt)); lastX = s.x;
     blinkAt -= dt;
     if (blinkAt <= 0 && blinkT < 0) { blinkT = 0; blinkAt = Math.random() < 0.18 ? 0.3 : rand(2.4, 5.2); }
     if (blinkT >= 0) { blinkT += dt; if (blinkT > 0.15) blinkT = -1; }
     fxUpdate(dt);
+    updateThink();
+    gameStep(dt);
   }
   function renderState() {
     const r = Object.assign({}, s), idle = !cur || cur.idle;
@@ -1903,19 +2092,19 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   function draw() {
     const ox = scrollX, oy = scrollY;
     sizeBox();
-    const bx = Math.round(s.x - ox - BW / 2), by = Math.round(s.y - oy + s.sink * H() - BH * 0.62);
+    const bx = Math.round(s.x - BW / 2), by = Math.round(s.y + s.sink * H() - BH * 0.62);   // page coordinates
     if (bx !== boxX || by !== boxY) { boxX = bx; boxY = by; cv.style.transform = shCv.style.transform = `translate3d(${bx}px, ${by}px, 0)`; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!onScreen() && !fxBusy()) {
       if (drawn) { ctx.clearRect(0, 0, BW, BH); sctx.clearRect(0, 0, BW, BH); drawn = false; }
       hit.style.display = "none";
-      if (sayOn) say.style.opacity = "0";
+      if (sayOn()) say.style.opacity = "0";
       return;
     }
     drawn = true;
     if (say.style.opacity) say.style.opacity = "";
     ctx.clearRect(0, 0, BW, BH); sctx.clearRect(0, 0, BW, BH);
-    ctx.save(); ctx.translate(-ox - bx, -oy - by); sctx.save(); sctx.translate(-ox - bx, -oy - by);
+    ctx.save(); ctx.translate(-bx, -by); sctx.save(); sctx.translate(-bx, -by);
     for (const rg of fx.rings) {
       if (rg.t < 0) continue;
       const k = rg.t / 1.2, rx = rg.S * (0.3 + 1.2 * eOutCubic(k));
@@ -1950,17 +2139,13 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       ctx.fillText("z", z.x + z.dx * z.S * k * 2 + Math.sin(k * 6) * z.S * 0.05, z.y - z.S * 0.7 * k);
     }
     ctx.restore(); sctx.restore();
-    // the speech bubble and the click target follow the frog
-    const fxs = s.x - ox, fys = s.y - oy + s.sink * H();
-    if (sayOn) {
-      let bx = fxs + s.S * 0.4, by = fys - H() * 1.15 - say.offsetHeight;
-      bx = clamp(bx, 10, VW - say.offsetWidth - 10); by = clamp(by, 84, VH - say.offsetHeight - 10);
-      say.style.translate = `${bx}px ${by}px`;
-    }
-    if (!cur && !intro) {
+    // the bubble and the click target follow the frog (also in page coordinates)
+    const fyDoc = s.y + s.sink * H() * (floating ? 0.6 : 1);
+    if (sayOn()) placeSay(s.x - ox, fyDoc - oy);
+    if ((!cur || cur.idle) && !intro) {
       hit.style.display = "block";
-      hit.style.width = `${s.S * 1.1}px`; hit.style.height = `${H() * 1.15}px`;
-      hit.style.translate = `${fxs - s.S * 0.55}px ${fys - H() * 1.1}px`;
+      hit.style.width = `${s.S * 1.15}px`; hit.style.height = `${H() * 1.2}px`;
+      hit.style.translate = `${Math.round(s.x - s.S * 0.575)}px ${Math.round(fyDoc - H() * 1.12)}px`;
     } else hit.style.display = "none";
   }
   let last = 0;
@@ -1971,14 +2156,178 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
     requestAnimationFrame(loop);
   }
 
+  // ---------- the pond: shake the tree, skip stones ----------
+  const pondBox = d.querySelector(".pond"), pcv = pondBox && pondBox.querySelector(".pond-cv"), pctx = pcv && pcv.getContext("2d");
+  const pondBtn = pondBox && pondBox.querySelector(".pond-btn"), treeBtn = pondBox && pondBox.querySelector(".tree-btn");
+  const tree = pondBox && pondBox.querySelector(".tree"), note = d.querySelector(".pond-note");
+  const IDLE_NOTE = note ? note.textContent : "";
+  const VB = { x: 60, w: 720 };
+  const game = { charging: null, stone: null, rings: [], drops: [], leaves: [], pops: [], dirty: false };
+  let pw = 0, ph = 0, best = 0;
+  try { best = Number(localStorage.getItem("frog-pond-best")) || 0; } catch { /* storage can be off */ }
+  function sizePond() {
+    const r = pondBox.getBoundingClientRect();
+    if (Math.round(r.width) === pw && Math.round(r.height) === ph) return;
+    pw = Math.round(r.width); ph = Math.round(r.height);
+    pcv.width = Math.round(pw * dpr); pcv.height = Math.round(ph * dpr);
+  }
+  // scene units (the art's viewBox) to page coordinates, so the frog can look at things in the pond
+  function toPage(x, y) { const r = pondBox.getBoundingClientRect(), k = r.width / VB.w; return { x: r.left + (x - VB.x) * k + scrollX, y: r.top + y * k + scrollY }; }
+  const lineY = x => 214 - (x - 262) / 414 * 8;   // where a skipping stone meets the water, a little in front of the frog
+  const level = t => 0.5 - 0.5 * Math.cos(TAU * t / 1.3);   // the power bar rises and falls while you hold
+  const setNote = msg => { if (note && note.textContent !== msg) note.textContent = msg; };
+  const inWater = (x, y) => ((x - 470) / 222) ** 2 + ((y - 202) / 30) ** 2 < 1;
+  function charge() {
+    if (!pctx || game.stone || game.charging) return;
+    game.charging = { t: 0 };
+    setNote("Let go when the bar is full.");
+  }
+  function release() {
+    const c = game.charging;
+    if (!c) return;
+    game.charging = null;
+    throwStone(level(c.t));
+  }
+  function throwStone(power) {
+    const n = 1 + Math.round(9 * Math.pow(power, 1.35)), r = 0.68;   // n touches: it skips n - 1 times, then sinks
+    const travel = 414 * (0.28 + 0.72 * power), L1 = travel * (1 - r) / (1 - Math.pow(r, n));
+    const xs = [262 + L1 * 0.3];
+    for (let k = 1; k < n; k++) xs.push(xs[k - 1] + L1 * Math.pow(r, k - 1));
+    const fl = [{ x0: 216, y0: 203, x1: xs[0], y1: lineY(xs[0]), h: 34, d: 0.42 }];
+    for (let k = 1; k < n; k++) { const q = (xs[k] - xs[k - 1]) / L1; fl.push({ x0: xs[k - 1], y0: lineY(xs[k - 1]), x1: xs[k], y1: lineY(xs[k]), h: 3 + 20 * q, d: 0.14 + 0.3 * Math.sqrt(q) }); }
+    game.stone = { fl, i: 0, t: 0, x: 216, y: 203, spin: 0 };
+    setNote("Skipping...");
+  }
+  function touch(x, y, big) {
+    game.rings.push({ x, y, t: 0, big });
+    for (let i = 0; i < (big > 1 ? 6 : 3); i++) game.drops.push({ x, y, vx: rand(-22, 22), vy: rand(-62, -30) * big, t: 0 });
+  }
+  function finishThrow(skips) {
+    const record = skips > best;
+    if (record) { best = skips; try { localStorage.setItem("frog-pond-best", String(best)); } catch { /* fine */ } }
+    const word = skips === 1 ? "skip" : "skips";
+    setNote(skips === 0 ? "Plop. Hold a little longer." : record && skips > 1 ? `${skips} ${word}. New best!` : `${skips} ${word}. Best ${best}.`);
+    // the frog cheers from the pond if it saw a good one
+    if (anchor !== pond || !floating || reduce || (busy() && !(cur && cur.idle))) return;
+    if (cur && cur.idle) cancel();
+    if (skips >= 7 || (record && skips >= 4)) play(Hop(pond, { small: true, happy: true, trick: pick(["twirl", "twirl2", "flip", "back"]) }));
+    else if (skips >= 3) play(Ribbit());
+  }
+  function shakeTree() {
+    if (!tree) return;
+    tree.classList.remove("shake"); void tree.getBoundingClientRect(); tree.classList.add("shake");
+    const k = Math.random() < 0.4 ? 2 : 1;
+    for (let i = 0; i < k; i++) game.leaves.push({ x0: rand(124, 208), y: rand(80, 120), t: -i * 0.35, ph: rand(0, TAU), x: 0, rot: 0, rest: -1, vy: rand(24, 30) });
+  }
+  function gameStep(dt) {
+    if (!pctx) return;
+    const active = game.charging || game.stone || game.rings.length || game.drops.length || game.leaves.length || game.pops.length;
+    if (!active) {
+      if (game.dirty) { pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pcv.width, pcv.height); game.dirty = false; watch = null; }
+      return;
+    }
+    sizePond();
+    if (game.charging) game.charging.t += dt;
+    const st = game.stone;
+    if (st) {
+      const f = st.fl[st.i];
+      st.t += dt; st.spin += dt * 16;
+      const u = clamp(st.t / f.d, 0, 1);
+      st.x = lerp(f.x0, f.x1, u); st.y = lerp(f.y0, f.y1, u) - 4 * f.h * u * (1 - u);
+      if (u >= 1) {
+        const lastOne = st.i === st.fl.length - 1;
+        touch(f.x1, f.y1, lastOne ? 1.6 : 1);
+        if (!lastOne) { game.pops.push({ x: f.x1, y: f.y1 - 10, t: 0, n: st.i + 1 }); st.i++; st.t = 0; }
+        else { game.stone = null; finishThrow(st.fl.length - 1); }
+      }
+    }
+    for (const rg of game.rings) rg.t += dt;
+    game.rings = game.rings.filter(rg => rg.t < 1.1);
+    for (const p of game.drops) { p.t += dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    game.drops = game.drops.filter(p => p.t < 0.5);
+    for (const p of game.pops) p.t += dt;
+    game.pops = game.pops.filter(p => p.t < 0.9);
+    for (const lf of game.leaves) {
+      lf.t += dt;
+      if (lf.t < 0) continue;
+      if (lf.rest < 0) {
+        lf.y += lf.vy * dt;
+        lf.x = lf.x0 + 13 * Math.sin(lf.ph + lf.t * 3.4) + lf.t * 7;
+        lf.rot = 0.7 * Math.sin(lf.ph + lf.t * 3.4);
+        const water = inWater(lf.x, 202), ground = water ? 200 : 212;
+        if (lf.y >= ground) { lf.y = ground; lf.rest = 0; if (water) touch(lf.x, ground, 0.7); }
+      } else lf.rest += dt;
+    }
+    game.leaves = game.leaves.filter(lf => lf.rest < 3.2);
+    // what the frog should be looking at
+    const falling = game.leaves.find(lf => lf.t >= 0 && lf.rest < 0);
+    watch = st ? toPage(st.x, st.y) : game.charging ? toPage(226, 205) : falling ? toPage(falling.x, falling.y) : null;
+    drawPond();
+  }
+  function drawPond() {
+    const k = pw / VB.w;
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pcv.width, pcv.height);
+    pctx.setTransform(dpr * k, 0, 0, dpr * k, -VB.x * dpr * k, 0);
+    game.dirty = true;
+    for (const rg of game.rings) {
+      const q = rg.t / 1.1, rx = (3 + 24 * eOutCubic(q)) * rg.big;
+      pctx.strokeStyle = COL.ring; pctx.globalAlpha = 1 - q; pctx.lineWidth = 1.6;
+      pctx.beginPath(); pctx.ellipse(rg.x, rg.y, rx, rx * 0.28, 0, 0, TAU); pctx.stroke();
+    }
+    pctx.globalAlpha = 1;
+    for (const lf of game.leaves) {
+      if (lf.t < 0) continue;
+      pctx.globalAlpha = lf.rest < 0 ? 1 : clamp(1 - (lf.rest - 2.2), 0, 1);
+      pctx.save(); pctx.translate(lf.x, lf.y); pctx.rotate(lf.rot);
+      pctx.fillStyle = "#6FC189"; pctx.beginPath(); pctx.ellipse(0, 0, 6, 2.8, 0, 0, TAU); pctx.fill();
+      pctx.strokeStyle = "#4FA36B"; pctx.lineWidth = 0.8; pctx.beginPath(); pctx.moveTo(-5, 0); pctx.lineTo(5, 0); pctx.stroke();
+      pctx.restore();
+    }
+    pctx.globalAlpha = 1;
+    pctx.fillStyle = COL.drop;
+    for (const p of game.drops) { pctx.globalAlpha = clamp(1 - p.t / 0.5, 0, 1); pctx.beginPath(); pctx.arc(p.x, p.y, 1.6, 0, TAU); pctx.fill(); }
+    pctx.globalAlpha = 1;
+    const st = game.stone;
+    if (st) {
+      const gy = lineY(st.x);
+      if (inWater(st.x, gy)) { pctx.fillStyle = "rgba(40, 42, 58, 0.14)"; pctx.beginPath(); pctx.ellipse(st.x, gy + 1, 4.5, 1.5, 0, 0, TAU); pctx.fill(); }
+      pctx.save(); pctx.translate(st.x, st.y); pctx.rotate(Math.sin(st.spin) * 0.35);
+      pctx.fillStyle = "#8E8E99"; pctx.beginPath(); pctx.ellipse(0, 0, 4.8, 3.1, 0, 0, TAU); pctx.fill();
+      pctx.fillStyle = "#B4B4BE"; pctx.beginPath(); pctx.ellipse(-1.2, -1, 2, 1, 0, 0, TAU); pctx.fill();
+      pctx.restore();
+    }
+    pctx.font = '600 12px "Mona Sans", sans-serif'; pctx.textAlign = "center";
+    for (const p of game.pops) { const q = p.t / 0.9; pctx.globalAlpha = Math.sin(Math.PI * Math.min(1, q * 1.4)) * (1 - q * 0.3); pctx.fillStyle = "#3B3B42"; pctx.fillText(String(p.n), p.x, p.y - 14 * eOutCubic(q)); }
+    pctx.globalAlpha = 1;
+    const c = game.charging;
+    if (c) {   // the power bar, next to the pebbles
+      const v = level(c.t), x = 246, y0 = 152, hgt = 46;
+      pctx.fillStyle = "#E7E7EC"; pctx.beginPath(); pctx.roundRect(x, y0, 8, hgt, 4); pctx.fill();
+      pctx.fillStyle = v > 0.9 ? COL.accent : COL.body; pctx.beginPath(); pctx.roundRect(x, y0 + hgt * (1 - v), 8, hgt * v, 4); pctx.fill();
+      pctx.fillStyle = "#0E0E10"; pctx.beginPath(); pctx.roundRect(x - 2, y0 + 3, 12, 2, 1); pctx.fill();
+    }
+  }
+  if (pondBtn && pctx) {
+    pondBtn.addEventListener("pointerdown", e => { if (e.button > 0) return; activity(); try { pondBtn.setPointerCapture(e.pointerId); } catch { /* fine */ } charge(); });
+    pondBtn.addEventListener("pointerup", release);
+    pondBtn.addEventListener("lostpointercapture", release);
+    pondBtn.addEventListener("pointercancel", () => { if (game.charging) { game.charging = null; setNote(IDLE_NOTE); } });
+    pondBtn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); charge(); } });
+    pondBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); } });
+    pondBtn.addEventListener("blur", release);
+  }
+  if (treeBtn) treeBtn.addEventListener("click", () => { activity(); shakeTree(); });
+
   // ---------- reacting to the page ----------
   function activity() { lastAct = clock; if (dozing) { dozing = false; if (!busy()) play(Startle()); } }
   hit.addEventListener("pointerdown", e => {
     e.preventDefault(); e.stopPropagation();
     activity();
-    if (busy()) return;
+    if (revealFact()) return;
+    if (cur && !cur.idle) return;
+    if (cur) cancel();
     const here = anchor || { kind: "here", ok: () => true, pt: () => ({ x: s.x, y: s.y }) };
-    play(Hop(here, { small: true, happy: true, trick: Math.random() < 0.65 ? pick(["flip", "back", "twirl", "twirl2"]) : null }));
+    play(Hop(here, { small: true, happy: true, trick: Math.random() < 0.7 ? pick(["flip", "back", "twirl", "twirl2"]) : null }));
   });
   addEventListener("pointermove", e => { pointer = { x: e.clientX + scrollX, y: e.clientY + scrollY }; activity(); }, { passive: true });
   addEventListener("keydown", activity, { passive: true });
@@ -1986,21 +2335,19 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   d.addEventListener("mouseout", e => { if (!e.relatedTarget) pointer = null; });
   d.querySelectorAll(".job .row[aria-controls]").forEach(btn => btn.addEventListener("click", () => {
     setTimeout(() => {
-      if (intro || btn.getAttribute("aria-expanded") !== "true") return;
-      const tile = btn.querySelector(".tile"), text = FACTS[btn.getAttribute("aria-controls")];
-      goTalk(tiles.get(tile), text);
+      const id = btn.getAttribute("aria-controls");
+      if (btn.getAttribute("aria-expanded") === "true") offerFact(FACTS[id], expHead);
+      else if (pending && pending.text === FACTS[id]) pending = null;
     }, 80);
   }));
-  if (stageEl) new MutationObserver(() => {
-    if (intro) return;
-    goTalk(stageP && stageP.ok() ? stageP : projHead, FACTS[stageEl.dataset.on]);
-  }).observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
+  if (stageEl) new MutationObserver(() => offerFact(FACTS[stageEl.dataset.on], stageP && stageP.ok() ? stageP : projHead))
+    .observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
   const copyBtn = d.querySelector(".copy");
-  if (copyBtn) copyBtn.addEventListener("click", () => { if (!intro) goTalk(null, FACTS.copy); });
+  if (copyBtn) copyBtn.addEventListener("click", () => { if (!intro) talkNow(FACTS.copy); });
   let evalT;
   addEventListener("scroll", () => {
     lastScroll = performance.now(); activity();
-    clearTimeout(evalT); evalT = setTimeout(evaluate, 190);
+    clearTimeout(evalT); evalT = setTimeout(evaluate, 340);
   }, { passive: true });
   setInterval(() => { refreshPerches(); evaluate(); }, 400);
   let rt;
@@ -2031,7 +2378,7 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
   function finishIntro() {
     if (!intro) return;
     intro = false; cancel(); sleeping = false;
-    Object.assign(s, { open: 1, rise: 1 });
+    Object.assign(s, { open: 1, rise: 1, turn: 0 });
     holdName(false, true);
     dropCover(true);
     if (hero) play(ZoomTo(hero, S0(), null, 0.32), Settle());
@@ -2065,13 +2412,14 @@ html.js .job[data-fold].in { opacity: 1; transform: none; }
       updraft: (t, o) => Updraft(t, o), propel: (t, o) => Propel(t, o), ribbit: () => Ribbit(), look: () => LookAround(), startle: () => Startle(), talk: (t, o) => Talk(o || "Hello there, this is a test.") };
     window.__frog = {
       s,
-      info: () => ({ cur: cur && cur.name, q: queue.map(a => a.name), anchor: anchor && anchor.kind, anchorEl: anchor && anchor.el && (anchor.el.className || anchor.el.tagName), x: Math.round(s.x), y: Math.round(s.y), sy: scrollY, floating, intro, dozing, say: sayOn }),
-      perches: () => follow.map((p, i) => ({ i, kind: p.kind, el: p.el.className || p.el.tagName, ok: p.ok(), x: Math.round(p.pt().x), y: Math.round(p.pt().y) })),
+      info: () => ({ cur: cur && cur.name, q: queue.map(a => a.name), anchor: anchor && anchor.kind, anchorEl: anchor && anchor.el && (anchor.el.className && anchor.el.className.baseVal !== undefined ? anchor.el.className.baseVal : anchor.el.className || anchor.el.tagName), x: Math.round(s.x), y: Math.round(s.y), sy: scrollY, floating, intro, dozing, say: sayMode, pending: pending && pending.text }),
+      perches: () => follow.map((p, i) => ({ i, kind: p.kind, lazy: !!p.lazy, el: p.el.className || p.el.tagName, ok: p.ok(), x: Math.round(p.pt().x), y: Math.round(p.pt().y) })),
       pause(v) { paused = v; if (v) idleAt = 1e9; },
       step(n, dt = 1 / 60) { for (let i = 0; i < n; i++) step(dt); draw(); },
       place(i) { const t = perch(i); cancel(); leaveWater(true); fx.p = []; fx.rings = []; fx.zs = []; anchor = t; syncAnchor(); if (t.kind === "pond") { floating = true; s.sink = 0.5; sinkV = 0; } },
       go(name, i, o) { const t = perch(i); cancel(); play(MOVES[name](t, o)); },
       doze(v) { dozing = v; if (v) { zAt = clock + 0.5; } },
+      throwStone, shakeTree, offerFact, revealFact,
     };
   }
   requestAnimationFrame(loop);
