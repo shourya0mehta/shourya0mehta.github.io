@@ -52,8 +52,9 @@ Mona Sans (variable width and weight), self-hosted.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
-  second, different one peeks out from behind it (Isotherm: dashboard, phone app behind; Fuel Gauge: live
-  camera view, coverage map behind; kymo: report, terminal run behind). The new panel slides in from the
+  second, different one the same size peeks out from behind it (Isotherm: dashboard, its site behind; Fuel
+  Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind). The screens behind
+  are full browser views with the site's own top bar, so they read as screens, not loose pictures. The new panel slides in from the
   side it comes from, the main screen rises into place and the second one slides up from behind it, and
   its mark plays once. Clicking the open tab plays the mark again.
 - **Footer**: Ithaca time and temperature, GitHub, LinkedIn and Email, the kymo note, then the pond.
@@ -65,7 +66,9 @@ Mona Sans (variable width and weight), self-hosted.
 - Durations: 140, 200, 320 and 460ms. Easing: `cubic-bezier(.16, 1, .3, 1)` to enter,
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
 - Only `transform`, `opacity` and `clip-path` animate.
-- Logo marks: one short move, then back to rest. Nothing loops.
+- Logo marks: one short move, then back to rest. Nothing loops. kymo's mark runs the blip in its mouth one
+  lap: out to the right, back in from the left, and home (620 ms, stepped a pixel column at a time).
+- The Fuel Gauge mark uses the panel's `#D4410B` on this site so the logo and its panel match.
 - Reduced motion: entrances, reveals and logo moves are off; menus switch instantly.
 
 ## The frog
@@ -101,10 +104,12 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   heading while you click through rows (one row is open at a time). The fact is dropped if it moves on.
 - **Bubble placement**: above it if there is room, else beside it, else below; never over the frog, kept
   inside the screen, and it avoids covering the words the frog sits on. It keeps its side while it works.
-- **Intro**: once per session, a close-up on a blank page. It wakes, looks around, winks, and says "Hi!
+- **Intro**: on every load from the top of the page, a close-up on a blank page. It wakes, looks around, winks, and says "Hi!
   Welcome to Shourya's portfolio." in a larger bubble while turning toward it. Then it flies to the name,
   the name rises, the rest of the hero fades up and the four logos pop in one by one, and it says it will
-  hop along and to tap it when it is thinking. Any input skips it with a 0.3 s flight.
+  hop along and to tap it when it is thinking. Any input skips it with a 0.3 s flight. Reloads start at the
+  top so it plays each time. Automated browsers (`navigator.webdriver`, so kymo and test scripts) skip it
+  unless the URL has `?intro`, so audits measure the page rather than the opening.
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.

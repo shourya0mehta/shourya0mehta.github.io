@@ -238,7 +238,6 @@ button.row, a.row { cursor: pointer; }
 .w-clip img { width: 100%; height: auto; }
 .w-main { z-index: 2; width: 132%; left: 2%; bottom: -14%; box-shadow: 0 -12px 30px -20px rgba(0, 0, 0, .55), 0 40px 80px -36px rgba(0, 0, 0, .6); }
 .w-peek { z-index: 1; width: 108%; left: 18%; top: 5%; border-radius: 16px; box-shadow: 0 16px 36px -24px rgba(0, 0, 0, .5); }
-.w-iso .w-peek { width: 31%; left: auto; right: 6%; top: 4%; border-radius: 26px; }
 html.js .world .w-clip { opacity: 0; transform: translateY(20px); transition: opacity var(--t-md) var(--ease-out) 40ms, transform var(--t-md) var(--ease-out) 40ms; }
 html.js .world .w-peek { transform: translateY(72px); transition-delay: 130ms; }   /* 130 + 320 stays under 500ms */
 html.js .world.seen .w-clip { opacity: 1; transform: none; }
@@ -371,7 +370,6 @@ body { position: relative; }
   .w-shot { aspect-ratio: 1 / .92; max-height: 560px; margin-top: 30px; }
   .w-main { width: 112%; left: clamp(22px, 5vw, 40px); bottom: -10%; border-radius: 14px; }
   .w-peek { width: 96%; left: calc(clamp(22px, 5vw, 40px) + 14%); top: 0; border-radius: 12px; }
-  .w-iso .w-peek { width: 30%; left: auto; right: 7%; top: 0; border-radius: 20px; }
 }
 @media (max-width: 719px) {
   :root { --ns: 22.5vw; --axis: 0px; }
@@ -424,9 +422,10 @@ body { position: relative; }
   .rail-surface, .rail .tag, .rail .dot, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .mk, .btn, .dock-chev, .pill, .arr, .pm-arr { transition-duration: 0s !important; transition-delay: 0s !important; }
   .mk:hover, .mk:active { transform: none; }
 }
+@media (prefers-reduced-motion: reduce) { .frog-say { scale: 1; transition: opacity var(--t-xs) ease-out; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js"); if ("scrollRestoration" in history && !location.hash) history.scrollRestoration = "manual";</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -621,12 +620,12 @@ body { position: relative; }
             <a class="pill ghost" href="https://github.com/shourya0mehta/isotherm">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-phone.webp" width="600" height="1299" loading="lazy" alt="Isotherm's dashboard on a phone: Denver's high so far, the bot's best guess and the money it has in play. Sample data."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard: today's markets by city, Austin's high so far, the temperature curve against the range it bet on, and what the bot did in each range. Sample data."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-site.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's site: the headline, beats NOAA's forecast, then trades on it, next to a forecast card for tomorrow's Chicago high."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard: today's markets by city, Austin's high so far, the temperature curve against the range it bet on, and what the bot did in each range. Sample data."></div></figure>
       </article>
 
       <article class="world w-fg" id="w-fg" role="tabpanel" aria-labelledby="t-fg" data-world="fg" inert>
         <div class="w-copy">
-          <button class="mark" type="button" aria-label="Play the Fuel Gauge logo"><svg class="fg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="58" fill="#FF5B1F"/><g transform="translate(30.72,29.24) scale(0.76)" fill="#FFFFFF"><path class="dial" d="M251.46 104.23 A160 160 0 0 0 4.54 104.23 L36.9 130.9 L59.36 120.37 L93.25 109.07 L139 63.32 L169.8 87.52 L188.27 79.31 L233.3 119.2Z"/><path class="needle" d="M128 206 L213.77 135.3 L183.73 108.69 L166.2 116.48 L141 96.68 L106.75 130.93 L68.64 143.63 L58.25 148.5Z"/></g></svg></button>
+          <button class="mark" type="button" aria-label="Play the Fuel Gauge logo"><svg class="fg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="58" fill="#D4410B"/><g transform="translate(30.72,29.24) scale(0.76)" fill="#FFFFFF"><path class="dial" d="M251.46 104.23 A160 160 0 0 0 4.54 104.23 L36.9 130.9 L59.36 120.37 L93.25 109.07 L139 63.32 L169.8 87.52 L188.27 79.31 L233.3 119.2Z"/><path class="needle" d="M128 206 L213.77 135.3 L183.73 108.69 L166.2 116.48 L141 96.68 L106.75 130.93 L68.64 143.63 L58.25 148.5Z"/></g></svg></button>
           <h3 class="w-name" id="p-fg">Fuel Gauge</h3>
           <p class="w-line">An open-source Python package that maps any wildfire camera's view onto real terrain from one photo, down to 0.04° error.</p>
           <p class="w-stack">Python · OpenCV · ONNX Runtime · GitHub Actions</p>
@@ -636,14 +635,14 @@ body { position: relative; }
             <a class="pill ghost" href="https://pypi.org/project/fuelgauge/">PyPI<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/fg-net.webp" width="1400" height="968" loading="lazy" alt="Fuel Gauge's coverage map of California: wildland seen by two or more cameras, seen by one, unseen, the largest unseen fires and proposed camera sites."></div><div class="w-clip w-main"><img src="assets/shots/fg-live.webp" width="1600" height="1025" loading="lazy" alt="Fuel Gauge's site: a live wildfire camera feed with the measured skyline traced in orange, distance bands, and the camera's heading, tilt, roll and 0.04 degree skyline error."></div></figure>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/fg-pose.webp" width="1600" height="1000" loading="lazy" alt="Fuel Gauge's site: the calibrate step of its pipeline, a chart of the skyline it fits for each camera, and the skyline error for eight cameras."></div><div class="w-clip w-main"><img src="assets/shots/fg-live.webp" width="1600" height="1025" loading="lazy" alt="Fuel Gauge's site: a live wildfire camera feed with the measured skyline traced in orange, distance bands, and the camera's heading, tilt, roll and 0.04 degree skyline error."></div></figure>
       </article>
 
       <article class="world w-ky" id="w-ky" role="tabpanel" aria-labelledby="t-ky" data-world="ky" inert>
         <div class="w-copy">
           <button class="mark" type="button" aria-label="Play the kymo logo"><svg class="ky" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M12 4h40v4h-40zM8 8h48v4h-48zM4 12h56v4h-56zM4 16h56v4h-56zM4 20h56v4h-56zM4 24h56v4h-56zM4 28h56v4h-56zM4 32h56v4h-56zM4 36h56v4h-56zM4 40h56v4h-56zM4 44h56v4h-56zM4 48h56v4h-56zM8 52h48v4h-48zM12 56h8v4h-8zM44 56h8v4h-8zM12 60h8v4h-8zM44 60h8v4h-8z" fill="#2E46F0"/><g fill="#FFFFFF"><path d="M16 16h4v4h-4zM16 20h4v4h-4zM16 24h4v4h-4zM20 16h4v4h-4zM20 20h4v4h-4zM20 24h4v4h-4zM40 16h4v4h-4zM40 20h4v4h-4zM40 24h4v4h-4zM44 16h4v4h-4zM44 20h4v4h-4zM44 24h4v4h-4z"/><path class="mc" d="M8 40h4v4h-4z"/><path class="mc" d="M12 40h4v4h-4z"/><path class="mc" d="M16 40h4v4h-4z"/><path class="mc" d="M20 40h4v4h-4z"/><path class="mc" d="M24 40h4v4h-4z"/><path class="mc" d="M28 36h4v4h-4z"/><path class="mc" d="M32 40h4v4h-4z"/><path class="mc" d="M36 44h4v4h-4z"/><path class="mc" d="M40 48h4v4h-4z"/><path class="mc" d="M44 40h4v4h-4zM44 44h4v4h-4z"/><path class="mc" d="M48 40h4v4h-4z"/><path class="mc" d="M52 40h4v4h-4z"/></g></svg></button>
           <h3 class="w-name" id="p-ky">kymo</h3>
-          <p class="w-line">An AI agent tool that clicks, types and scrolls through a web app like a real user, catching 22 kinds of split-second UX bugs that unit tests miss.</p>
+          <p class="w-line">An AI agent tool that clicks, types and scrolls through a web app like a real user, catching 22 kinds of UX bugs unit tests miss.</p>
           <p class="w-stack">TypeScript · Playwright · Chrome DevTools Protocol</p>
           <div class="w-links">
             <a class="pill" href="https://shourya0mehta.github.io/kymo/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
@@ -871,26 +870,33 @@ body { position: relative; }
 
   // ---- marks: every mark plays one short move, then rests ----
   const replay = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
-  const kyWave = svg => new Promise(done => {
-    const cols = $$(".mc", svg), n = cols.length, dur = 520;
-    let t0 = 0;
+  // kymo: the blip in its mouth runs one lap, out to the right, back in from the left and home
+  const kyLap = svg => new Promise(done => {
+    const cols = $$(".mc", svg);
+    if (!cols.length) return done();
+    if (!svg._ky) svg._ky = cols.map(g => { const d = g.getAttribute("d"); return { g, d, x: +/M(\d+)/.exec(d)[1], ys: [...d.matchAll(/M\d+ (\d+)/g)].map(m => +m[1]) }; });
+    const C = svg._ky, n = C.length, gap = 6, L = n + gap, base = 40, dur = 620;
+    const track = C.map(c => c.ys).concat(Array.from({ length: gap }, () => [base]));   // a stretch off the mouth, so it fully leaves before it comes back
+    const io = p => 1 - Math.pow(1 - p, 3);   // moves on the first frame, then eases into place
+    const run = svg._kyRun = {};   // a new press restarts the lap instead of fighting the old one
+    C.forEach(c => c.g.setAttribute("d", c.d));
+    let t0 = 0, last = 0;
     const step = now => {
+      if (svg._kyRun !== run) return done();
       if (!t0) t0 = now;
-      const p = Math.min(1, (now - t0) / dur);
-      const c = -3 + (n + 5) * p; // the crest travels left to right across the mouth
-      cols.forEach((g, i) => {
-        const x = i - c;
-        const off = Math.round(1.6 * Math.sin(x * 1.25) * Math.exp(-(x * x) / 5));
-        g.style.transform = off ? `translateY(${-off * 4}px)` : "";
-      });
-      if (p < 1) requestAnimationFrame(step); else { cols.forEach(g => (g.style.transform = "")); done(); }
+      const p = Math.min(1, (now - t0) / dur), sh = Math.max(1, Math.round(io(p) * L)) % L;
+      if (sh !== last) {
+        last = sh;
+        C.forEach((c, i) => { const ys = track[((i - sh) % L + L) % L]; c.g.setAttribute("d", ys.map(y => `M${c.x} ${y}h4v4h-4z`).join("")); });
+      }
+      if (p < 1) requestAnimationFrame(step); else { C.forEach(c => c.g.setAttribute("d", c.d)); done(); }
     };
     requestAnimationFrame(step);
   });
   const players = {
     iso: el => { replay(el, "play"); return 560; },
     fg: el => { replay(el, "play"); return 460; },
-    ky: el => { kyWave(el); return 540; },
+    ky: el => { kyLap(el); return 640; },
     gp: el => { replay(el, "play"); return 460; },
   };
   const busy = new WeakMap();
@@ -2378,7 +2384,8 @@ body { position: relative; }
   resize();
   s.S = S0();
   refreshPerches();
-  const canIntro = !reduce && hero && scrollY < 40 && !location.hash && (() => { try { if (sessionStorage.getItem("frog-intro")) return false; sessionStorage.setItem("frog-intro", "1"); return true; } catch { return false; } })();
+  // plays on every load from the top; automated browsers (audits, tests) skip it unless the URL has ?intro
+  const canIntro = !reduce && hero && scrollY < 40 && !location.hash && (!navigator.webdriver || /[?&]intro\b/.test(location.search));
   if (canIntro) {
     intro = true;
     holdName(true); holdHero(true); raise(true);
