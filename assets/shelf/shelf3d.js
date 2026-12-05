@@ -145,7 +145,7 @@ function spineTitleTex(b) {
 function recordSleeveTex(onReady) {
   // Flat Blond artwork on the existing sleeve; the disc and its motion stay the same.
   const texture = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = "#FBFBF9"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#EBEBEB"; g.fillRect(0, 0, w, h);
   });
   const art = new Image();
   art.onload = () => {
@@ -154,7 +154,7 @@ function recordSleeveTex(onReady) {
     texture.needsUpdate = true;
     onReady();
   };
-  art.src = new URL("./blond-cover-v2.webp", import.meta.url).href;
+  art.src = new URL("./blond-cover-v4.webp", import.meta.url).href;
   return texture;
 }
 function recordDiscTex() {
@@ -614,7 +614,7 @@ export function mountShelf(host, opts = {}) {
   const record = new THREE.Group();
   const sw = 0.74, lean = 0.12;
   const sleeveLean = new THREE.Group();
-  const paper = flat(C.white);
+  const paper = flat(0xEBEBEB);
   const sleeve = mesh(rbox(sw, sw, 0.03, 0.012), [paper, paper, paper, paper, flat(0xffffff, { map: recordSleeveTex(() => fit()) }), paper]);
   sleeve.position.set(0, sw / 2, -0.015);
   const discSlide = new THREE.Group(); discSlide.position.set(0.09, sw / 2 + 0.1, -0.04);
