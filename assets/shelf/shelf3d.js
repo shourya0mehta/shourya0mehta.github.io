@@ -3,7 +3,7 @@
 // laid over each thing handle hover, focus and taps, so it works with a keyboard and a screen reader.
 import * as THREE from "../vendor/three.module.min.js";
 import { RoundedBoxGeometry } from "../vendor/RoundedBoxGeometry.js";
-import { BOOKS, makeBook, redrawBookTextures } from "./books.js?v=editions-1";
+import { BOOKS, makeBook, redrawBookTextures } from "./books.js?v=full-width-bands";
 
 const D = 0.6;                // shelf depth (the wall is z = 0, the front edge z = D)
 const T = 0.085;              // shelf thickness
