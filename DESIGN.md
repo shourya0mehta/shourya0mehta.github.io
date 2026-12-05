@@ -34,22 +34,23 @@ Mona Sans (variable width and weight), self-hosted.
   line: 16.5px (15.5px on phones), with the key phrase of each win in weight 600 ink.
 - Section headings: weight 620, width 116%, 34 to 58px.
 - Project names: weight 640, width 114%, 40 to 64px.
-- Body: 16px, 1.6 line height. Hero paragraph 19px.
+- Body: 16px, 1.6 line height. The hello in the about row 20 to 23px, weight 520, in ink.
 
 ## Components
 
-- **Hero**: two columns on wide screens. Left: the name, two roles (Member of Technical Staff @ Seso;
-  Information Science and Global Development @ Cornell), the two-sentence tagline, then a short hello in his
-  own lowercase voice, one sentence per line ("hi! i'm shourya, a cornell student who finds almost everything
-  interesting." / "i learn best by building, and i'm happiest doing it with curious people :)"), then "always
-  looking to join ambitious teams" with email, GitHub and LinkedIn as round icon links below it. There are no
-  achievement highlights or logo tiles in the hero any more; Experience carries those. Right: the shelf.
-  There is no header: the links live in the hero and again in the footer.
+- **Hero**: one reading path, top to bottom, then right. First the name, the two roles (Member of Technical
+  Staff @ Seso; Information Science and Global Development @ Cornell), "always looking to join ambitious teams",
+  and the email, GitHub and LinkedIn logos. Then the about row: his hello in his own lowercase voice as one
+  paragraph ("hi! i'm shourya, a cornell student who finds almost everything interesting. i learn best by
+  building, and i'm happiest doing it with curious people :)"), a muted nudge under it ("click anything on the
+  shelf to learn more", with an arrow pointing at the shelf: right on wide screens, down on phones; "tap" on
+  touch screens), and the shelf. On wide screens the shelf is a column on the right whose top meets the top of
+  the hello, and the hello stays beside it (sticky) while you scroll past the lower shelves; on phones the shelf
+  comes after the nudge. There is no tagline (he folds that idea into his hello), no highlights and no header:
+  the links live in the hero and again in the footer.
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
-  round shadows, no shadow maps). On wide screens the shelves land on three lines of the left column: the
-  bottom of "Mehta", the end of the tagline, and the bottom of the link icons, which rest on the bottom
-  shelf's line. The icons get their own row so the two gaps stay about the same (185px and 205px at 1440): the
-  shelf scales itself down to fit its smallest gap, so a short gap shrinks every item on it. Top: six books (titles only, condensed caps,
+  round shadows, no shadow maps). The shelf sizes itself from its width (396px wide at most on wide screens, the same item size the old
+  layout gave it), so its lines no longer have to meet lines of text. Top: six books (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
@@ -67,8 +68,9 @@ Mona Sans (variable width and weight), self-hosted.
 - **Phone dock**: the floating menu at the bottom on phones; it morphs with `clip-path` and `transform`, so
   layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
-- **Profile icons**: email, GitHub and LinkedIn as filled marks from Bootstrap Icons (MIT), in round links
-  (40px in the hero, 36px in the footer, 44px on phones) with a hairline ring that fills with ink on hover.
+- **Profile icons**: email, GitHub and LinkedIn as filled marks from Bootstrap Icons (MIT), standalone with no
+  ring: about 26px in ink in the hero and 22px in muted gray in the footer, each in a 44px target. Hover dims
+  the hero logos and inks the footer ones.
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
   Experience lists the engineering and research roles first; below a small "Beyond engineering" label
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
