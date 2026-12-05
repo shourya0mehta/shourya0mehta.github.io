@@ -3,6 +3,7 @@
 // laid over each thing handle hover, focus and taps, so it works with a keyboard and a screen reader.
 import * as THREE from "../vendor/three.module.min.js";
 import { RoundedBoxGeometry } from "../vendor/RoundedBoxGeometry.js";
+import { BOOKS, makeBook, redrawBookTextures } from "./books.js?v=editions-1";
 
 const D = 0.6;                // shelf depth (the wall is z = 0, the front edge z = D)
 const T = 0.085;              // shelf thickness
@@ -117,31 +118,6 @@ function pickleTex() {
   });
 }
 // ---------- textures for the new things ----------
-const FONT = '"Mona Sans", ui-sans-serif, system-ui, sans-serif';
-const redraws = [];
-// a spine with just the title, set as big as the spine allows (condensed caps, one line)
-function spineTitleTex(b) {
-  const w = 128, h = Math.round(128 * b.h / b.w);
-  const t = canvasTex(w, h, () => {});
-  const draw = () => {
-    const g = t.image.getContext("2d");
-    g.fillStyle = css(b.c); g.fillRect(0, 0, w, h);
-    g.fillStyle = b.ink; g.globalAlpha = 0.26; g.fillRect(0, h * 0.04, w, h * 0.011); g.fillRect(0, h * 0.949, w, h * 0.011); g.globalAlpha = 1;
-    const title = b.t.toUpperCase(), room = h * 0.8, across = w * 0.62;
-    const setFont = f => { g.font = `780 ${f}px ${FONT}`; if ("fontStretch" in g) g.fontStretch = "condensed"; };
-    let f = Math.floor(across);
-    for (; f > 8; f--) { setFont(f); if (g.measureText(title).width <= room) break; }
-    setFont(f);
-    const cap = g.measureText("H").actualBoundingBoxAscent || f * 0.72;
-    g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2);
-    g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = b.ink;
-    g.fillText(title, 0, cap / 2);
-    g.restore();
-    t.needsUpdate = true;
-  };
-  draw(); redraws.push(draw);
-  return t;
-}
 function recordSleeveTex(onReady) {
   // Flat Blond artwork on the existing sleeve; the disc and its motion stay the same.
   const texture = canvasTex(512, 512, (g, w, h) => {
@@ -265,20 +241,6 @@ function capBrimTex(col) {
   });
 }
 // ---------- the things ----------
-const BOOKS = [
-  { t: "The Creative Act", c: C.ink, ink: "#F4EEDF", h: 0.97, w: 0.17, d: 0.4 },
-  { t: "Norwegian Wood", c: C.green, ink: "#FFFFFF", h: 0.88, w: 0.15, d: 0.38 },
-  { t: "Dreams from My Father", c: C.orangeLite, ink: "#FFFFFF", h: 0.95, w: 0.18, d: 0.41 },
-  { t: "Tao Te Ching", c: C.yellow, ink: "#26262B", h: 0.8, w: 0.14, d: 0.36 },
-  { t: "When Breath Becomes Air", c: C.paper, ink: "#26262B", h: 1.0, w: 0.17, d: 0.4 },
-  { t: "Looking for Alaska", c: C.blue, ink: "#26262B", h: 0.87, w: 0.15, d: 0.38 },
-];
-function makeBook(b) {
-  const cover = flat(b.c);
-  const sp = flat(0xffffff, { map: spineTitleTex(b) });
-  const pg = flat(0xffffff, { map: pagesTex(css(b.c), true) });
-  return mesh(rbox(b.w, b.h, b.d, 0.02), [cover, cover, pg, cover, sp, cover]);
-}
 // A pinecone, built standing on its stem (+y): woody scales on a golden-angle spiral around a thin core,
 // opening downward near the stem, straight out in the middle and closing toward the tip. Each scale is narrow
 // where it grows from the core, wide and thick at its tip, and lighter there.
@@ -842,6 +804,6 @@ export function mountShelf(host, opts = {}) {
   };
   fit();
   new ResizeObserver(() => fit()).observe(host);
-  if (document.fonts) document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); });
+  if (document.fonts) document.fonts.ready.then(() => { redrawBookTextures(); fit(); });
   return api;
 }
