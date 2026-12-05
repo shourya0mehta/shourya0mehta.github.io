@@ -165,6 +165,7 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .shelf3d.flat canvas, .shelf3d.flat .shelf-tag { display: none; }
 .shelf3d.flat .hit { position: static; width: auto; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); font: inherit; font-size: 14.5px; color: var(--ink); }
 .shelf3d.flat .hit::before { content: attr(data-t); }
+.shelf3d.flat .hit.deco { display: none; }
 /* the text under the name wraps to the name's width instead of widening the column */
 .hero .intro { width: 0; min-width: 100%; }
 @media (max-width: 899px) {
@@ -534,7 +535,7 @@ body { position: relative; }
           <button class="hit" type="button" data-k="cap" data-t="Thrifted cap" data-cap="I love fashion and thrifting." aria-label="Thrifted cap" aria-describedby="d-cap"><span class="vh" id="d-cap">I love fashion and thrifting.</span></button>
           <button class="hit" type="button" data-k="boba" data-t="Taro boba" data-cap="My go-to order." aria-label="Taro boba" aria-describedby="d-boba"><span class="vh" id="d-boba">My go-to order.</span></button>
           <button class="hit" type="button" data-k="plush" data-t="My plush" data-cap="It's been with me for years and comes everywhere with me." aria-label="My plush" aria-describedby="d-plush"><span class="vh" id="d-plush">It's been with me for years and comes everywhere with me.</span></button>
-          <button class="hit" type="button" data-k="record" data-t="Blonde, Frank Ocean" data-cap="The album I keep coming back to." aria-label="Blonde, Frank Ocean" aria-describedby="d-record"><span class="vh" id="d-record">The album I keep coming back to.</span></button>
+          <span class="hit deco" data-k="record" aria-hidden="true"></span>
           <button class="hit" type="button" data-k="ball" data-t="Basketball" data-cap="I watch way too much NBA." aria-label="Basketball" aria-describedby="d-ball"><span class="vh" id="d-ball">I watch way too much NBA.</span></button>
           <button class="hit" type="button" data-k="pickle" data-t="Pickleball" data-cap="Self-proclaimed pickleball pro." aria-label="Pickleball" aria-describedby="d-pickle"><span class="vh" id="d-pickle">Self-proclaimed pickleball pro.</span></button>
           <div class="shelf-tag" aria-hidden="true"><b></b><span></span></div>
@@ -1092,6 +1093,7 @@ body { position: relative; }
   const showTag = b => {
     clearTimeout(tagT);
     if (!tag) return;
+    if (!b.dataset.t) { tag.classList.remove("on", "press"); shown = null; return; }   // a thing with no name just plays its move, with no card
     tag.firstChild.textContent = b.dataset.t; tag.lastChild.textContent = b.dataset.cap;
     const hw = b.parentElement.clientWidth, tw = tag.offsetWidth, th = tag.offsetHeight;
     const x = Math.max(-8, Math.min(hw - tw + 8, b.offsetLeft + b.offsetWidth / 2 - tw / 2));

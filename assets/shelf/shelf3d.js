@@ -143,7 +143,7 @@ function spineTitleTex(b) {
   return t;
 }
 function recordSleeveTex() {
-  // original sleeve art: a flat sunset over water
+  // the sleeve: a flat sunset over water
   return canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = "#F4EEDF"; g.fillRect(0, 0, w, h);
     const m = 26;
@@ -608,7 +608,7 @@ export function mountShelf(host, opts = {}) {
   const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
   spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushTuft", 3.6, 0.22);
 
-  // ---------- a record half out of its sleeve (original sleeve art) ----------
+  // ---------- a record half out of its sleeve ----------
   const record = new THREE.Group();
   const sw = 0.74, lean = 0.12;
   const sleeveLean = new THREE.Group();
