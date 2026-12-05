@@ -300,12 +300,8 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .fg .needle { transform-box: fill-box; transform-origin: 44.85% 100%; }
 .fg.play .needle { animation: fg var(--t-lg) var(--ease-out) both; }
 @keyframes fg { 0% { transform: rotate(0); } 28% { transform: rotate(-16deg); } 64% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
-/* Villicus: the satellite in the corner pings, then a pass sweeps out from it across the fields, each row dimming and coming back */
-.vil .vs { transform-box: fill-box; transform-origin: center; }
-.vil.play .vs { animation: vil-sat 300ms var(--ease-out) both; }
-.vil.play .vr { animation: vil-row 240ms var(--ease-io) both; animation-delay: calc(30ms + var(--d)); }
-@keyframes vil-sat { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
-@keyframes vil-row { 0% { opacity: 1; } 45% { opacity: .2; } 100% { opacity: 1; } }
+/* Villicus: one lap of the satellite around the farm, drawn frame by frame in whole pixels (see vilPass) */
+.w-vil .mark svg { width: 80px; height: 80px; }
 .ky .mc { transition: none; }
 
 /* ---------- research ---------- */
@@ -465,6 +461,7 @@ body { position: relative; }
   .mark { width: 56px; height: 56px; border-radius: 15px; }
   .mark svg { width: 38px; height: 38px; }
   .w-fg .mark svg { width: 42px; height: 42px; }
+  .w-vil .mark svg { width: 40px; height: 40px; }
   .w-copy { padding: 22px 22px 4px; }
   .w-name { margin-top: 16px; font-size: 38px; }
   .w-line { margin-top: 8px; font-size: 15.5px; line-height: 1.45; }
@@ -493,7 +490,7 @@ body { position: relative; }
   html.js .world .w-clip { opacity: 1; transform: none; transition: none; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
-  .iso.play circle, .fg.play .needle, .vil.play .vs, .vil.play .vr { animation: none; }
+  .iso.play circle, .fg.play .needle { animation: none; }
   .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .wins a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
 
@@ -741,9 +738,9 @@ body { position: relative; }
       <div class="tabs" role="tablist" aria-label="Projects">
         <span class="tab-hl" aria-hidden="true"></span>
         <button class="tab" type="button" role="tab" id="t-iso" data-p="iso" aria-selected="true" aria-controls="w-iso" tabindex="0"><span class="tab-mk"><img src="assets/marks/iso.svg" alt=""></span>Isotherm</button>
+        <button class="tab" type="button" role="tab" id="t-vil" data-p="vil" aria-selected="false" aria-controls="w-vil" tabindex="-1"><span class="tab-mk"><img src="assets/marks/vil.svg" alt=""></span>Villicus</button>
         <button class="tab" type="button" role="tab" id="t-fg" data-p="fg" aria-selected="false" aria-controls="w-fg" tabindex="-1"><span class="tab-mk"><img src="assets/marks/fg.svg" alt=""></span>Fuel Gauge</button>
         <button class="tab" type="button" role="tab" id="t-ky" data-p="ky" aria-selected="false" aria-controls="w-ky" tabindex="-1"><span class="tab-mk"><img src="assets/marks/ky.svg" alt=""></span>kymo</button>
-        <button class="tab" type="button" role="tab" id="t-vil" data-p="vil" aria-selected="false" aria-controls="w-vil" tabindex="-1"><span class="tab-mk"><img src="assets/marks/vil.svg" alt=""></span>Villicus</button>
       </div>
       <div class="steps">
         <button class="step" type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
@@ -763,6 +760,19 @@ body { position: relative; }
           </div>
         </div>
         <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/iso-how.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's site, how it works: free weather data, a forecast with a chance for every degree, a blend with the market, the trade and the settlement, above a chart of the chance for each whole degree."></div><div class="w-clip w-main"><img src="assets/shots/iso-dash.webp" width="1600" height="1000" loading="lazy" alt="Isotherm's dashboard with sample data: today's markets by city, and Chicago, where it gives the 36 to 37 degree range a 61% chance against the market's 24% and bought it, above the day's temperature chart."></div></figure>
+      </article>
+
+      <article class="world w-vil" id="w-vil" role="tabpanel" aria-labelledby="t-vil" data-world="vil" inert>
+        <div class="w-copy">
+          <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="-2.5 -1.5 20 20" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vr" x="0" y="1" width="7" height="1"/><rect class="vr" x="0" y="3" width="7" height="1"/><rect class="vr" x="0" y="5" width="7" height="1"/><rect class="vr" x="0" y="7" width="7" height="1"/><rect class="vr" x="0" y="9" width="1" height="7"/><rect class="vr" x="2" y="9" width="1" height="7"/><rect class="vr" x="4" y="9" width="1" height="7"/><rect class="vr" x="6" y="9" width="1" height="7"/><rect class="vr" x="8" y="9" width="7" height="1"/><rect class="vr" x="8" y="11" width="7" height="1"/><rect class="vr" x="8" y="13" width="7" height="1"/><rect class="vr" x="8" y="15" width="7" height="1"/><rect class="vr" x="8" y="1" width="1" height="3"/><rect class="vr" x="10" y="1" width="1" height="3"/><rect class="vr" x="8" y="5" width="1" height="3"/><rect class="vr" x="10" y="5" width="1" height="3"/><rect class="vr" x="12" y="5" width="1" height="3"/><rect class="vr" x="14" y="5" width="1" height="3"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
+          <h3 class="w-name" id="p-vil">Villicus</h3>
+          <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports. It named the crop right on 99% of 240 USDA-labeled fields.</p>
+          <p class="w-stack">Python · FastAPI · PostgreSQL · React · Sentinel-2</p>
+          <div class="w-links">
+            <a class="pill" href="https://villicus.onrender.com/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/vil-report.webp" width="1600" height="1000" loading="lazy" alt="Villicus with a demo workspace: the late summer report it drafted for the same farm, ready to download as a PDF, print or email to the owner."></div><div class="w-clip w-main"><img src="assets/shots/vil-farm.webp" width="1600" height="1000" loading="lazy" alt="Villicus with a demo workspace: a soybean farm&#39;s crop health at its peak from Sentinel-2 images, five numbered trouble spots to walk to, the next field visit, and the owner and operator."></div></figure>
       </article>
 
       <article class="world w-fg" id="w-fg" role="tabpanel" aria-labelledby="t-fg" data-world="fg" inert>
@@ -794,18 +804,6 @@ body { position: relative; }
         <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/ky-term.webp" width="1400" height="597" loading="lazy" alt="kymo in a terminal: 31 findings on its demo app, each with where to look and the commands to replay and check a fix."></div><div class="w-clip w-main"><img src="assets/shots/ky-report.webp" width="1600" height="1000" loading="lazy" alt="kymo's report on its demo app: 31 things to smooth over, a chart of every press and keystroke against the 100 millisecond budget, and the first finding, focus that cannot be seen."></div></figure>
       </article>
 
-      <article class="world w-vil" id="w-vil" role="tabpanel" aria-labelledby="t-vil" data-world="vil" inert>
-        <div class="w-copy">
-          <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vr" x="0" y="1" width="7" height="1" style="--d:91ms"/><rect class="vr" x="0" y="3" width="7" height="1" style="--d:105ms"/><rect class="vr" x="0" y="5" width="7" height="1" style="--d:119ms"/><rect class="vr" x="0" y="7" width="7" height="1" style="--d:133ms"/><rect class="vr" x="0" y="9" width="1" height="7" style="--d:189ms"/><rect class="vr" x="2" y="9" width="1" height="7" style="--d:175ms"/><rect class="vr" x="4" y="9" width="1" height="7" style="--d:161ms"/><rect class="vr" x="6" y="9" width="1" height="7" style="--d:147ms"/><rect class="vr" x="8" y="9" width="7" height="1" style="--d:91ms"/><rect class="vr" x="8" y="11" width="7" height="1" style="--d:105ms"/><rect class="vr" x="8" y="13" width="7" height="1" style="--d:119ms"/><rect class="vr" x="8" y="15" width="7" height="1" style="--d:133ms"/><rect class="vr" x="8" y="1" width="1" height="3" style="--d:63ms"/><rect class="vr" x="10" y="1" width="1" height="3" style="--d:49ms"/><rect class="vr" x="8" y="5" width="1" height="3" style="--d:91ms"/><rect class="vr" x="10" y="5" width="1" height="3" style="--d:77ms"/><rect class="vr" x="12" y="5" width="1" height="3" style="--d:63ms"/><rect class="vr" x="14" y="5" width="1" height="3" style="--d:49ms"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
-          <h3 class="w-name" id="p-vil">Villicus</h3>
-          <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports. It named the crop right on 99% of 240 USDA-labeled fields.</p>
-          <p class="w-stack">Python · FastAPI · PostgreSQL · React · Sentinel-2</p>
-          <div class="w-links">
-            <a class="pill" href="https://villicus.onrender.com/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/vil-acc.webp" width="1600" height="1000" loading="lazy" alt="Villicus's accuracy page: 240 public corn and soybean fields across Illinois and Nebraska, the crop named right 99% of the time against 83% for guessing from last year, and corn harvest timing within 4 days of USDA."></div><div class="w-clip w-main"><img src="assets/shots/vil-home.webp" width="1600" height="1000" loading="lazy" alt="Villicus's home page: a satellite image of a demo farm with a new low spot and a known waterway marked, the season's crop health over time, and a list of farms with what's new on each."></div></figure>
-      </article>
     </div>
   </section>
 
@@ -1095,12 +1093,71 @@ body { position: relative; }
     };
     requestAnimationFrame(step);
   });
+  // villicus: the satellite leaves its corner and flies one lap around the farm. The rows whose ends point at it dip
+  // back as it goes by, like crops in its wake, so each field bows once, in turn; then it drops back into its corner,
+  // lands a pixel low and pops up. Whole pixels only, so the mark stays crisp, and it ends exactly where it began.
+  const vilPass = svg => new Promise(done => {
+    if (!svg._vil) svg._vil = {
+      sat: $(".vs", svg),
+      rows: $$(".vr", svg).map(r => ({ r, x: +r.getAttribute("x"), y: +r.getAttribute("y"), w: +r.getAttribute("width"), h: +r.getAttribute("height"), k: "" })),
+    };
+    const V = svg._vil, run = svg._vilRun = {};
+    // the satellite's top left corner: out of its corner, then clockwise one pixel clear of the farm, cutting the
+    // corners so it stays inside the rounded tile, then straight down into its corner, one pixel past it, and back
+    const P = [[13, 0], [16, 0], [16, 14], [13, 17], [-1, 17], [-4, 14], [-4, 0], [-1, -3], [13, -3]];
+    const seg = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1]));
+    const lapLen = seg.reduce((a, b) => a + b, 0), T_LAP = 600, T_DOCK = 180;
+    const along = s => {
+      let i = 0;
+      while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
+      const k = Math.min(1, s / seg[i]);
+      return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k];
+    };
+    const draw = (o, x, y, w, h) => {
+      const k = `${x} ${y} ${w} ${h}`;
+      if (k === o.k) return;
+      o.k = k; o.r.setAttribute("x", x); o.r.setAttribute("y", y); o.r.setAttribute("width", w); o.r.setAttribute("height", h);
+    };
+    const place = (sx, sy, wake) => {
+      V.sat.setAttribute("x", sx); V.sat.setAttribute("y", sy);
+      const cx = sx + 1.5, cy = sy + 1.5;
+      for (const o of V.rows) {
+        let { x, y, w, h } = o;
+        if (wake) {
+          const nx = Math.min(Math.max(cx, x), x + w), ny = Math.min(Math.max(cy, y), y + h), d = Math.hypot(cx - nx, cy - ny);
+          const dip = d <= 3 ? 2 : d <= 4.5 ? 1 : 0, across = Math.abs(cx - nx) > Math.abs(cy - ny);
+          // only a row whose end faces the satellite dips (a row it passes side-on stays put)
+          if (dip && across && w > h) { w -= dip; if (cx < x) x += dip; }
+          else if (dip && !across && h > w) { h -= dip; if (cy < y) y += dip; }
+        }
+        draw(o, x, y, w, h);
+      }
+    };
+    let t0 = 0;
+    const step = now => {
+      if (svg._vilRun !== run) return done();
+      if (!t0) t0 = now;
+      const t = now - t0;
+      if (t >= T_LAP + T_DOCK) { place(13, 0, false); return done(); }
+      if (t < T_LAP) {
+        const k = t / T_LAP, e = 0.3 * k + 0.7 * (0.5 - Math.cos(Math.PI * k) / 2);   // eases in and out, never crawls
+        const [x, y] = along(lapLen * e);
+        place(Math.round(x), Math.round(y), true);
+      } else {
+        const k = (t - T_LAP) / T_DOCK;   // falls into the corner, lands a pixel low, pops back up
+        place(13, k < 0.72 ? Math.round(-3 + 4 * (k / 0.72) ** 2) : 0, false);
+      }
+      requestAnimationFrame(step);
+    };
+    place(13, 0, false);   // a press while it runs starts it over from the corner
+    requestAnimationFrame(step);
+  });
   const players = {
     iso: el => { replay(el, "play"); return 560; },
     fg: el => { replay(el, "play"); return 460; },
     ky: el => { kyWave(el); return 880; },
     gp: el => { replay(el, "play"); return 460; },
-    vil: el => { replay(el, "play"); return 480; },
+    vil: el => { vilPass(el); return 800; },
   };
   const busy = new WeakMap();
   const play = (kind, el, force) => {
@@ -1121,7 +1178,7 @@ body { position: relative; }
 
   // ---- projects: tabs, arrows and swipes move between the worlds ----
   const stage = $(".stage"), tabsEl = $(".tabs"), tabHl = $(".tab-hl"), tabs = $$(".tab");
-  const order = ["iso", "fg", "ky", "vil"];
+  const order = ["iso", "vil", "fg", "ky"];
   const worldOf = id => $("#w-" + id), markOf = id => $("#w-" + id + " .mark svg");
   const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#FF5B1F", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"], vil: ["#B0164C", "#FFFFFF"] };
   let curP = "iso";
@@ -1153,6 +1210,24 @@ body { position: relative; }
     } else inW.classList.add("seen");
   };
   tabs.forEach(tb => tb.addEventListener("click", () => showP(tb.dataset.p)));
+
+  // ---- a jump to Projects (the rail, the phone menu, any link to #projects) shows the whole panel with room under it ----
+  // The plain jump puts the heading 96px from the top, which on a short window cuts off the bottom of the panel. So the
+  // jump's offset follows the window: low enough to show all of the panel with 40px under it (above the phone menu
+  // when it's there), never so low that the tabs leave the screen, and never higher than the plain jump.
+  const projSec = $("#projects"), projStage = $("#projects .stage");   // dockBtn: the phone menu, from the scroll spy
+  const fitProjects = () => {
+    if (!projSec || !projStage || !tabsEl) return;
+    const top = projSec.getBoundingClientRect().top + scrollY;
+    const menu = dockBtn && dockBtn.offsetParent ? innerHeight - dockBtn.getBoundingClientRect().top : 0;
+    const want = projStage.getBoundingClientRect().bottom + scrollY + 40 + menu - innerHeight;
+    const y = Math.min(Math.max(top - 96, want), tabsEl.getBoundingClientRect().top + scrollY - 16);
+    projSec.style.scrollMarginTop = `${Math.round(top - y)}px`;
+  };
+  fitProjects();
+  addEventListener("resize", fitProjects, { passive: true });
+  $$('a[href="#projects"]').forEach(a => a.addEventListener("click", fitProjects));   // runs before the jump itself
+  if (location.hash === "#projects") addEventListener("load", () => { fitProjects(); projSec.scrollIntoView({ behavior: "instant" }); }, { once: true });
 
   // ---- the wins: each line jumps to its full entry ----
   $$(".wins a").forEach(a => a.addEventListener("click", e => {

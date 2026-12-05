@@ -56,7 +56,10 @@ Mona Sans (variable width and weight), self-hosted.
   things show as plain chips.
 - **Left rail (desktop)**: a slim white pill with one icon per section. A dark disc sits behind the section
   you are in and slides as you scroll (spring). Nothing opens: pointing at an icon shows its name in a small
-  dark tag beside it, and Escape hides the tag until the pointer leaves.
+  dark tag beside it, and Escape hides the tag until the pointer leaves. A jump to Projects (the rail, the phone
+  menu or a link to #projects) lands low enough to show the whole project panel with 40px of page under it (above
+  the phone menu when it's there), never so low that the tabs leave the screen; where the panel can't fit with its
+  tabs (phones), the tabs win.
 - **Phone dock**: the floating menu at the bottom on phones; it morphs with `clip-path` and `transform`, so
   layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
@@ -73,10 +76,16 @@ Mona Sans (variable width and weight), self-hosted.
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
   second, different one the same size peeks out from behind it (Isotherm: its live dashboard page, its How it
   works page behind; Fuel Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind;
-  Villicus: its home page with the demo farm's satellite view, its accuracy page behind). Four projects, in this
-  order: Isotherm, Fuel Gauge, kymo, Villicus (raspberry #B0164C, its own brand color; its mark is its favicon,
-  four fields of crop rows and a satellite, and it plays a satellite pass: the satellite pings, then the rows dim
-  and come back in a sweep from it). Villicus links only to its site; its code is private. On phones the tabs
+  Villicus: the app itself, run locally on its made-up demo workspace, with a farm's crop health at its peak from
+  Sentinel-2 and its five trouble spots, and the late summer report it drafted for that farm behind; every name,
+  phone number and email in that workspace is invented, so it is safe to show). Four projects, in this
+  order: Isotherm, Villicus, Fuel Gauge, kymo. Villicus is raspberry #B0164C, its own brand color; its mark is its
+  favicon, four fields of crop rows and a satellite. The mark is padded and shifted so the block of fields is what's
+  centered (the satellite pokes out of the top right corner), so it sits in its tab circle and tile like the others.
+  Its move is a satellite lap, drawn frame by frame in whole pixels like kymo's: the satellite leaves its corner and
+  flies once around the farm, one pixel clear of it and cutting the corners so it stays inside the rounded tile; the
+  rows whose ends point at it dip back by one or two pixels as it passes, so each field bows once, in turn; then it
+  drops back into its corner, lands a pixel low and pops up (about 780 ms, ending exactly where it began). Villicus links only to its site; its code is private. On phones the tabs
   show names only, so all four fit; each panel still shows its mark large.
   The Isotherm dashboard shot is the real dashboard page fed a made-up snapshot (encrypted the way the page
   expects, opened with `?src=`), set on a market where its forecast and the market disagree (61% against 24%);
@@ -148,8 +157,8 @@ Mona Sans (variable width and weight), self-hosted.
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
 - Only `transform` (and `translate`/`scale`), `opacity` and `clip-path` animate; anything that has to move in step with
   something else moves with the same property, never a clip next to a transform.
-- Logo marks: one short move, then back to rest. Nothing loops. Villicus's satellite pass is done within half
-  a second (a 300 ms ping, then a 240 ms sweep that starts at most about 220 ms in). A press always restarts the move (hovering
+- Logo marks: one short move, then back to rest. Nothing loops. The two pixel marks (kymo, Villicus) are drawn
+  frame by frame in whole pixels from script, so they stay crisp and end exactly where they began. A press always restarts the move (hovering
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
   settles back into the bump (860 ms; two whole cycles, so it ends where it began).
