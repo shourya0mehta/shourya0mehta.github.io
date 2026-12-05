@@ -12,7 +12,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const C = { ink: 0x26262B, green: 0x1EB85A, orange: 0xFF5B1F, orangeLite: 0xFF8A57, yellow: 0xFFC83D, blue: 0x7CC8FF, sky: 0xA9CCF5, pad: 0x9AD9A8, leaf: 0x6FC189, shelf: 0xEEEDF1, white: 0xFBFBF9, paper: 0xF4EEDF,
   denim: 0x2C3868, denimLite: 0x6070A4, taro: 0xB9A0E6, taroDeep: 0xA286DC, pearl: 0x3A2C38, brownDark: 0x6E452D, brown: 0x9E6845, brownLite: 0xC99462,
   copper: 0xC98B4A, cream: 0xEFDCC2, creamDark: 0xE0C6A3, blush: 0xF2A7A2, metal: 0xB8BCC6, wood: 0xF0D3A8, lead: 0x3B3B42, vinyl: 0x1E1E22, purple: 0x8B45C9,
-  berry: 0xE45B66, lime: 0xA6C23A, pupil: 0x3A2416, butter: 0xF6E28C, beak: 0xF2DA85, seed: 0xF0CF55 };
+  berry: 0xE45B66, lime: 0xA6C23A, butter: 0xF6E28C };
 const css = c => "#" + c.toString(16).padStart(6, "0");
 
 // ---------- little helpers ----------
@@ -540,12 +540,11 @@ export function mountShelf(host, opts = {}) {
   spring("bobaHop", 3.2, 0.32); spring("straw", 3.6, 0.2);
 
   // ---------- the plush: his strawberry bird ----------
-  // Sitting the way a soft toy sits: a pear of a body flat on the shelf, a green felt cap down to its eyes, two
-  // fluffy white eyes that touch (brown pupils looking in at the beak), three yellow seeds, stubby wings, and puffy
-  // duck feet poking out at the front with their toes fanned up. Pointing at it still makes it squish and hop; now
-  // the wings flap and the cap jiggles too, then everything settles.
+  // Kept as plain as everything else on the shelf: a red pear of a body sitting on the shelf, a green cap, two white
+  // eyes with dot pupils looking in at a little beak, three yellow seeds, two stubby wings and two round feet poking
+  // out at the front. Pointing at it makes it squish and hop, the wings flap and the cap jiggles, then it settles.
   const plush = new THREE.Group();
-  const berry = flat(C.berry), eyeM = flat(C.white), pupilM = flat(C.pupil), seedM = flat(C.seed), footM = flat(C.butter);
+  const berry = flat(C.berry), eyeM = flat(C.white), inkM = flat(C.ink), seedM = flat(C.yellow), softM = flat(C.butter);
   const BH = 0.38, RW = 0.1835, ZS = 0.94;   // body height, widest radius, front-to-back squash
   // its outline, measured off a photo of the real one: half-width and height as fractions, bottom centre to top centre
   const OUTLINE = [[0, 0], [0.42, 0], [0.6, 0.012], [0.71, 0.04], [0.8, 0.074], [0.864, 0.103], [0.911, 0.131], [0.944, 0.16], [0.967, 0.189], [0.988, 0.246], [1, 0.303],
@@ -563,67 +562,47 @@ export function mountShelf(host, opts = {}) {
   // turn a thing so its +z faces along n and its +y runs up the surface
   const face = (m, n) => { const X = new THREE.Vector3(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, n)); return m; };
   const dome = new THREE.SphereGeometry(1, 28, 18);
-  // a soft drop: a sphere drawn in to a rounded point at +y (the beak and the seeds)
-  const drop = pinch => {
-    const g = new THREE.SphereGeometry(1, 22, 16), q = g.attributes.position;
-    for (let i = 0; i < q.count; i++) { const k = 1 - pinch * smooth(-0.7, 1, q.getY(i)); q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); }
-    g.computeVertexNormals(); return g;
-  };
-  // eyes: big white domes that touch, turned a little toward you; each pupil sits in toward the beak
+  // eyes: white domes that touch, each with a dot pupil sitting in toward the beak
   const eyeParts = [-1, 1].flatMap(sg => {
-    const { p, n: f } = onBody(0.888, sg * 0.412);
-    const e = face(mesh(dome, eyeM), f); e.scale.set(0.027, 0.028, 0.021); e.position.copy(p).addScaledVector(f, -0.005);
+    const { p, n: f } = onBody(0.875, sg * 0.39);
+    const e = face(mesh(dome, eyeM), f); e.scale.set(0.027, 0.028, 0.02); e.position.copy(p).addScaledVector(f, -0.005);
     const X = new THREE.Vector3(1, 0, 0).applyQuaternion(e.quaternion);
-    const pu = face(mesh(dome, pupilM), f); pu.scale.set(0.0115, 0.012, 0.0035);
-    pu.position.copy(e.position).addScaledVector(f, 0.0195).addScaledVector(X, -sg * 0.006); pu.rotateY(-sg * 0.2);
+    const pu = face(mesh(dome, inkM), f); pu.scale.set(0.0115, 0.012, 0.0035);
+    pu.position.copy(e.position).addScaledVector(f, 0.0185).addScaledVector(X, -sg * 0.006); pu.rotateY(-sg * 0.2);
     return [e, pu];
   });
-  // the beak: a soft yellow drop pointing down from between the eyes, over their inner edges
-  const beak = mesh(drop(0.5), flat(C.beak));
-  { const { p, n } = onBody(0.885, 0), dir = new THREE.Vector3(0, -0.86, 0.5).normalize();
-    beak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); beak.scale.set(0.016, 0.028, 0.015);
+  // the beak: a soft little cone pointing down between the eyes
+  const beakGeo = new THREE.SphereGeometry(1, 20, 14);
+  { const q = beakGeo.attributes.position; for (let i = 0; i < q.count; i++) { const k = 1 - 0.45 * smooth(-0.7, 1, q.getY(i)); q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); } beakGeo.computeVertexNormals(); }
+  const beak = mesh(beakGeo, softM);
+  { const { p, n } = onBody(0.87, 0), dir = new THREE.Vector3(0, -0.86, 0.5).normalize();
+    beak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); beak.scale.set(0.016, 0.027, 0.015);
     beak.position.copy(p).addScaledVector(n, 0.016).addScaledVector(dir, 0.019); }
-  // the green felt cap: a puffy dome over the top of the head, down to the eyes at the front, its edge a little wavy
-  const leafGeo = new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, 1.5);
-  { const q = leafGeo.attributes.position;
-    for (let i = 0; i < q.count; i++) {
-      const x = q.getX(i), y = q.getY(i), z = q.getZ(i), k = smooth(0.5, 1.5, Math.acos(clamp(y, -1, 1))), az = Math.atan2(x, z);
-      q.setY(i, y + k * (0.3 * Math.pow(Math.max(0, Math.cos(az)), 1.5) - 0.12 * (0.5 + 0.5 * Math.cos(az * 6))));
-    }
-    leafGeo.computeVertexNormals(); }
-  const leafCap = new THREE.Group(); leafCap.position.y = 0.3505;
-  const leafM = mesh(leafGeo, flat(C.lime, { side: THREE.DoubleSide })); leafM.scale.set(0.058, 0.042, 0.058 * ZS);
+  // the green cap: a plain dome over the top of the head, its edge just above the eyes
+  const leafCap = new THREE.Group(); leafCap.position.y = 0.3527;
+  const leafM = mesh(new THREE.SphereGeometry(1, 40, 12, 0, Math.PI * 2, 0, 1.45), flat(C.lime, { side: THREE.DoubleSide })); leafM.scale.set(0.06, 0.036, 0.06 * ZS);
   leafCap.add(leafM);
-  // three yellow seeds, little drops pointing up, where they sit on the real one
-  const seedGeo = drop(0.55);
+  // three yellow seeds, where they sit on the real one
   const seeds = [[0.603, 0.655, -0.18], [0.467, -0.424, 0.12], [0.317, 0.373, -0.08]].map(([h, ph, tw]) => {
-    const { p, n } = onBody(h, ph), m = face(mesh(seedGeo, seedM), n);
-    m.scale.set(0.0125, 0.0165, 0.0045); m.position.copy(p).addScaledVector(n, -0.0015); m.rotateZ(tw); return m;
+    const { p, n } = onBody(h, ph), m = face(mesh(dome, seedM), n);
+    m.scale.set(0.012, 0.0155, 0.0045); m.position.copy(p).addScaledVector(n, -0.0015); m.rotateZ(tw); return m;
   });
-  // stubby wings from the front of the sides, pointing out and a little down; each turns at the shoulder to flap
-  const wingGeo = drop(0.32);
+  // stubby wings from the front of the sides, drooping a little; each turns at the shoulder to flap
   const wings = [-1, 1].map(sg => {
     const { p, n } = onBody(0.58, sg * 1.25);
     const pivot = new THREE.Group(); pivot.position.copy(p).addScaledVector(n, -0.01);
-    const w = mesh(wingGeo, berry); w.scale.set(0.034, 0.056, 0.023);   // a drop on its side: fat at the root, rounder and thinner out at the tip
-    w.rotation.set(0, sg * 0.15, -sg * (Math.PI / 2 + 0.6)); w.position.set(sg * 0.036 * Math.cos(0.6), -0.036 * Math.sin(0.6), 0);
+    const w = mesh(dome, berry); w.scale.set(0.05, 0.03, 0.022);
+    w.rotation.set(0, sg * 0.15, -sg * 0.5); w.position.set(sg * 0.034 * Math.cos(0.5), -0.034 * Math.sin(0.5), 0);
     pivot.add(w); return pivot;
   });
-  // puffy duck feet poking out under the front, toes fanned up and out
-  const footShape = new THREE.Shape(Array.from({ length: 121 }, (_, i) => {
-    const a = -Math.PI + i / 120 * Math.PI * 2;   // round from the heel, through the toes (+y), back to the heel
-    const r = 0.013 + 0.036 * [-0.8, 0, 0.8].reduce((s, c) => s + Math.exp(-Math.pow(Math.abs(a - c) / 0.3, 2.4)), 0);
-    return new THREE.Vector2(Math.sin(a) * r, Math.cos(a) * r);
-  }));
-  const footGeo = new THREE.ExtrudeGeometry(footShape, { depth: 0.011, bevelEnabled: true, bevelThickness: 0.0065, bevelSize: 0.0065, bevelSegments: 4, curveSegments: 4 });
-  footGeo.translate(0, 0, -0.0055);
+  // two round feet poking out at the front, turned out a little
   const feet = [-1, 1].map(sg => {
-    const f = mesh(footGeo, footM); f.rotation.set(-0.3, sg * 0.2, -sg * 0.8); f.position.set(sg * 0.112, 0, 0.13);
-    f.updateMatrixWorld(); f.position.y -= new THREE.Box3().setFromObject(f, true).min.y - 0.001; return f;
+    const f = mesh(dome, softM); f.scale.set(0.033, 0.016, 0.045); f.rotation.set(-0.12, sg * 0.5, 0); f.position.set(sg * 0.105, 0.015, 0.12);
+    return f;
   });
   const plushBody = new THREE.Group(); plushBody.add(pBodyM, ...eyeParts, beak, leafCap, ...seeds, ...wings, ...feet);
   plush.add(plushBody);
-  plush.rotation.y = -0.1; plush.scale.setScalar(1.12);   // a touch bigger than the measurements, so its face reads at shelf size
+  plush.rotation.y = -0.1; plush.scale.setScalar(1.3);   // the real one is a big plush, so it stands taller than the cup
   const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
   spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushCap", 3.6, 0.22);
 
@@ -673,7 +652,7 @@ export function mountShelf(host, opts = {}) {
   };
   for (const it of Object.values(items)) scene.add(it.g);
   scene.add(pencil);
-  const TIERS = [[["books", 0], ["cones", 0.08]], [["cap", 0], ["boba", 0.16], ["plush", 0.12]], [["record", 0], ["ball", 0.1], ["pickle", 0.08]]];
+  const TIERS = [[["books", 0], ["cones", 0.08]], [["cap", 0], ["boba", 0.11], ["plush", 0.115]], [["record", 0], ["ball", 0.1], ["pickle", 0.08]]];
   const TIER_H = [1.02, 0.8, 1.02];
   let W = 2.4, ys = [0, -1.3, -2.6], pkBase = 0;
   const spans = () => TIERS.map(spec => { let x = 0; spec.forEach(([n, gap], i) => { const it = items[n]; x += (i ? gap : 0) + (it.r - it.l); }); return x; });
