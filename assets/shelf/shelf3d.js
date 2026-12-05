@@ -11,7 +11,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the frog's palette, plus two neutrals
 const C = { ink: 0x26262B, green: 0x1EB85A, orange: 0xFF5B1F, orangeLite: 0xFF8A57, yellow: 0xFFC83D, blue: 0x7CC8FF, sky: 0xA9CCF5, pad: 0x9AD9A8, leaf: 0x6FC189, shelf: 0xEEEDF1, white: 0xFBFBF9, paper: 0xF4EEDF,
   denim: 0x2C3868, denimLite: 0x6070A4, taro: 0xB9A0E6, taroDeep: 0xA286DC, pearl: 0x3A2C38, brownDark: 0x6E452D, brown: 0x9E6845, brownLite: 0xC99462,
-  copper: 0xC98B4A, cream: 0xEFDCC2, creamDark: 0xE0C6A3, blush: 0xF2A7A2, metal: 0xB8BCC6, wood: 0xF0D3A8, lead: 0x3B3B42, vinyl: 0x1E1E22, purple: 0x8B45C9 };
+  copper: 0xC98B4A, cream: 0xEFDCC2, creamDark: 0xE0C6A3, blush: 0xF2A7A2, metal: 0xB8BCC6, wood: 0xF0D3A8, lead: 0x3B3B42, vinyl: 0x1E1E22, purple: 0x8B45C9,
+  berry: 0xE45B66, lime: 0xA6C23A, pupil: 0x3A2416, butter: 0xF6E28C, beak: 0xF2DA85, seed: 0xF0CF55 };
 const css = c => "#" + c.toString(16).padStart(6, "0");
 
 // ---------- little helpers ----------
@@ -538,20 +539,93 @@ export function mountShelf(host, opts = {}) {
   boba.add(cupBody);
   spring("bobaHop", 3.2, 0.32); spring("straw", 3.6, 0.2);
 
-  // ---------- an original little plush (a stand-in for the real one) ----------
+  // ---------- the plush: his strawberry bird ----------
+  // Sitting the way a soft toy sits: a pear of a body flat on the shelf, a green felt cap down to its eyes, two
+  // fluffy white eyes that touch (brown pupils looking in at the beak), three yellow seeds, stubby wings, and puffy
+  // duck feet poking out at the front with their toes fanned up. Pointing at it still makes it squish and hop; now
+  // the wings flap and the cap jiggles too, then everything settles.
   const plush = new THREE.Group();
-  const fur = flat(C.cream), furDark = flat(C.creamDark), inkM = flat(C.ink), cheek = flat(C.blush);
-  const pBodyM = mesh(new THREE.SphereGeometry(0.2, 40, 28), fur); pBodyM.scale.set(1.04, 0.94, 0.92); pBodyM.position.y = 0.19;
-  const ears = [-1, 1].map(sg => { const e = mesh(new THREE.SphereGeometry(0.068, 24, 16), furDark); e.position.set(sg * 0.12, 0.35, -0.01); e.scale.set(1, 1, 0.75); return e; });
-  const eyes = [-1, 1].map(sg => { const e = mesh(new THREE.SphereGeometry(0.019, 16, 10), inkM); e.position.set(sg * 0.065, 0.235, 0.172); return e; });
-  const nose = mesh(new THREE.SphereGeometry(0.022, 16, 10), inkM); nose.scale.set(1.3, 0.85, 0.8); nose.position.set(0, 0.2, 0.185);
-  const cheeks = [-1, 1].map(sg => { const c = mesh(new THREE.SphereGeometry(0.03, 16, 10), cheek); c.scale.set(1.3, 0.8, 0.4); c.position.set(sg * 0.115, 0.19, 0.16); return c; });
-  const arms = [-1, 1].map(sg => { const a = mesh(new THREE.SphereGeometry(0.062, 20, 14), furDark); a.position.set(sg * 0.19, 0.13, 0.05); a.scale.set(0.8, 1.1, 0.9); return a; });
-  const feet = [-1, 1].map(sg => { const f = mesh(new THREE.SphereGeometry(0.064, 20, 14), furDark); f.position.set(sg * 0.085, 0.035, 0.12); f.scale.set(1, 0.6, 1.2); return f; });
-  const plushBody = new THREE.Group(); plushBody.add(pBodyM, ...ears, ...eyes, nose, ...cheeks, ...arms, ...feet);
+  const berry = flat(C.berry), eyeM = flat(C.white), pupilM = flat(C.pupil), seedM = flat(C.seed), footM = flat(C.butter);
+  const BH = 0.38, RW = 0.1835, ZS = 0.94;   // body height, widest radius, front-to-back squash
+  // its outline, measured off a photo of the real one: half-width and height as fractions, bottom centre to top centre
+  const OUTLINE = [[0, 0], [0.42, 0], [0.6, 0.012], [0.71, 0.04], [0.8, 0.074], [0.864, 0.103], [0.911, 0.131], [0.944, 0.16], [0.967, 0.189], [0.988, 0.246], [1, 0.303],
+    [0.99, 0.36], [0.972, 0.41], [0.945, 0.46], [0.905, 0.515], [0.845, 0.575], [0.765, 0.63], [0.697, 0.674], [0.61, 0.731], [0.52, 0.789], [0.43, 0.846], [0.345, 0.903], [0.29, 0.935], [0.22, 0.965], [0.13, 0.99], [0, 1]];
+  const prof = new THREE.CatmullRomCurve3(OUTLINE.map(([w, h]) => new THREE.Vector3(w * RW, h * BH, 0)), false, "centripetal").getSpacedPoints(180).map(q => new THREE.Vector2(Math.max(0, q.x), Math.max(0, q.y)));
+  const pBodyM = mesh(new THREE.LatheGeometry(prof, 72, Math.PI), berry);   // starting at PI puts the seam at the back
+  pBodyM.scale.z = ZS;
+  // a point on the body at height fraction h, turned ph from the front, and the way the surface faces there
+  const onBody = (h, ph) => {
+    const y = h * BH;
+    let i = 1; while (i < prof.length - 1 && !(prof[i].y >= y && prof[i - 1].y < y)) i++;
+    const a = prof[i - 1], b = prof[i], r = lerp(a.x, b.x, (y - a.y) / (b.y - a.y)), dr = (b.x - a.x) / (b.y - a.y);
+    return { p: new THREE.Vector3(r * Math.sin(ph), y, r * Math.cos(ph) * ZS), n: new THREE.Vector3(Math.sin(ph), -dr, Math.cos(ph) / ZS).normalize() };
+  };
+  // turn a thing so its +z faces along n and its +y runs up the surface
+  const face = (m, n) => { const X = new THREE.Vector3(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, n)); return m; };
+  const dome = new THREE.SphereGeometry(1, 28, 18);
+  // a soft drop: a sphere drawn in to a rounded point at +y (the beak and the seeds)
+  const drop = pinch => {
+    const g = new THREE.SphereGeometry(1, 22, 16), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { const k = 1 - pinch * smooth(-0.7, 1, q.getY(i)); q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); }
+    g.computeVertexNormals(); return g;
+  };
+  // eyes: big white domes that touch, turned a little toward you; each pupil sits in toward the beak
+  const eyeParts = [-1, 1].flatMap(sg => {
+    const { p, n: f } = onBody(0.888, sg * 0.412);
+    const e = face(mesh(dome, eyeM), f); e.scale.set(0.027, 0.028, 0.021); e.position.copy(p).addScaledVector(f, -0.005);
+    const X = new THREE.Vector3(1, 0, 0).applyQuaternion(e.quaternion);
+    const pu = face(mesh(dome, pupilM), f); pu.scale.set(0.0115, 0.012, 0.0035);
+    pu.position.copy(e.position).addScaledVector(f, 0.0195).addScaledVector(X, -sg * 0.006); pu.rotateY(-sg * 0.2);
+    return [e, pu];
+  });
+  // the beak: a soft yellow drop pointing down from between the eyes, over their inner edges
+  const beak = mesh(drop(0.5), flat(C.beak));
+  { const { p, n } = onBody(0.885, 0), dir = new THREE.Vector3(0, -0.86, 0.5).normalize();
+    beak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); beak.scale.set(0.016, 0.028, 0.015);
+    beak.position.copy(p).addScaledVector(n, 0.016).addScaledVector(dir, 0.019); }
+  // the green felt cap: a puffy dome over the top of the head, down to the eyes at the front, its edge a little wavy
+  const leafGeo = new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, 1.5);
+  { const q = leafGeo.attributes.position;
+    for (let i = 0; i < q.count; i++) {
+      const x = q.getX(i), y = q.getY(i), z = q.getZ(i), k = smooth(0.5, 1.5, Math.acos(clamp(y, -1, 1))), az = Math.atan2(x, z);
+      q.setY(i, y + k * (0.3 * Math.pow(Math.max(0, Math.cos(az)), 1.5) - 0.12 * (0.5 + 0.5 * Math.cos(az * 6))));
+    }
+    leafGeo.computeVertexNormals(); }
+  const leafCap = new THREE.Group(); leafCap.position.y = 0.3505;
+  const leafM = mesh(leafGeo, flat(C.lime, { side: THREE.DoubleSide })); leafM.scale.set(0.058, 0.042, 0.058 * ZS);
+  leafCap.add(leafM);
+  // three yellow seeds, little drops pointing up, where they sit on the real one
+  const seedGeo = drop(0.55);
+  const seeds = [[0.603, 0.655, -0.18], [0.467, -0.424, 0.12], [0.317, 0.373, -0.08]].map(([h, ph, tw]) => {
+    const { p, n } = onBody(h, ph), m = face(mesh(seedGeo, seedM), n);
+    m.scale.set(0.0125, 0.0165, 0.0045); m.position.copy(p).addScaledVector(n, -0.0015); m.rotateZ(tw); return m;
+  });
+  // stubby wings from the front of the sides, pointing out and a little down; each turns at the shoulder to flap
+  const wingGeo = drop(0.32);
+  const wings = [-1, 1].map(sg => {
+    const { p, n } = onBody(0.58, sg * 1.25);
+    const pivot = new THREE.Group(); pivot.position.copy(p).addScaledVector(n, -0.01);
+    const w = mesh(wingGeo, berry); w.scale.set(0.034, 0.056, 0.023);   // a drop on its side: fat at the root, rounder and thinner out at the tip
+    w.rotation.set(0, sg * 0.15, -sg * (Math.PI / 2 + 0.6)); w.position.set(sg * 0.036 * Math.cos(0.6), -0.036 * Math.sin(0.6), 0);
+    pivot.add(w); return pivot;
+  });
+  // puffy duck feet poking out under the front, toes fanned up and out
+  const footShape = new THREE.Shape(Array.from({ length: 121 }, (_, i) => {
+    const a = -Math.PI + i / 120 * Math.PI * 2;   // round from the heel, through the toes (+y), back to the heel
+    const r = 0.013 + 0.036 * [-0.8, 0, 0.8].reduce((s, c) => s + Math.exp(-Math.pow(Math.abs(a - c) / 0.3, 2.4)), 0);
+    return new THREE.Vector2(Math.sin(a) * r, Math.cos(a) * r);
+  }));
+  const footGeo = new THREE.ExtrudeGeometry(footShape, { depth: 0.011, bevelEnabled: true, bevelThickness: 0.0065, bevelSize: 0.0065, bevelSegments: 4, curveSegments: 4 });
+  footGeo.translate(0, 0, -0.0055);
+  const feet = [-1, 1].map(sg => {
+    const f = mesh(footGeo, footM); f.rotation.set(-0.3, sg * 0.2, -sg * 0.8); f.position.set(sg * 0.112, 0, 0.13);
+    f.updateMatrixWorld(); f.position.y -= new THREE.Box3().setFromObject(f, true).min.y - 0.001; return f;
+  });
+  const plushBody = new THREE.Group(); plushBody.add(pBodyM, ...eyeParts, beak, leafCap, ...seeds, ...wings, ...feet);
   plush.add(plushBody);
-  plush.rotation.y = -0.22;
-  spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3);
+  plush.rotation.y = -0.1; plush.scale.setScalar(1.12);   // a touch bigger than the measurements, so its face reads at shelf size
+  const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
+  spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushCap", 3.6, 0.22);
 
   // ---------- a record half out of its sleeve (original sleeve art) ----------
   const record = new THREE.Group();
@@ -592,7 +666,7 @@ export function mountShelf(host, opts = {}) {
     cones: { g: cones, l: 0, r: conesR, z: 0, h: 0.42 },
     cap: { g: cap, l: capBox.min.x, r: capBox.max.x, z: 0.3, h: 0.3 },
     boba: { g: boba, l: -rT, r: rT + 0.06, z: 0.33, h: 0.78 },
-    plush: { g: plush, l: -0.25, r: 0.25, z: 0.3, h: 0.42 },
+    plush: { g: plush, l: plushBox.min.x, r: plushBox.max.x, z: 0.3, h: plushBox.max.y },
     record: { g: record, l: -sw / 2, r: sw / 2 + 0.06, z: record.position.z, h: 1.0 },
     ball: { g: bb, l: -br, r: br, z: 0.38, h: 0.56 },
     pickle: { g: pk, l: -pkr, r: pkr, z: 0.44, h: 0.2 },
@@ -729,8 +803,10 @@ export function mountShelf(host, opts = {}) {
     capTip.rotation.x = Math.max(0, sp.capTip.x) * 2.2;
     // boba: hops, the straw bobs
     cupBody.position.y = Math.max(0, sp.bobaHop.x) * 0.1; sq(cupBody, Math.max(0, -sp.bobaHop.x) * 1.5, 0.04, 0.06); strawPivot.rotation.z = -0.2 + sp.straw.x * 0.3;
-    // plush: squish and a happy hop
+    // plush: squish and a happy hop; the wings flap and the cap jiggles, then both settle
     plushBody.position.y = Math.max(0, sp.plushHop.x) * 0.12; sq(plushBody, sp.plushSq.x + Math.max(0, -sp.plushHop.x) * 1.2, 0.06, 0.09);
+    wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * sp.plushFlap.x * 1.1; });
+    { const s = sp.plushCap.x * 0.5; leafCap.scale.set(1 - s * 0.5, 1 + s, 1 - s * 0.5); }
     // record: slides out of the sleeve, spins while out
     discSlide.position.set(0.09 + sp.discOut.x * 0.12, sw / 2 + 0.1 + sp.discOut.x * 0.18, -0.04);
     if (Math.abs(discSpin) > 0.02) { discAng += discSpin * dt; discSpin *= Math.exp(-1.1 * dt); } else discSpin = 0;
@@ -762,7 +838,7 @@ export function mountShelf(host, opts = {}) {
     pencil() { sp.pencilHop.kick(3); sp.pencilRoll.t += Math.PI / 3; },
     cap() { sp.capTip.kick(2.6); },
     boba() { sp.bobaHop.kick(2.6); sp.straw.kick(2.4); },
-    plush() { sp.plushHop.kick(2.8); sp.plushSq.kick(1.6); },
+    plush() { sp.plushHop.kick(2.8); sp.plushSq.kick(1.6); sp.plushFlap.kick(10); sp.plushCap.kick(-4); },
     record() { sp.discOut.t = 1; discSpin = Math.min(discSpin + 7, 12); after("disc", 1500, () => { sp.discOut.t = 0; }); },
     ball() { if (!ballP.air) { ballP.air = true; ballP.v = 4.4; } },
     pickle() { if (!pkP.air) { pkP.air = true; pkP.v = 3.2; } },
