@@ -39,13 +39,17 @@ Mona Sans (variable width and weight), self-hosted.
 ## Components
 
 - **Hero**: two columns on wide screens. Left: the name, two roles (Member of Technical Staff @ Seso;
-  Information Science and Global Development @ Cornell), a two-sentence intro, three wins with their logo
-  tiles (Seso, PangeAI, the NeurIPS paper; each jumps to its Experience row or paper), and a closing line:
-  looking for summer 2027 internships, with email, GitHub and LinkedIn links. Right: the shelf. There is no
-  header: the links live in the hero and again in the footer.
+  Information Science and Global Development @ Cornell), the two-sentence tagline, then a short hello in his
+  own lowercase voice, one sentence per line ("hi! i'm shourya, a cornell student who finds almost everything
+  interesting." / "i learn best by building, and i'm happiest doing it with curious people :)"), then "always
+  looking to join ambitious teams" with email, GitHub and LinkedIn as round icon links below it. There are no
+  achievement highlights or logo tiles in the hero any more; Experience carries those. Right: the shelf.
+  There is no header: the links live in the hero and again in the footer.
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
   round shadows, no shadow maps). On wide screens the shelves land on three lines of the left column: the
-  bottom of "Mehta", the end of the intro and the closing line. Top: six books (titles only, condensed caps,
+  bottom of "Mehta", the end of the tagline, and the bottom of the link icons, which rest on the bottom
+  shelf's line. The icons get their own row so the two gaps stay about the same (185px and 205px at 1440): the
+  shelf scales itself down to fit its smallest gap, so a short gap shrinks every item on it. Top: six books (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
@@ -63,8 +67,8 @@ Mona Sans (variable width and weight), self-hosted.
 - **Phone dock**: the floating menu at the bottom on phones; it morphs with `clip-path` and `transform`, so
   layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
-- **Profile icons**: GitHub, LinkedIn and email as filled marks from Bootstrap Icons (MIT), inside the hero
-  buttons (46px tall).
+- **Profile icons**: email, GitHub and LinkedIn as filled marks from Bootstrap Icons (MIT), in round links
+  (40px in the hero, 36px in the footer, 44px on phones) with a hairline ring that fills with ink on hover.
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
   Experience lists the engineering and research roles first; below a small "Beyond engineering" label
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
@@ -93,8 +97,8 @@ Mona Sans (variable width and weight), self-hosted.
   are full browser views with the site's own top bar, so they read as screens, not loose pictures. The new panel slides in from the
   side it comes from, the main screen rises into place and the second one slides up from behind it, and
   its mark plays once. Clicking the open tab plays the mark again.
-- **Footer**: the pond scene, its note, and last of all a line with Ithaca time and temperature, GitHub,
-  LinkedIn and Email, and the kymo note.
+- **Footer**: the pond scene, its note, and last of all a line with Ithaca time and temperature, the same
+  three icon links, and "thanks for stopping by :)".
 - **Phones**: a project panel fits on one screen with its tabs (about 730px at 390 by 844): a 56px mark,
   38px name, 15.5px description and a 250px strip with the two screens.
 - **Index rows**: opening slides the details down from under their row (their box clips them while they

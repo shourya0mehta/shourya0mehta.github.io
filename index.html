@@ -126,17 +126,19 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .roles span { display: block; white-space: nowrap; }
 .intro .lede > span { display: block; }
 .intro .lede { max-width: none; margin: 0; font-size: clamp(20px, 1.6vw, 23px); font-weight: 560; font-stretch: 104%; letter-spacing: -.024em; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
-.say { margin: 24px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
-/* the wins: one line each (Seso gets two), each a link down to its full entry */
-.wins { list-style: none; margin: 24px 0 0; padding: 0; }
-.wins a { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 7px 0; font-size: 16.5px; line-height: 1.45; color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.wins .tile { width: 28px; height: 28px; border-radius: 8px; margin-top: -1px; }
-.wins .w-t > span { display: block; }
-.wins .w-t > span + span { margin-top: 3px; }
-.wins b { font-weight: 600; color: var(--ink); }
-.wins a .w-t > span { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color var(--t-sm); }
-.wins a:hover .w-t > span { text-decoration-color: #C9C9D0; }
-.wins a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.say { margin: 28px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
+/* the hello under the tagline, and the closing line with the link icons (their row is the bottom shelf's line) */
+.hi { margin: 22px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.hi > span { display: block; }
+.say-t { display: block; font-weight: 560; color: var(--ink); }
+.soc { display: inline-flex; gap: 6px; }
+.say .soc { display: flex; margin-top: 12px; }
+.soc a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--rule); transition: background-color var(--t-sm), color var(--t-sm), box-shadow var(--t-sm); -webkit-tap-highlight-color: transparent; }
+.soc a:hover { background: var(--ink); color: #FFFFFF; box-shadow: inset 0 0 0 1px var(--ink); }
+.soc a:active { transform: scale(.94); }
+.soc a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.meta .soc a { width: 36px; height: 36px; margin: 0; padding: 0; color: var(--muted); }
+.meta .soc a:hover { color: #FFFFFF; }
 /* two columns: the professional half on the left, the personal half on the right. The two shelves sit on the
    baselines of the two lines of the name, so the top right is never empty */
 .hero { --ns: clamp(64px, 9.4vw, 136px); --axis: calc(var(--ns) * 1.86); }
@@ -330,8 +332,8 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 
 /* ---------- footer ---------- */
 .foot { padding-bottom: 40px; }
-.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
-.meta nav { display: flex; gap: 22px; }
+.meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 32px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--muted); }
+.meta nav { display: flex; align-items: center; }
 .meta a { padding: 12px 6px; margin: -12px -6px; transition: color var(--t-sm); }
 .meta a:hover { color: var(--ink); }
 .now { font-variant-numeric: tabular-nums; }
@@ -442,7 +444,8 @@ body { position: relative; }
   .hero-grid { gap: 40px; }
   .hero .intro { margin-top: 22px; }
   .intro .lede { font-size: 22px; }
-  .wins a { font-size: 15.5px; }
+  .hi { font-size: 15.5px; }
+  .soc a, .meta .soc a { width: 44px; height: 44px; }
   .intro .say { font-size: 15.5px; }
   .row { grid-template-columns: 40px minmax(0, 1fr) 16px; column-gap: 14px; align-items: start; padding: 14px 14px; width: calc(100% + 28px); margin: 0 -14px; }
   .tile { width: 40px; height: 40px; }
@@ -478,7 +481,7 @@ body { position: relative; }
   /* four projects don't fit with their marks on a phone: names only here (each panel shows its mark large) */
   .tab { flex: 1; justify-content: center; gap: 0; height: 44px; padding: 0 6px; font-size: 13.5px; }
   .tab-mk { display: none; }
-  .meta { flex-direction: column; }
+  .meta { flex-direction: column; align-items: flex-start; }
   .pill { height: 44px; }
   .chip { height: 44px; padding: 0 16px; }
 }
@@ -491,7 +494,7 @@ body { position: relative; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
   .iso.play circle, .fg.play .needle { animation: none; }
-  .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .wins a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .soc a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -552,12 +555,8 @@ body { position: relative; }
       <div class="intro" data-fade style="--rd:300ms">
         <p class="roles"><span>Member of Technical Staff @ Seso</span><span>Information Science and Global Development @ Cornell</span></p>
         <p class="lede"><span>Give me a messy problem and room to run.</span> <span>I'll take it from research to something people actually use.</span></p>
-        <ul class="wins">
-          <li><a href="#experience" data-row="seso"><span class="tile full"><img src="assets/logos/seso.webp" alt="" width="28" height="28"></span><span class="w-t"><span>Fixed a 2-year-old billing problem and became <b>Seso's youngest-ever MTS</b></span><span>Built Almanac, which drove <b>Seso's best 7 weeks of renewals ever</b></span></span></a></li>
-          <li><a href="#experience" data-row="pange"><span class="tile full"><img src="assets/logos/pangeai.webp" alt="" width="28" height="28"></span><span class="w-t"><span>Led the build and delivery of <b>PangeAI's Department of Defense contract</b></span></span></a></li>
-          <li><a href="#research" data-paper="0"><span class="tile"><img src="assets/logos/iguide.webp" alt="" width="28" height="28"></span><span class="w-t"><span><b>Disproved the standard test</b> for crop-yield ML models in a NeurIPS paper</span></span></a></li>
-        </ul>
-        <p class="say">Looking for summer 2027 internships. Say hi by <a class="u" href="mailto:shourya0mehta@gmail.com">email</a>, or find me on <a class="u" href="https://github.com/shourya0mehta">GitHub</a> and <a class="u" href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a>.</p>
+        <p class="hi"><span>hi! i'm shourya, a cornell student who finds almost everything interesting.</span> <span>i learn best by building, and i'm happiest doing it with curious people :)</span></p>
+        <p class="say"><span class="say-t">always looking to join ambitious teams</span><span class="soc"><a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a><a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a></span></p>
       </div>
       </div>
       <div class="shelf-col" data-fade style="--rd:420ms">
@@ -889,8 +888,8 @@ body { position: relative; }
     <p class="pond-note" aria-live="polite">Hold on the pond, then let go to skip a stone.</p>
     <div class="meta">
       <span>Ithaca, NY <span class="now" id="now"></span></span>
-      <nav aria-label="Profiles"><a href="https://github.com/shourya0mehta">GitHub</a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a><a href="mailto:shourya0mehta@gmail.com">Email</a></nav>
-      <span>Motion on this page is checked with <a class="u" href="https://github.com/shourya0mehta/kymo">kymo</a>.</span>
+      <nav aria-label="Profiles"><span class="soc"><a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a><a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a></span></nav>
+      <span>thanks for stopping by :)</span>
     </div>
 </footer>
 
@@ -1229,16 +1228,6 @@ body { position: relative; }
   $$('a[href="#projects"]').forEach(a => a.addEventListener("click", fitProjects));   // runs before the jump itself
   if (location.hash === "#projects") addEventListener("load", () => { fitProjects(); projSec.scrollIntoView({ behavior: "instant" }); }, { once: true });
 
-  // ---- the wins: each line jumps to its full entry ----
-  $$(".wins a").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    const go = (el, block) => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
-    if (a.dataset.paper !== undefined) { const li = $$("#research .papers > li")[Number(a.dataset.paper)]; if (li) go(li, "center"); return; }
-    const r = rows.find(o => o.more.id === "x-" + a.dataset.row);
-    if (!r) return;
-    if (!r.li.classList.contains("on")) runRows(r, rows.find(o => o !== r && o.li.classList.contains("on")) || null);
-    go(r.li, "center");
-  }));
   // ---- the shelf: hover, focus or tap a thing; a small card says what it is, and the frog looks at it ----
   const hitBtns = $$(".shelf3d .hit"), tag = $(".shelf-tag");
   const card = tag && tag.querySelector(".tag-card"), cardBg = tag && tag.querySelector(".tag-bg"), cardTxt = tag && tag.querySelector(".tag-txt");
@@ -2994,13 +2983,15 @@ body { position: relative; }
   import { mountShelf } from "./assets/shelf/shelf3d.js?v=b12";
   const host = document.querySelector(".shelf3d");
   if (host) {
-    // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, the links line.
-    // Measured from layout (offsetTop), so the slide-in transforms on the opening don't move them.
+    // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, and the bottom of
+    // the link icons (they rest on the bottom shelf's line). Measured from layout (offsetTop), so the slide-in
+    // transforms on the opening don't move them.
     const offY = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
     const lineEnd = el => { const p = document.createElement("span"); p.style.cssText = "display:inline-block;width:0;height:0"; el.append(p); const y = offY(p); p.remove(); return y; };
     const twoCol = matchMedia("(min-width: 900px)");
-    const ends = [document.querySelector(".name .ln2"), document.querySelector(".hero .lede > span:last-child"), document.querySelector(".hero .say")];
-    const targets = () => twoCol.matches && ends.every(Boolean) ? ends.map(el => lineEnd(el) - offY(host)) : null;
+    const ends = [document.querySelector(".name .ln2"), document.querySelector(".hero .lede > span:last-child"), document.querySelector(".hero .say .soc")];
+    const at = [lineEnd, lineEnd, el => offY(el) + el.offsetHeight];
+    const targets = () => twoCol.matches && ends.every(Boolean) ? ends.map((el, i) => at[i](el) - offY(host)) : null;
     let api = null;
     try { api = mountShelf(host, { targets }); } catch (e) { api = null; }
     if (api) { window.shelf3d = api; host.classList.add("live"); twoCol.addEventListener("change", () => api.fit()); }
