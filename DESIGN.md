@@ -47,7 +47,8 @@ Mona Sans (variable width and weight), self-hosted.
   round shadows, no shadow maps). On wide screens the shelves land on three lines of the left column: the
   bottom of "Mehta", the end of the intro and the closing line. Top: six books (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
-  (the tea fills the cup, pearls show where they press against it), his plush. Bottom: a record half out of
+  (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
+  with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card
   (its name and a line). See "The shelf: principles" for how things look, move and where cards go. The frog
   looks at what you point at. On phones the shelf sits under the intro; a tap plays the click move and shows
@@ -71,7 +72,12 @@ Mona Sans (variable width and weight), self-hosted.
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
   second, different one the same size peeks out from behind it (Isotherm: its live dashboard page, its How it
-  works page behind; Fuel Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind).
+  works page behind; Fuel Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind;
+  Villicus: its home page with the demo farm's satellite view, its accuracy page behind). Four projects, in this
+  order: Isotherm, Fuel Gauge, kymo, Villicus (raspberry #B0164C, its own brand color; its mark is its favicon,
+  four fields of crop rows and a satellite, and it plays a satellite pass: the satellite pings, then the rows dim
+  and come back in a sweep from it). Villicus links only to its site; its code is private. On phones the tabs
+  show names only, so all four fit; each panel still shows its mark large.
   The Isotherm dashboard shot is the real dashboard page fed a made-up snapshot (encrypted the way the page
   expects, opened with `?src=`), set on a market where its forecast and the market disagree (61% against 24%);
   the page says "Sample data, not real results" in its header. The screens behind
@@ -86,8 +92,18 @@ Mona Sans (variable width and weight), self-hosted.
   move) while everything below slides down by the same distance; closing is the same motion in reverse.
   Both are the same kind of move (translate), so they stay together in Safari, which can run a clip-path
   animation on a different clock than a transform and leave the old text showing over the rows below.
-- **Research**: three papers show; the two AGU 2024 posters sit behind a "2 more" button that slides them
-  out the same way, so the whole section fits on one screen.
+  Switching between two rows of the same height still holds everything below both at its offset for the
+  whole move (from and to are equal but not zero), so nothing drops for the fold and snaps back after.
+- **Folds near the bottom of the page**: a fold that leaves the page shorter than where you are scrolled
+  would make the browser pull the page up in one jump the moment the space goes. Instead, at the press the
+  page scrolls to where it will end up and each top-level block (main, the footer) starts shifted back by the
+  same amount, so nothing moves on screen yet; then the blocks glide home with the fold, on the fold's own
+  animation clock. At the very bottom the footer and the pond (and the frog napping in it) stay still while
+  the content above slides down over the fold. Scrolling in step with the fold from script was tried first:
+  Safari ran the fold a frame ahead of the scroll and the pond twitched.
+- **Research**: three papers show; the two AGU 2024 posters sit behind a plain "2 more" button (its name for
+  screen readers adds "AGU 2024 posters") that slides them out the same way, so the whole section fits on
+  one screen. "Show fewer" folds them back with the same move.
 
 ## The shelf: principles
 
@@ -107,22 +123,23 @@ Mona Sans (variable width and weight), self-hosted.
    at while you point (a book slides up out of the row, the record slides partway out of its sleeve).
    Clicking does what you'd do with it: flick the pinecone, pick up the pencil by its eraser end and let go,
    toss the cap, swirl the boba, squeeze the plush, play the record, dribble the basketball, bounce the
-   pickleball off a paddle. Books have no click move.
+   pickleball off a paddle. Books have no click move. The record comes all the way out and spins while you
+   stay on it; move on and it winds down and slides back into its sleeve.
 6. **Physics, not wiggles.** Every move has a cause and follows it. Standing things rock about the edge they
    lean on and settle with smaller, quicker rocks. Falls use gravity and bounce lower each time (the
    basketball keeps more of its bounce than the pickleball). Balls turn as far as they roll. Soft things
    squash, hold and fill back out slowly. A knock passes on: the flicked cone knocks the small one, the
    basketball's landing makes the pickleball hop, the dropped pencil rolls toward a face. Liquids lag: the
    pearls keep swirling after the cup stops. Every move ends exactly where it started.
-7. **Cards stay out of the way.** A card sits clear of everywhere its thing can reach while it moves, above
-   it or below it, whichever covers less of the other things. Once one card is open, moving to the next
-   thing glides the card there (no waiting) while the words swap and its size eases from one to the other.
-   If a click move reaches higher than the card, the card makes room first (each click move starts with a
-   short wind-up) and settles back once the move has actually finished (checked, so a slow phone running
-   the move behind the clock never gets the card back too early). If the next card belongs on the other
-   side, it fades out and back in rather than sweeping across the thing. A card is sized from a hidden copy
-   of its words, in fractions of a pixel rounded up, so its words never wrap onto an extra line, and when
-   it grows the new words wait until it has room for them.
+7. **Cards stay out of the way, and still.** A card is placed once, clear of everywhere its thing can reach
+   whether you point at it or click it, so it never has to move when the thing does. Things that jump up when
+   clicked (the balls, the cap, the pencil, the record) get their card below them, which they never reach; the
+   rest go above or below, whichever covers less of the other things. Once one card is open, moving to the
+   next thing glides the card there (no waiting) while the words swap and its size eases from one to the
+   other; if the next card belongs on the other side, it fades out and back in rather than sweeping across
+   the thing. A card's width comes from a hidden copy of its words with a few pixels to spare, and its height
+   is never set, so its black box always grows to hold its words even if a browser wraps them differently;
+   when it grows, the new words wait until it has room for them.
 8. **Still when asked.** With reduced motion nothing on the shelf moves and the cards just fade.
 
 ## Motion
@@ -131,7 +148,8 @@ Mona Sans (variable width and weight), self-hosted.
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
 - Only `transform` (and `translate`/`scale`), `opacity` and `clip-path` animate; anything that has to move in step with
   something else moves with the same property, never a clip next to a transform.
-- Logo marks: one short move, then back to rest. Nothing loops. A press always restarts the move (hovering
+- Logo marks: one short move, then back to rest. Nothing loops. Villicus's satellite pass is done within half
+  a second (a 300 ms ping, then a 240 ms sweep that starts at most about 220 ms in). A press always restarts the move (hovering
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
   settles back into the bump (860 ms; two whole cycles, so it ends where it began).
@@ -206,3 +224,9 @@ phone, and the change check against the previous live page found nothing new and
 47 shared interactions. Fixes along the way: shelf cards open only once the pointer settles (passing over
 the shelf no longer flashes them), you can move onto a card, Escape keeps it closed until the pointer moves,
 pressing a thing dips its card, and software WebGL gets the lighter shadow mode.
+
+Villicus round (still cards, the record going home, Villicus, folds that land at the bottom): the full audit
+(96 interactions) found one suggestion, the hidden "AGU 2024 posters" label on the "2 more" button hopping
+between boxes while Research slid in; the button now anchors it, and the replay found nothing new. The
+change check against the previous build found nothing else new; two shelf presses that came out slower were
+noise (51 ms and 6 ms on replay). The Villicus logo's pass was cut to fit kymo's half-second budget.

@@ -361,7 +361,7 @@ export function mountShelf(host, opts = {}) {
   const cv = host.querySelector("canvas");
   let renderer;
   const lite = softwareGL();
-  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !lite, alpha: true, powerPreference: "low-power" }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !lite, alpha: true, stencil: true, powerPreference: "low-power" }); }
   catch (e) { return null; }
   if (!renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -552,7 +552,11 @@ export function mountShelf(host, opts = {}) {
   const clear = flat(0xF4F0FB, { transparent: true, opacity: 0.3, depthWrite: false });
   const cupWall = mesh(new THREE.CylinderGeometry(rT, rB, cupH, 48, 1, true), clear); cupWall.position.y = cupH / 2;
   const fillY = cupH - 0.022, teaGap = 0.006;
-  const tea = mesh(new THREE.CylinderGeometry(cupR(fillY) - teaGap, cupR(0.004) - teaGap, fillY - 0.004, 48), flat(C.taro)); tea.position.y = (fillY + 0.004) / 2;
+  // The tea marks where it is drawn (stencil), and the pearls are drawn only there, so seen from any side they stay
+  // inside the cup's outline instead of poking past it at the edges.
+  const tea = mesh(new THREE.CylinderGeometry(cupR(fillY) - teaGap, cupR(0.004) - teaGap, fillY - 0.004, 48),
+    flat(C.taro, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+  tea.position.y = (fillY + 0.004) / 2; tea.renderOrder = 1;
   // The tea fills every gap, so a pearl only shows where it presses against the cup, like in a real cup:
   // each one is a slightly flattened bead whose outer side sits just inside the wall, poking out of the tea.
   const pR = 0.03, pts = [], Rp = rng(11);
@@ -563,7 +567,9 @@ export function mountShelf(host, opts = {}) {
       pts.push([(i + ring * 0.5 + (Rp() - 0.5) * 0.22) / n * Math.PI * 2, y + (Rp() - 0.5) * 0.008]);
     }
   }
-  const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhongMaterial({ color: 0x2A1B22, specular: 0x8A7C84, shininess: 60 }), pts.length);
+  const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhongMaterial({ color: 0x2A1B22, specular: 0x8A7C84, shininess: 60,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp }), pts.length);
+  pearls.renderOrder = 2;
   {
     const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4();
     pts.forEach(([an, y], i) => {
@@ -898,6 +904,7 @@ export function mountShelf(host, opts = {}) {
       play.t += dt;
       const target = play.t < 1.9 ? 13 : 0;
       discSpin += (target - discSpin) * (1 - Math.exp(-(target ? 3.2 : 1.3) * dt));
+      if (!target && !play.hov) sp.discOut.t = 0;   // nobody pointing at it: it slides back in while it winds down
       if (play.t > 1.9 && Math.abs(discSpin) < 0.5) { play.on = false; sp.discOut.t = play.hov ? 0.45 : 0; }
     }
     if (!play.on) { discSpin *= Math.exp(-2 * dt); if (Math.abs(discSpin) < 0.05) discSpin = 0; }
@@ -1004,7 +1011,12 @@ export function mountShelf(host, opts = {}) {
       if (reduce) return;
       const m = /^b(\d)$/.exec(k);
       if (m) { const i = +m[1]; pulled[i] = on; clearTimeout(timers["book" + i]); sp["book" + i].t = on ? 0.35 : 0; go(); return; }
-      if (k === "record") { play.hov = on; if (!play.on) sp.discOut.t = on ? 0.45 : 0; go(); return; }
+      if (k === "record") {
+        play.hov = on;
+        if (!play.on) sp.discOut.t = on ? 0.45 : 0;
+        else if (!on) { play.t = Math.max(play.t, 1.9); sp.discOut.t = 0; }   // moved on mid-play: it winds down and slides back now
+        go(); return;
+      }
       if (!on || !HOVER[k]) return;
       const now = performance.now();
       if (now - (lastHover[k] || 0) < 700) return;

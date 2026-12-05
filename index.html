@@ -155,12 +155,12 @@ a:hover > .arr { transform: translate(2px, -2px); }
    edge nearest the thing): the outer box is translated to that point and pulled back over the card by its margins,
    so a card of a different size grows from the point instead of jumping, and moving to the next thing glides the
    point there while the words swap. */
-.shelf-tag { --glide: cubic-bezier(.32, .72, 0, 1); position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 150ms var(--ease-out), translate 340ms var(--glide), visibility 0s linear 150ms; }
+.shelf-tag { --glide: cubic-bezier(.32, .72, 0, 1); position: absolute; left: 0; top: 0; width: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 150ms var(--ease-out), translate 340ms var(--glide), visibility 0s linear 150ms; }
 .shelf-tag.on { opacity: 1; visibility: visible; transition: opacity 150ms var(--ease-out), translate 340ms var(--glide), visibility 0s; }
 /* making room for a thing that's about to move up: a quicker glide */
 .shelf-tag.fast { transition-duration: 150ms, 160ms, 0s; }
 .tag-card, .tag-measure { box-sizing: border-box; max-width: 264px; padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.42; }
-.tag-card { position: absolute; inset: 0; color: #FFFFFF; scale: .94; transition: scale 220ms var(--ease-out); }
+.tag-card { position: relative; color: #FFFFFF; scale: .94; transition: scale 220ms var(--ease-out); }
 .shelf-tag.on .tag-card { scale: 1; pointer-events: auto; }
 /* pressing a thing presses its card toward it */
 .shelf-tag.on .tag-card.press { scale: .965; transition-duration: 70ms; }
@@ -237,7 +237,7 @@ button.row, a.row { cursor: pointer; }
 .chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); transition: background-color var(--t-sm); }
 .chip:hover { background: #E9E9ED; }
 
-/* ---------- projects: one stage, three worlds, tabs to move between them ---------- */
+/* ---------- projects: one stage, a world per project, tabs to move between them ---------- */
 .p-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
 .tabs { --hl: #0B0B0C; --hl-ink: #FFFFFF; position: relative; display: flex; padding: 4px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--rule); }
 .tab-hl { position: absolute; inset: 4px; border-radius: 999px; background: var(--hl); clip-path: inset(0 100% 0 0 round 999px); transition: clip-path var(--t-lg) var(--spring), background-color var(--t-md) var(--ease-out); pointer-events: none; }
@@ -255,6 +255,7 @@ button.row, a.row { cursor: pointer; }
 .stage { position: relative; display: grid; height: clamp(520px, calc(100vh - 230px), 620px); border-radius: 30px; overflow: hidden; background: #0B0B0C; transition: background-color var(--t-lg) var(--ease-io); touch-action: pan-y; isolation: isolate; }
 .stage[data-on="fg"] { background: #FF5B1F; }
 .stage[data-on="ky"] { background: #2E46F0; }
+.stage[data-on="vil"] { background: #B0164C; }
 .world { --fg: #FFFFFF; --fg-2: rgba(255, 255, 255, .7); grid-area: 1 / 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); color: var(--fg); visibility: hidden; opacity: 0; }
 .world.is-on { visibility: visible; opacity: 1; }
 .world.is-out { visibility: visible; animation: w-out 200ms var(--ease-in) both; }
@@ -263,6 +264,7 @@ button.row, a.row { cursor: pointer; }
 @keyframes w-out { from { opacity: 1; } to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -18px)); } }
 .w-fg { --fg-2: #FFFFFF; }   /* secondary text stays fully white on the orange */
 .w-ky { --fg-2: rgba(255, 255, 255, .88); }
+.w-vil { --fg-2: rgba(255, 255, 255, .88); }
 .w-copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(30px, 3.6vw, 52px); min-width: 0; }
 .mark { display: grid; place-items: center; width: 104px; height: 104px; padding: 0; border: 0; border-radius: 26px; background: #FFFFFF; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 34px -20px rgba(0, 0, 0, .6); transition: transform var(--t-md) var(--ease-out); -webkit-tap-highlight-color: transparent; }
 .mark:active { transform: scale(.96); }
@@ -279,6 +281,7 @@ button.row, a.row { cursor: pointer; }
 .world :focus-visible { outline-color: var(--fg); }
 .w-fg .pill:not(.ghost) { color: #FF5B1F; }
 .w-ky .pill:not(.ghost) { color: #2E46F0; }
+.w-vil .pill:not(.ghost) { color: #B0164C; }
 .w-shot { position: relative; margin: 0; min-width: 0; }
 /* two real screens per project: the main one bleeds off the right and bottom, a second one peeks out from behind it */
 .w-clip { position: absolute; overflow: hidden; border-radius: 18px; }
@@ -297,6 +300,12 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .fg .needle { transform-box: fill-box; transform-origin: 44.85% 100%; }
 .fg.play .needle { animation: fg var(--t-lg) var(--ease-out) both; }
 @keyframes fg { 0% { transform: rotate(0); } 28% { transform: rotate(-16deg); } 64% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
+/* Villicus: the satellite in the corner pings, then a pass sweeps out from it across the fields, each row dimming and coming back */
+.vil .vs { transform-box: fill-box; transform-origin: center; }
+.vil.play .vs { animation: vil-sat 300ms var(--ease-out) both; }
+.vil.play .vr { animation: vil-row 240ms var(--ease-io) both; animation-delay: calc(30ms + var(--d)); }
+@keyframes vil-sat { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes vil-row { 0% { opacity: 1; } 45% { opacity: .2; } 100% { opacity: 1; } }
 .ky .mc { transition: none; }
 
 /* ---------- research ---------- */
@@ -307,11 +316,9 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .ptitle { font-size: clamp(18px, 1.5vw, 21px); font-weight: 560; font-stretch: 103%; letter-spacing: -.018em; line-height: 1.28; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--t-lg) var(--ease-out); }
 .ptitle:hover { background-size: 100% 1.5px; }
 .by { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
-.more-btn { display: grid; grid-template-columns: var(--axis) minmax(0, 1fr) 20px; align-items: center; width: 100%; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--rule); background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.more-btn { position: relative; display: grid; grid-template-columns: var(--axis) minmax(0, 1fr) 20px; align-items: center; width: 100%; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--rule); background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mb-t { font-size: 16px; font-weight: 620; }
-.mb-d { font-size: 15px; color: var(--muted); transition: color var(--t-sm); }
-.more-btn:hover .mb-d { color: var(--ink); }
-.mb-c { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-md) var(--ease-out); }
+.mb-c { grid-column: 3; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-md) var(--ease-out); }
 .more-btn[aria-expanded="true"] .mb-c { transform: rotate(180deg); }
 .more-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .by b { font-weight: 600; color: var(--ink-2); }
@@ -452,7 +459,6 @@ body { position: relative; }
   .more .in { padding: 8px 0 24px 0; grid-template-columns: 1fr; }
   .papers > li { grid-template-columns: 1fr; gap: 6px; }
   .more-btn { grid-template-columns: auto minmax(0, 1fr) 20px; column-gap: 12px; }
-  .mb-d { font-size: 14px; }
   .papers > li > .venue, .papers > li > .vlinks, .papers > li > div { grid-column: 1; grid-row: auto; }
   .papers > li > .vlinks { margin: 2px 0 6px; }
   .venue { padding-right: 0; }
@@ -472,9 +478,9 @@ body { position: relative; }
   .p-bar { margin-bottom: 14px; }
   .steps { display: none; }
   .tabs { width: 100%; }
-  .tab { flex: 1; justify-content: center; gap: 6px; height: 44px; padding: 0 8px 0 4px; font-size: 13.5px; }
-  .tab-mk { width: 26px; height: 26px; }
-  .tab-mk img { width: 17px; height: 17px; }
+  /* four projects don't fit with their marks on a phone: names only here (each panel shows its mark large) */
+  .tab { flex: 1; justify-content: center; gap: 0; height: 44px; padding: 0 6px; font-size: 13.5px; }
+  .tab-mk { display: none; }
   .meta { flex-direction: column; }
   .pill { height: 44px; }
   .chip { height: 44px; padding: 0 16px; }
@@ -487,7 +493,7 @@ body { position: relative; }
   html.js .world .w-clip { opacity: 1; transform: none; transition: none; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
-  .iso.play circle, .fg.play .needle { animation: none; }
+  .iso.play circle, .fg.play .needle, .vil.play .vs, .vil.play .vr { animation: none; }
   .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .wins a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
 
@@ -737,6 +743,7 @@ body { position: relative; }
         <button class="tab" type="button" role="tab" id="t-iso" data-p="iso" aria-selected="true" aria-controls="w-iso" tabindex="0"><span class="tab-mk"><img src="assets/marks/iso.svg" alt=""></span>Isotherm</button>
         <button class="tab" type="button" role="tab" id="t-fg" data-p="fg" aria-selected="false" aria-controls="w-fg" tabindex="-1"><span class="tab-mk"><img src="assets/marks/fg.svg" alt=""></span>Fuel Gauge</button>
         <button class="tab" type="button" role="tab" id="t-ky" data-p="ky" aria-selected="false" aria-controls="w-ky" tabindex="-1"><span class="tab-mk"><img src="assets/marks/ky.svg" alt=""></span>kymo</button>
+        <button class="tab" type="button" role="tab" id="t-vil" data-p="vil" aria-selected="false" aria-controls="w-vil" tabindex="-1"><span class="tab-mk"><img src="assets/marks/vil.svg" alt=""></span>Villicus</button>
       </div>
       <div class="steps">
         <button class="step" type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
@@ -786,6 +793,19 @@ body { position: relative; }
         </div>
         <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/ky-term.webp" width="1400" height="597" loading="lazy" alt="kymo in a terminal: 31 findings on its demo app, each with where to look and the commands to replay and check a fix."></div><div class="w-clip w-main"><img src="assets/shots/ky-report.webp" width="1600" height="1000" loading="lazy" alt="kymo's report on its demo app: 31 things to smooth over, a chart of every press and keystroke against the 100 millisecond budget, and the first finding, focus that cannot be seen."></div></figure>
       </article>
+
+      <article class="world w-vil" id="w-vil" role="tabpanel" aria-labelledby="t-vil" data-world="vil" inert>
+        <div class="w-copy">
+          <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vr" x="0" y="1" width="7" height="1" style="--d:91ms"/><rect class="vr" x="0" y="3" width="7" height="1" style="--d:105ms"/><rect class="vr" x="0" y="5" width="7" height="1" style="--d:119ms"/><rect class="vr" x="0" y="7" width="7" height="1" style="--d:133ms"/><rect class="vr" x="0" y="9" width="1" height="7" style="--d:189ms"/><rect class="vr" x="2" y="9" width="1" height="7" style="--d:175ms"/><rect class="vr" x="4" y="9" width="1" height="7" style="--d:161ms"/><rect class="vr" x="6" y="9" width="1" height="7" style="--d:147ms"/><rect class="vr" x="8" y="9" width="7" height="1" style="--d:91ms"/><rect class="vr" x="8" y="11" width="7" height="1" style="--d:105ms"/><rect class="vr" x="8" y="13" width="7" height="1" style="--d:119ms"/><rect class="vr" x="8" y="15" width="7" height="1" style="--d:133ms"/><rect class="vr" x="8" y="1" width="1" height="3" style="--d:63ms"/><rect class="vr" x="10" y="1" width="1" height="3" style="--d:49ms"/><rect class="vr" x="8" y="5" width="1" height="3" style="--d:91ms"/><rect class="vr" x="10" y="5" width="1" height="3" style="--d:77ms"/><rect class="vr" x="12" y="5" width="1" height="3" style="--d:63ms"/><rect class="vr" x="14" y="5" width="1" height="3" style="--d:49ms"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
+          <h3 class="w-name" id="p-vil">Villicus</h3>
+          <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports. It named the crop right on 99% of 240 USDA-labeled fields.</p>
+          <p class="w-stack">Python · FastAPI · PostgreSQL · React · Sentinel-2</p>
+          <div class="w-links">
+            <a class="pill" href="https://villicus.onrender.com/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="w-shot"><div class="w-clip w-peek"><img src="assets/shots/vil-acc.webp" width="1600" height="1000" loading="lazy" alt="Villicus's accuracy page: 240 public corn and soybean fields across Illinois and Nebraska, the crop named right 99% of the time against 83% for guessing from last year, and corn harvest timing within 4 days of USDA."></div><div class="w-clip w-main"><img src="assets/shots/vil-home.webp" width="1600" height="1000" loading="lazy" alt="Villicus's home page: a satellite image of a demo farm with a new low spot and a known waterway marked, the season's crop health over time, and a list of farms with what's new on each."></div></figure>
+      </article>
     </div>
   </section>
 
@@ -820,7 +840,7 @@ body { position: relative; }
         <p class="venue"><b>AGU 2024</b>American Geophysical Union poster</p>
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Human-Induced Hydrological Changes in Lake Beseka, East Africa: Evaluating the Role of Irrigation Using Remote Sensing and Modeling</a>
-          <p class="by">Wondwosen&nbsp;M.&nbsp;Seyoum, <b>Shourya&nbsp;Mehta</b>, Esayas&nbsp;Gebremichael. <span class="aff">Illinois State.</span> Awarded an AGU student travel grant.</p>
+          <p class="by">Wondwosen&nbsp;M.&nbsp;Seyoum, <b>Shourya&nbsp;Mehta</b>, Esayas&nbsp;Gebremichael. <span class="aff">Illinois State.</span> Awarded AGU Student Grant.</p>
         </div>
       </li>
       <li>
@@ -832,7 +852,7 @@ body { position: relative; }
       </li>
       </ul>
     </div>
-    <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-papers" data-fade><span class="mb-t">2 more</span><span class="mb-d">Two co-authored AGU 2024 posters</span><svg class="mb-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-papers" data-fade><span class="mb-t">2 more</span><span class="vh"> AGU 2024 posters</span><svg class="mb-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   </section>
 
 </main>
@@ -955,12 +975,24 @@ body { position: relative; }
   // under the row they belong to (their box clips them while they move) with the same kind of move as the rows below,
   // so the two stay together in every browser (Safari can run a clip on its own clock and leave text showing).
   const ROW_MS = 360, ROW_EASE = "cubic-bezier(.16, 1, .3, 1)";
-  const below = li => {
+  // everything laid out after an element, all the way to the end of the page (the footer and its pond too), so a fold
+  // can slide all of it together; overlays that float over the page (fixed or absolute) stay put
+  const flows = el => !/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName) && !el.hidden && !/^(fixed|absolute)$/.test(getComputedStyle(el).position);
+  const below = el => {
     const els = [];
-    for (let n = li.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
-    for (let n = li.parentElement.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
-    for (let s = li.closest("section").nextElementSibling; s; s = s.nextElementSibling) els.push(s);
+    for (let n = el; n && n !== document.body; n = n.parentElement)
+      for (let s = n.nextElementSibling; s; s = s.nextElementSibling) if (flows(s)) els.push(s);
     return els;
+  };
+  // Near the bottom of the page a fold leaves the page shorter than where you are scrolled, and the browser would pull
+  // the page up in one jump the moment the space goes. Instead the page scrolls to where it will end up right away and
+  // each top-level block (main, the footer) starts shifted back by that much, so nothing moves on screen yet, then glides
+  // home with the fold on the fold's own clock. Gives each block's head start, and the scroll to make once slides exist.
+  const pinBottom = shrink => {
+    const lift = new Map(), root = document.documentElement;
+    const over = reduce || shrink <= 0 ? 0 : Math.round(scrollY - (root.scrollHeight - innerHeight - shrink));
+    if (over > 1) for (const el of document.body.children) if (flows(el)) lift.set(el, -over);
+    return { lift, go: () => { if (lift.size) scrollTo({ top: scrollY - over, behavior: "instant" }); } };
   };
   // One row is open at a time: opening a row folds the open one. Both motions run as one: every element below
   // gets a single slide from where it starts to where it ends up, so nothing jumps and nothing fights.
@@ -986,10 +1018,12 @@ body { position: relative; }
     if (opening) { opening.more.style.overflow = "hidden"; clip.push(opening.more); list.push(opening.more.firstElementChild.animate([{ translate: `0 ${-hB}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"))); }
     let fold = null;
     if (hA) { closing.more.style.overflow = "hidden"; clip.push(closing.more); fold = closing.more.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-hA}px`, opacity: .35 }], opt("forwards")); list.push(fold); }
-    for (const el of new Set([...shut, ...grow])) {
-      const from = grow.has(el) ? -hB : 0, to = shut.has(el) ? -hA : 0;
-      if (from !== to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
+    const pin = pinBottom(hA - hB);
+    for (const el of new Set([...shut, ...grow, ...pin.lift.keys()])) {
+      const from = (grow.has(el) ? -hB : 0) + (pin.lift.get(el) || 0), to = shut.has(el) ? -hA : 0;
+      if (from || to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
     }
+    pin.go();
     const m = { list, clip, closing: hA ? closing : null };
     moving = m;
     const end = () => { if (moving === m) settleRows(); };
@@ -1004,12 +1038,7 @@ body { position: relative; }
   const moreBtn = $(".more-btn"), morePapers = $("#more-papers");
   if (moreBtn && morePapers) {
     let moves = [];
-    const after = () => {
-      const els = [];
-      for (let n = morePapers.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
-      for (let n = morePapers.closest("section").nextElementSibling; n; n = n.nextElementSibling) els.push(n);
-      return els;
-    };
+    const after = () => below(morePapers);
     moreBtn.addEventListener("click", () => {
       moves.forEach(a => a.cancel()); moves = []; morePapers.style.overflow = "";
       const open = moreBtn.getAttribute("aria-expanded") !== "true";
@@ -1031,7 +1060,12 @@ body { position: relative; }
         morePapers.style.overflow = "hidden";
         const fold = morePapers.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-h}px`, opacity: .35 }], opt("forwards"));
         moves.push(fold);
-        for (const el of after()) moves.push(el.animate([{ translate: "0 0" }, { translate: `0 ${-h}px` }], opt("forwards")));
+        const shut = new Set(after()), pin = pinBottom(h);
+        for (const el of new Set([...shut, ...pin.lift.keys()])) {
+          const from = pin.lift.get(el) || 0, to = shut.has(el) ? -h : 0;
+          if (from || to) moves.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
+        }
+        pin.go();
         fold.onfinish = () => { morePapers.hidden = true; morePapers.style.overflow = ""; moves.forEach(a => a.cancel()); moves = []; };
       }
     });
@@ -1066,6 +1100,7 @@ body { position: relative; }
     fg: el => { replay(el, "play"); return 460; },
     ky: el => { kyWave(el); return 880; },
     gp: el => { replay(el, "play"); return 460; },
+    vil: el => { replay(el, "play"); return 480; },
   };
   const busy = new WeakMap();
   const play = (kind, el, force) => {
@@ -1084,11 +1119,11 @@ body { position: relative; }
     $(".w-name", w).addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(kind, svg); });
   });
 
-  // ---- projects: tabs, arrows and swipes move between the three worlds ----
+  // ---- projects: tabs, arrows and swipes move between the worlds ----
   const stage = $(".stage"), tabsEl = $(".tabs"), tabHl = $(".tab-hl"), tabs = $$(".tab");
-  const order = ["iso", "fg", "ky"];
+  const order = ["iso", "fg", "ky", "vil"];
   const worldOf = id => $("#w-" + id), markOf = id => $("#w-" + id + " .mark svg");
-  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#FF5B1F", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"] };
+  const hlColor = { iso: ["#0B0B0C", "#FFFFFF"], fg: ["#FF5B1F", "#FFFFFF"], ky: ["#2E46F0", "#FFFFFF"], vil: ["#B0164C", "#FFFFFF"] };
   let curP = "iso";
   const placeHl = instant => {
     const tab = tabs[order.indexOf(curP)], r = tabsEl.getBoundingClientRect(), b = tab.getBoundingClientRect(), pad = 4;
@@ -1133,7 +1168,7 @@ body { position: relative; }
   const hitBtns = $$(".shelf3d .hit"), tag = $(".shelf-tag");
   const card = tag && tag.querySelector(".tag-card"), cardBg = tag && tag.querySelector(".tag-bg"), cardTxt = tag && tag.querySelector(".tag-txt");
   const meas = $(".shelf3d .tag-measure");
-  let lookT = 0, tagT = 0, shown = null, swapT = 0, backT = 0, phase = "hover";
+  let lookT = 0, tagT = 0, shown = null, swapT = 0;
   let box = null;   // the card as it sits now: { w, h, above } (relative to its anchor point)
   const frogLook = b => {
     clearTimeout(lookT);
@@ -1141,12 +1176,19 @@ body { position: relative; }
     document.dispatchEvent(new CustomEvent("shelf:look", { detail: { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * .45 + scrollY } }));
   };
   const frogAway = ms => { clearTimeout(lookT); lookT = setTimeout(() => document.dispatchEvent(new CustomEvent("shelf:look", { detail: null })), ms); };
-  // where a card for b goes: clear of everywhere the thing can reach while it moves, above it or below it, whichever
-  // covers less of the other things (above when it's a tie, and only where there's room). An open card keeps its side
-  // unless the other side is clearly better, and keeps it for good while the same thing moves (lock).
+  // Where a card for b goes: clear of everywhere the thing can reach, whether you point at it or click it, so the card
+  // never has to move out of the way. Things that jump up when clicked (the balls, the cap, the pencil, the record)
+  // get their card below them, which they never reach; for the rest, above or below, whichever covers less of the
+  // other things (above when it's a tie, and only where there's room). An open card keeps its side unless the other
+  // side is clearly better (prefer), and keeps it for good for the same thing (lock).
+  const reachOf = b => {
+    const s3 = window.shelf3d, k = b.dataset.k, hit = { x: b.offsetLeft, y: b.offsetTop, x1: b.offsetLeft + b.offsetWidth, y1: b.offsetTop + b.offsetHeight };
+    const a = s3?.reach(k, "hover") || hit, c = s3?.reach(k, "click") || a;
+    return { x: Math.min(a.x, c.x), y: Math.min(a.y, c.y), x1: Math.max(a.x1, c.x1), y1: Math.max(a.y1, c.y1), rises: c.y < a.y - 4 };
+  };
   const spot = (b, w, h, prefer = null, lock = false) => {
     const host = b.parentElement, hw = host.clientWidth, hh = host.clientHeight;
-    const q = window.shelf3d?.reach(b.dataset.k, phase) || { x: b.offsetLeft, y: b.offsetTop, x1: b.offsetLeft + b.offsetWidth, y1: b.offsetTop + b.offsetHeight };
+    const q = reachOf(b);
     const cx = b.offsetLeft + b.offsetWidth / 2, x = Math.max(w / 2 - 8, Math.min(hw - w / 2 + 8, cx));
     const yA = Math.min(q.y, b.offsetTop) - 10, yB = Math.max(q.y1, b.offsetTop + b.offsetHeight) + 10;
     const covers = (y0, y1) => hitBtns.reduce((a, o) => {
@@ -1155,22 +1197,25 @@ body { position: relative; }
       return a + (ox > 0 && oy > 0 ? ox * oy : 0);
     }, 0);
     const keep = side => (prefer === null || side === prefer ? 0 : lock ? 1e6 : 2500);
-    const costA = (yA - h < -20 ? 1e7 : 0) + covers(yA - h, yA) + keep(true), costB = (yB + h > hh + 40 ? 1e7 : 0) + covers(yB, yB + h) + 300 + keep(false);
+    const costA = (yA - h < -20 ? 1e7 : 0) + covers(yA - h, yA) + keep(true) + (q.rises ? 5e6 : 0), costB = (yB + h > hh + 90 ? 1e7 : 0) + covers(yB, yB + h) + 300 + keep(false);
     const above = costA <= costB, y = above ? yA : yB;
     return { x, y, above, ox: Math.max(0, Math.min(w, cx - (x - w / 2))) };
   };
-  // the card's size from a hidden copy laid out the same way; fractions are rounded up (with a pixel to spare) so the
-  // words never wrap differently in the card than they did here
+  // The card's width from a hidden copy laid out the same way, rounded up with a few pixels to spare. Its height is
+  // never set: the card grows to fit its words, so even if a browser wraps them differently they stay inside the box.
   const measure = b => {
     meas.firstChild.textContent = b.dataset.t; meas.lastChild.textContent = b.dataset.cap;
     const r = meas.getBoundingClientRect();
-    return { w: Math.ceil(r.width) + 1, h: Math.ceil(r.height) };
+    return { w: Math.ceil(r.width) + 4, h: Math.ceil(r.height) };
   };
-  // lay the card out at a size, on one side of its anchor
-  const setBox = (w, h, above, ox) => {
-    Object.assign(tag.style, { width: w + "px", height: h + "px", marginLeft: -w / 2 + "px", marginTop: (above ? -h : 0) + "px" });
+  // lay the card out at a width, on one side of its anchor; its height is whatever its words need
+  const setBox = (w, above, ox) => {
+    tag.style.width = w + "px"; tag.style.marginLeft = -w / 2 + "px";
+    const h = card.offsetHeight;
+    tag.style.marginTop = (above ? -h : 0) + "px";
     card.style.transformOrigin = `${ox}px ${above ? h : 0}px`;
     box = { w, h, above };
+    return h;
   };
   const moveTo = (pt, glide, fast) => {
     tag.classList.toggle("fast", !!fast);
@@ -1182,7 +1227,7 @@ body { position: relative; }
     clearTimeout(swapT); swapT = 0;
     cardTxt.firstChild.textContent = b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap;
     cardTxt.style.transitionDelay = ""; cardTxt.classList.remove("out"); cardBg.style.transition = "none"; cardBg.style.transform = "";
-    setBox(w, h, pt.above, pt.ox); moveTo(pt, false);
+    setBox(w, pt.above, pt.ox); moveTo(pt, false);
     shown = b; tag.classList.add("on");
   };
   const showTag = (b, fast) => {
@@ -1220,7 +1265,7 @@ body { position: relative; }
     const a = tag.getBoundingClientRect(), r = cardBg.getBoundingClientRect(), o = box;
     const ax = a.left + o.w / 2, ay = a.top + (o.above ? o.h : 0);   // the anchor point, wherever the glide has it now
     const ox0 = r.left - ax, oy0 = r.top - ay, ow = r.width || o.w, oh = r.height || o.h;
-    setBox(w, h, pt.above, pt.ox);
+    h = setBox(w, pt.above, pt.ox);
     if (reduce) return false;
     cardBg.style.transition = "none";
     cardBg.style.transform = `translate(${ox0 + w / 2}px, ${oy0 - (pt.above ? -h : 0)}px) scale(${ow / w}, ${oh / h})`;
@@ -1240,8 +1285,8 @@ body { position: relative; }
   const hideNow = () => { clearTimeout(tagT); clearTimeout(wantT); tagT = wantT = 0; if (tag) tag.classList.remove("on"); unpress(); shown = null; };
   const want = b => {
     clearTimeout(wantT);
-    if (tag && tag.classList.contains("on")) { wantT = 0; phase = "hover"; clearTimeout(backT); showTag(b); return; }
-    wantT = setTimeout(() => requestAnimationFrame(() => { wantT = 0; if (over === b && !held) { phase = "hover"; showTag(b); } }), 70);
+    if (tag && tag.classList.contains("on")) { wantT = 0; showTag(b); return; }
+    wantT = setTimeout(() => requestAnimationFrame(() => { wantT = 0; if (over === b && !held) showTag(b); }), 70);
   };
   const enter = el => { over = el; clearTimeout(tagT); tagT = 0; };
   const leave = (el, to) => { if (over === el) over = null; if (!onShelf(to) && tag && tag.classList.contains("on")) hideTag(220); };
@@ -1265,24 +1310,14 @@ body { position: relative; }
     b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; enter(b); scene3d()?.hover(k, true); if (!held) want(b); frogLook(b); });
     b.addEventListener("pointerdown", e => { if (e.button === 0 && tag && tag.classList.contains("on") && shown === b) card.classList.add("press"); });
     b.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; clearTimeout(wantT); wantT = 0; unpress(); leave(b, e.relatedTarget); frogAway(500); scene3d()?.hover(k, false); });
-    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; phase = "hover"; showTag(b); frogLook(b); scene3d()?.hover(k, true); });
+    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; showTag(b); frogLook(b); scene3d()?.hover(k, true); });
     b.addEventListener("blur", () => { scene3d()?.hover(k, false); if (!over) hideTag(0); else if (over !== tag && over !== b) want(over); frogAway(500); });
-    // once the move is over (checked, not assumed: a slow device can run it behind the clock), the card settles back
-    const settleBack = b => {
-      if (shown !== b || !tag || !tag.classList.contains("on")) return;
-      if (scene3d()?.busy?.(b.dataset.k)) { backT = setTimeout(() => settleBack(b), 120); return; }
-      phase = "hover"; showTag(b);
-    };
-    // a click plays the thing's move. If the move reaches higher than the card, the card makes room with a quick glide
-    // (each move starts with a short wind-up, longer than the glide) and settles back once the move is over.
+    // a click plays the thing's move; the card was already placed clear of it, so it stays where it is
     b.addEventListener("click", e => {
       held = null; clearTimeout(wantT); wantT = 0;
       frogLook(b); frogAway(1800);
-      const ms = scene3d()?.poke(k) || 0;
-      clearTimeout(backT);
-      phase = ms ? "click" : "hover";
-      showTag(b, !!ms);
-      if (ms) backT = setTimeout(() => settleBack(b), ms);
+      scene3d()?.poke(k);
+      if (!(shown === b && tag && tag.classList.contains("on"))) showTag(b);
       if (e.pointerType && e.pointerType !== "mouse") hideTag(3400);
     });
   });
@@ -1292,7 +1327,7 @@ body { position: relative; }
   }));
   tabsEl.addEventListener("keydown", e => {
     const i = order.indexOf(curP);
-    const n = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+    const L = order.length, n = { ArrowRight: (i + 1) % L, ArrowLeft: (i + L - 1) % L, Home: 0, End: L - 1 }[e.key];
     if (n === undefined) return;
     e.preventDefault(); showP(order[n]); tabs[n].focus();
   });
@@ -1301,7 +1336,7 @@ body { position: relative; }
   stage.addEventListener("pointerup", e => {
     if (!swiping) return; swiping = false;
     const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) { const i = order.indexOf(curP); showP(order[(i + (dx < 0 ? 1 : 2)) % 3]); }
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) { const i = order.indexOf(curP), L = order.length; showP(order[(i + (dx < 0 ? 1 : L - 1)) % L]); }
   });
   stage.addEventListener("pointercancel", () => { swiping = false; });
   placeHl(true);
@@ -1367,6 +1402,7 @@ body { position: relative; }
     iso: "Isotherm bets on tomorrow's high temperature. Its forecast beats NOAA's by 18%.",
     fg: "Fuel Gauge works out where a wildfire camera is pointing from a single photo.",
     ky: "kymo tests websites by clicking around like a person. It checked this one.",
+    vil: "Villicus checks county deed records every week. Its first run caught 24 new owners on preserved farms.",
     copy: "Copied. Go say hi!",
   };
 
@@ -2880,7 +2916,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b11";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b12";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, the links line.
