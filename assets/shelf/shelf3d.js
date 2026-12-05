@@ -540,15 +540,15 @@ export function mountShelf(host, opts = {}) {
   spring("bobaHop", 3.2, 0.32); spring("straw", 3.6, 0.2);
 
   // ---------- the plush: his strawberry bird ----------
-  // Kept as plain as everything else on the shelf: a red pear of a body sitting on the shelf, a green cap, two white
-  // eyes with dot pupils looking in at a little beak, three yellow seeds, two stubby wings and two round feet poking
-  // out at the front. Pointing at it makes it squish and hop, the wings flap and the cap jiggles, then it settles.
+  // Kept as plain as everything else on the shelf: a red pear of a body sitting on the shelf, a green tuft on top, two
+  // white eyes with dot pupils looking in at a little beak, three yellow seeds, two stubby wings and two round feet
+  // poking out at the front. Pointing at it makes it squish and hop, the wings flap and the tuft sways, then it settles.
   const plush = new THREE.Group();
   const berry = flat(C.berry), eyeM = flat(C.white), inkM = flat(C.ink), seedM = flat(C.yellow), softM = flat(C.butter);
   const BH = 0.38, RW = 0.1835, ZS = 0.94;   // body height, widest radius, front-to-back squash
   // its outline, measured off a photo of the real one: half-width and height as fractions, bottom centre to top centre
   const OUTLINE = [[0, 0], [0.42, 0], [0.6, 0.012], [0.71, 0.04], [0.8, 0.074], [0.864, 0.103], [0.911, 0.131], [0.944, 0.16], [0.967, 0.189], [0.988, 0.246], [1, 0.303],
-    [0.99, 0.36], [0.972, 0.41], [0.945, 0.46], [0.905, 0.515], [0.845, 0.575], [0.765, 0.63], [0.697, 0.674], [0.61, 0.731], [0.52, 0.789], [0.43, 0.846], [0.345, 0.903], [0.29, 0.935], [0.22, 0.965], [0.13, 0.99], [0, 1]];
+    [0.99, 0.36], [0.972, 0.41], [0.945, 0.46], [0.905, 0.515], [0.845, 0.575], [0.765, 0.63], [0.697, 0.674], [0.61, 0.731], [0.52, 0.789], [0.43, 0.846], [0.355, 0.9], [0.315, 0.935], [0.255, 0.965], [0.16, 0.988], [0, 1]];
   const prof = new THREE.CatmullRomCurve3(OUTLINE.map(([w, h]) => new THREE.Vector3(w * RW, h * BH, 0)), false, "centripetal").getSpacedPoints(180).map(q => new THREE.Vector2(Math.max(0, q.x), Math.max(0, q.y)));
   const pBodyM = mesh(new THREE.LatheGeometry(prof, 72, Math.PI), berry);   // starting at PI puts the seam at the back
   pBodyM.scale.z = ZS;
@@ -564,7 +564,7 @@ export function mountShelf(host, opts = {}) {
   const dome = new THREE.SphereGeometry(1, 28, 18);
   // eyes: white domes that touch, each with a dot pupil sitting in toward the beak
   const eyeParts = [-1, 1].flatMap(sg => {
-    const { p, n: f } = onBody(0.875, sg * 0.39);
+    const { p, n: f } = onBody(0.893, sg * 0.421);
     const e = face(mesh(dome, eyeM), f); e.scale.set(0.027, 0.028, 0.02); e.position.copy(p).addScaledVector(f, -0.005);
     const X = new THREE.Vector3(1, 0, 0).applyQuaternion(e.quaternion);
     const pu = face(mesh(dome, inkM), f); pu.scale.set(0.0115, 0.012, 0.0035);
@@ -575,13 +575,15 @@ export function mountShelf(host, opts = {}) {
   const beakGeo = new THREE.SphereGeometry(1, 20, 14);
   { const q = beakGeo.attributes.position; for (let i = 0; i < q.count; i++) { const k = 1 - 0.45 * smooth(-0.7, 1, q.getY(i)); q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); } beakGeo.computeVertexNormals(); }
   const beak = mesh(beakGeo, softM);
-  { const { p, n } = onBody(0.87, 0), dir = new THREE.Vector3(0, -0.86, 0.5).normalize();
+  { const { p, n } = onBody(0.888, 0), dir = new THREE.Vector3(0, -0.86, 0.5).normalize();
     beak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); beak.scale.set(0.016, 0.027, 0.015);
     beak.position.copy(p).addScaledVector(n, 0.016).addScaledVector(dir, 0.019); }
-  // the green cap: a plain dome over the top of the head, its edge just above the eyes
-  const leafCap = new THREE.Group(); leafCap.position.y = 0.3527;
-  const leafM = mesh(new THREE.SphereGeometry(1, 40, 12, 0, Math.PI * 2, 0, 1.45), flat(C.lime, { side: THREE.DoubleSide })); leafM.scale.set(0.06, 0.036, 0.06 * ZS);
-  leafCap.add(leafM);
+  // the green tuft on top: three soft bumps (low, tall, middling) standing up off the crown; it sways when tapped
+  const tuft = new THREE.Group(); tuft.position.set(0, BH - 0.006, 0); tuft.rotation.x = -0.12;
+  const limeM = flat(C.lime);
+  for (const [x, y, rx, ry, rz] of [[-0.026, 0.004, 0.016, 0.014, 0.012], [0, 0.012, 0.022, 0.022, 0.014], [0.024, 0.008, 0.016, 0.016, 0.012]]) {
+    const lump = mesh(dome, limeM); lump.scale.set(rx, ry, rz); lump.position.set(x, y, 0); tuft.add(lump);
+  }
   // three yellow seeds, where they sit on the real one
   const seeds = [[0.603, 0.655, -0.18], [0.467, -0.424, 0.12], [0.317, 0.373, -0.08]].map(([h, ph, tw]) => {
     const { p, n } = onBody(h, ph), m = face(mesh(dome, seedM), n);
@@ -600,11 +602,11 @@ export function mountShelf(host, opts = {}) {
     const f = mesh(dome, softM); f.scale.set(0.033, 0.016, 0.045); f.rotation.set(-0.12, sg * 0.5, 0); f.position.set(sg * 0.105, 0.015, 0.12);
     return f;
   });
-  const plushBody = new THREE.Group(); plushBody.add(pBodyM, ...eyeParts, beak, leafCap, ...seeds, ...wings, ...feet);
+  const plushBody = new THREE.Group(); plushBody.add(pBodyM, ...eyeParts, beak, tuft, ...seeds, ...wings, ...feet);
   plush.add(plushBody);
   plush.rotation.y = -0.1; plush.scale.setScalar(1.3);   // the real one is a big plush, so it stands taller than the cup
   const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
-  spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushCap", 3.6, 0.22);
+  spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushTuft", 3.6, 0.22);
 
   // ---------- a record half out of its sleeve (original sleeve art) ----------
   const record = new THREE.Group();
@@ -782,10 +784,10 @@ export function mountShelf(host, opts = {}) {
     capTip.rotation.x = Math.max(0, sp.capTip.x) * 2.2;
     // boba: hops, the straw bobs
     cupBody.position.y = Math.max(0, sp.bobaHop.x) * 0.1; sq(cupBody, Math.max(0, -sp.bobaHop.x) * 1.5, 0.04, 0.06); strawPivot.rotation.z = -0.2 + sp.straw.x * 0.3;
-    // plush: squish and a happy hop; the wings flap and the cap jiggles, then both settle
+    // plush: squish and a happy hop; the wings flap and the tuft sways, then both settle
     plushBody.position.y = Math.max(0, sp.plushHop.x) * 0.12; sq(plushBody, sp.plushSq.x + Math.max(0, -sp.plushHop.x) * 1.2, 0.06, 0.09);
     wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * sp.plushFlap.x * 1.1; });
-    { const s = sp.plushCap.x * 0.5; leafCap.scale.set(1 - s * 0.5, 1 + s, 1 - s * 0.5); }
+    tuft.rotation.z = sp.plushTuft.x * 1.2;
     // record: slides out of the sleeve, spins while out
     discSlide.position.set(0.09 + sp.discOut.x * 0.12, sw / 2 + 0.1 + sp.discOut.x * 0.18, -0.04);
     if (Math.abs(discSpin) > 0.02) { discAng += discSpin * dt; discSpin *= Math.exp(-1.1 * dt); } else discSpin = 0;
@@ -817,7 +819,7 @@ export function mountShelf(host, opts = {}) {
     pencil() { sp.pencilHop.kick(3); sp.pencilRoll.t += Math.PI / 3; },
     cap() { sp.capTip.kick(2.6); },
     boba() { sp.bobaHop.kick(2.6); sp.straw.kick(2.4); },
-    plush() { sp.plushHop.kick(2.8); sp.plushSq.kick(1.6); sp.plushFlap.kick(10); sp.plushCap.kick(-4); },
+    plush() { sp.plushHop.kick(2.8); sp.plushSq.kick(1.6); sp.plushFlap.kick(10); sp.plushTuft.kick(-4); },
     record() { sp.discOut.t = 1; discSpin = Math.min(discSpin + 7, 12); after("disc", 1500, () => { sp.discOut.t = 0; }); },
     ball() { if (!ballP.air) { ballP.air = true; ballP.v = 4.4; } },
     pickle() { if (!pkP.air) { pkP.air = true; pkP.v = 3.2; } },
