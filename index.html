@@ -121,27 +121,59 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .ln { display: block; overflow: hidden; padding: .03em .04em .24em 0; margin-bottom: -.24em; }
 .ln > span { display: inline-block; }
 .ln2 { padding-left: var(--axis); }
-.roles { position: absolute; left: 0; top: calc(var(--ns) * 1.02); width: calc(var(--axis) - 28px); margin: 0; font-size: 16px; line-height: 1.5; font-weight: 500; color: var(--ink-2); }
-.roles span { display: block; }
-.intro { margin-top: clamp(44px, 7vh, 76px); padding-left: var(--axis); }
-.intro p { max-width: 36em; margin: 0 0 14px; font-size: 19px; line-height: 1.55; color: var(--ink-2); }
-.intro p:last-of-type { margin-bottom: 0; }
-/* the opening line names what he builds, each with its logo; a logo jumps to that spot on the page */
-.intro .lede { max-width: 18.5em; margin: 0 0 20px; font-size: clamp(26px, 2.55vw, 36px); font-weight: 580; font-stretch: 104%; letter-spacing: -.03em; line-height: 1.26; color: var(--ink); text-wrap: pretty; }
-.nw { white-space: nowrap; }
-.mk { position: relative; display: inline-block; width: 1.1em; height: 1.1em; margin-right: .06em; border-radius: 27%; box-shadow: 0 7px 14px -9px rgba(14, 14, 16, .55); vertical-align: -.2em; transition: transform var(--t-md) var(--spring); -webkit-tap-highlight-color: transparent; }
-.mk img { display: block; width: 100%; height: 100%; border-radius: inherit; }
-.mk::after { content: ""; position: absolute; inset: -7px; }
-.mk:hover { transform: translateY(-3px) rotate(-7deg); }
-.mk:active { transform: scale(.92); }
-.reach { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.btn { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 17px; border-radius: 999px; background: var(--ink); color: #FFFFFF; font-size: 15.5px; font-weight: 580; transition: transform var(--t-sm) var(--ease-out), background-color var(--t-sm); }
-.btn:hover { background: #2A2A30; }
-.btn:active { transform: scale(.97); }
-.btn.ghost { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
-.btn.ghost:hover { background: var(--wash); }
-.btn .si { width: 17px; height: 17px; }
-.btn .si-li { width: 15.5px; height: 15.5px; }
+.hero { position: relative; }
+.roles { margin: 0 0 26px; font-size: 16.5px; line-height: 1.55; font-weight: 500; color: var(--ink-2); }
+.roles span { display: block; white-space: nowrap; }
+.intro .lede > span { display: block; }
+.intro .lede { max-width: none; margin: 0; font-size: clamp(20px, 1.6vw, 23px); font-weight: 560; font-stretch: 104%; letter-spacing: -.024em; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+.say { margin: 24px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
+/* the wins: one line each (Seso gets two), each a link down to its full entry */
+.wins { list-style: none; margin: 24px 0 0; padding: 0; }
+.wins a { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 7px 0; font-size: 16.5px; line-height: 1.45; color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.wins .tile { width: 28px; height: 28px; border-radius: 8px; margin-top: -1px; }
+.wins .w-t > span { display: block; }
+.wins .w-t > span + span { margin-top: 3px; }
+.wins b { font-weight: 600; color: var(--ink); }
+.wins a .w-t > span { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color var(--t-sm); }
+.wins a:hover .w-t > span { text-decoration-color: #C9C9D0; }
+.wins a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+/* two columns: the professional half on the left, the personal half on the right. The two shelves sit on the
+   baselines of the two lines of the name, so the top right is never empty */
+.hero { --ns: clamp(64px, 9.4vw, 136px); --axis: calc(var(--ns) * 1.86); }
+.hero-grid { display: grid; grid-template-columns: max-content minmax(260px, 1fr); gap: clamp(36px, 4.5vw, 72px); align-items: start; }
+.hero .intro { margin-top: clamp(34px, 5.5vh, 56px); padding-left: 0; }
+/* the shelf is a small 3D scene that fills the right column from the top of the name to the links line; the canvas
+   spills past its box so soft shadows are not cut off, and a button sits over each thing */
+.shelf-col { align-self: stretch; display: flex; flex-direction: column; }
+.shelf3d { position: relative; flex: 1; min-height: calc(var(--ns) * 3); }
+.shelf3d canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--t-lg) var(--ease-out); }
+.shelf3d.live canvas { opacity: 1; }
+.hit { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.vh { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* what a thing is: a small card over it while you point at it */
+.shelf-tag { position: absolute; left: 0; top: 0; z-index: 3; max-width: 264px; padding: 9px 12px 10px; border-radius: 12px; background: var(--ink); color: #FFFFFF; font-size: 13.5px; line-height: 1.42; box-shadow: 0 12px 26px -14px rgba(14, 14, 16, .55); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--t-sm) var(--ease-out), translate var(--t-sm) var(--ease-out), scale 150ms var(--ease-out), visibility 0s linear var(--t-sm); }
+.shelf-tag.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--t-sm) var(--ease-out), translate var(--t-sm) var(--ease-out), scale 150ms var(--ease-out), visibility 0s; }
+/* pressing a thing presses its card toward it */
+.shelf-tag.on.press { scale: .965; transition-duration: var(--t-sm), var(--t-sm), 70ms, 0s; }
+@media (prefers-reduced-motion: reduce) { .shelf-tag.on.press { scale: none; opacity: .8; transition-duration: 0s; } }
+.shelf-tag b { display: block; font-weight: 620; }
+.shelf-tag span { color: rgba(255, 255, 255, .74); }
+.shelf-hint { display: none; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+/* no WebGL: the things become a plain row of names */
+.shelf3d.flat { flex: none; min-height: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.shelf3d.flat canvas, .shelf3d.flat .shelf-tag { display: none; }
+.shelf3d.flat .hit { position: static; width: auto; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); font: inherit; font-size: 14.5px; color: var(--ink); }
+.shelf3d.flat .hit::before { content: attr(data-t); }
+/* the text under the name wraps to the name's width instead of widening the column */
+.hero .intro { width: 0; min-width: 100%; }
+@media (max-width: 899px) {
+  .hero { --ns: clamp(64px, 12.8vw, 188px); }
+  .hero-grid { grid-template-columns: 1fr; }
+  .shelf-col { max-width: 520px; display: block; }
+  .shelf3d { flex: none; width: 100%; min-height: 0; aspect-ratio: 1 / 1.72; }
+  .shelf-hint { display: block; }
+}
 
 /* ---------- sections ---------- */
 .sec { margin-top: clamp(104px, 14vh, 160px); scroll-margin-top: 96px; }
@@ -250,13 +282,20 @@ html.js .world.seen .w-clip { opacity: 1; transform: none; }
 .ky .mc { transition: none; }
 
 /* ---------- research ---------- */
-.papers > li { display: grid; grid-template-columns: var(--axis) minmax(0, 1fr); padding: 26px 0 28px; border-top: 1px solid var(--rule); }
+.papers > li { display: grid; grid-template-columns: var(--axis) minmax(0, 1fr); padding: 18px 0 19px; border-top: 1px solid var(--rule); }
 .papers > li:last-child { border-bottom: 1px solid var(--rule); }
 .venue { margin: 3px 0 0; padding-right: 32px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .venue b { display: block; font-size: 16px; font-weight: 620; color: var(--ink); }
-.ptitle { font-size: clamp(20px, 2vw, 25px); font-weight: 560; font-stretch: 103%; letter-spacing: -.018em; line-height: 1.28; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--t-lg) var(--ease-out); }
+.ptitle { font-size: clamp(18px, 1.5vw, 21px); font-weight: 560; font-stretch: 103%; letter-spacing: -.018em; line-height: 1.28; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--t-lg) var(--ease-out); }
 .ptitle:hover { background-size: 100% 1.5px; }
-.by { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.by { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+.more-btn { display: grid; grid-template-columns: var(--axis) minmax(0, 1fr) 20px; align-items: center; width: 100%; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--rule); background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mb-t { font-size: 16px; font-weight: 620; }
+.mb-d { font-size: 15px; color: var(--muted); transition: color var(--t-sm); }
+.more-btn:hover .mb-d { color: var(--ink); }
+.mb-c { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-md) var(--ease-out); }
+.more-btn[aria-expanded="true"] .mb-c { transform: rotate(180deg); }
+.more-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .by b { font-weight: 600; color: var(--ink-2); }
 .by .aff { white-space: nowrap; }
 .papers > li > .venue { grid-column: 1; }
@@ -354,8 +393,7 @@ body { position: relative; }
   .foot { padding-bottom: 104px; }
 }
 @media (max-width: 1239px) {
-  .roles { position: static; width: auto; margin-top: 26px; }
-  .intro { margin-top: 22px; }
+  .intro { margin-top: 30px; }
 }
 @media (max-width: 899px) {
   .stage { height: auto; }
@@ -370,12 +408,12 @@ body { position: relative; }
   .name { line-height: .9; }
   body { font-size: 15.5px; }
   .ln2 { padding-left: .7em; }
-  .roles { position: static; width: auto; margin-top: 22px; font-size: 15.5px; }
-  .intro { margin-top: 18px; }
-  .intro p { font-size: 17px; }
-  .intro .lede { font-size: 25px; }
-  .reach { gap: 8px; }
-  .btn { height: 46px; padding: 0 15px 0 13px; gap: 8px; font-size: 15px; }
+  .intro .roles { margin-bottom: 22px; font-size: min(15.5px, 3.75vw); font-stretch: 88%; letter-spacing: -.005em; }
+  .hero-grid { gap: 40px; }
+  .hero .intro { margin-top: 22px; }
+  .intro .lede { font-size: 22px; }
+  .wins a { font-size: 15.5px; }
+  .intro .say { font-size: 15.5px; }
   .row { grid-template-columns: 40px minmax(0, 1fr) 16px; column-gap: 14px; align-items: start; padding: 14px 14px; width: calc(100% + 28px); margin: 0 -14px; }
   .tile { width: 40px; height: 40px; }
   .rl { grid-column: 2; grid-template-columns: 1fr; row-gap: 0; margin-top: 6px; }
@@ -386,6 +424,8 @@ body { position: relative; }
   .note { grid-column: 2 / -1; }
   .more .in { padding: 8px 0 24px 0; grid-template-columns: 1fr; }
   .papers > li { grid-template-columns: 1fr; gap: 6px; }
+  .more-btn { grid-template-columns: auto minmax(0, 1fr) 20px; column-gap: 12px; }
+  .mb-d { font-size: 14px; }
   .papers > li > .venue, .papers > li > .vlinks, .papers > li > div { grid-column: 1; grid-row: auto; }
   .papers > li > .vlinks { margin: 2px 0 6px; }
   .venue { padding-right: 0; }
@@ -421,8 +461,7 @@ body { position: relative; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
   .iso.play circle, .fg.play .needle { animation: none; }
-  .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .mk, .btn, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
-  .mk:hover, .mk:active { transform: none; }
+  .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .wins a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
 @media (prefers-reduced-motion: reduce) { .frog-say { scale: 1; transition: opacity var(--t-xs) ease-out; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -465,17 +504,42 @@ body { position: relative; }
 
 <main id="main">
   <section id="about" class="hero wrap" aria-label="About">
-    <div class="hero-head">
-      <h1 class="name"><span class="ln"><span>Shourya</span></span><span class="ln ln2"><span>Mehta</span></span></h1>
-      <p class="roles" data-fade style="--rd:260ms"><span>Member of Technical Staff at Seso</span><span>Information&nbsp;Science and Global&nbsp;Development&nbsp;at&nbsp;Cornell</span></p>
-    </div>
-    <div class="intro" data-fade style="--rd:340ms">
-      <p class="lede">I build software for <span class="nw"><a class="mk" href="#experience" data-row="seso" aria-label="Seso, in Experience"><img src="assets/logos/seso.webp" alt="" width="44" height="44"></a> farms,</span> <span class="nw"><a class="mk" href="#projects" data-p="iso" aria-label="Isotherm, in Projects"><img src="assets/marks/iso-tile.svg" alt="" width="44" height="44"></a> weather markets,</span> <span class="nw"><a class="mk" href="#projects" data-p="fg" aria-label="Fuel Gauge, in Projects"><img src="assets/marks/fg.svg" alt="" width="44" height="44"></a> wildfire cameras</span> and <span class="nw"><a class="mk" href="#projects" data-p="ky" aria-label="kymo, in Projects"><img src="assets/marks/ky-tile.svg" alt="" width="44" height="44"></a> web apps.</span></p>
-      <p>At <a class="u" href="https://www.sesolabor.com/">Seso</a> I build the billing platform and the evals for our payroll AI agent. The other three are my own projects. I'm looking for summer 2027 internships.</p>
-      <div class="reach">
-        <a class="btn" href="mailto:shourya0mehta@gmail.com"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg>Email</a>
-        <a class="btn ghost" href="https://github.com/shourya0mehta"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg>GitHub</a>
-        <a class="btn ghost" href="https://www.linkedin.com/in/shourya-mehta-a08096229/"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg>LinkedIn</a>
+    <div class="hero-grid">
+      <div class="hero-main">
+      <div class="hero-head">
+        <h1 class="name"><span class="ln"><span>Shourya</span></span><span class="ln ln2"><span>Mehta</span></span></h1>
+      </div>
+      <div class="intro" data-fade style="--rd:300ms">
+        <p class="roles"><span>Member of Technical Staff @ Seso</span><span>Information Science and Global Development @ Cornell</span></p>
+        <p class="lede"><span>Give me a messy problem and room to run.</span> <span>I'll take it from research to something people actually use.</span></p>
+        <ul class="wins">
+          <li><a href="#experience" data-row="seso"><span class="tile full"><img src="assets/logos/seso.webp" alt="" width="28" height="28"></span><span class="w-t"><span>Fixed a 2-year-old billing problem and became <b>Seso's youngest-ever MTS</b></span><span>Built Almanac, which drove <b>Seso's best 7 weeks of renewals ever</b></span></span></a></li>
+          <li><a href="#experience" data-row="pange"><span class="tile full"><img src="assets/logos/pangeai.webp" alt="" width="28" height="28"></span><span class="w-t"><span>Led the build and delivery of <b>PangeAI's Department of Defense contract</b></span></span></a></li>
+          <li><a href="#research" data-paper="0"><span class="tile"><img src="assets/logos/iguide.webp" alt="" width="28" height="28"></span><span class="w-t"><span><b>Disproved the standard test</b> for crop-yield ML models in a NeurIPS paper</span></span></a></li>
+        </ul>
+        <p class="say">Looking for summer 2027 internships. Say hi by <a class="u" href="mailto:shourya0mehta@gmail.com">email</a>, or find me on <a class="u" href="https://github.com/shourya0mehta">GitHub</a> and <a class="u" href="https://www.linkedin.com/in/shourya-mehta-a08096229/">LinkedIn</a>.</p>
+      </div>
+      </div>
+      <div class="shelf-col" data-fade style="--rd:420ms">
+        <div class="shelf3d" role="group" aria-label="Things on my shelf">
+          <canvas aria-hidden="true"></canvas>
+          <button class="hit" type="button" data-k="b0" data-t="The Creative Act" data-cap="Rick Rubin" aria-label="The Creative Act" aria-describedby="d-b0"><span class="vh" id="d-b0">Rick Rubin</span></button>
+          <button class="hit" type="button" data-k="b1" data-t="Norwegian Wood" data-cap="Haruki Murakami" aria-label="Norwegian Wood" aria-describedby="d-b1"><span class="vh" id="d-b1">Haruki Murakami</span></button>
+          <button class="hit" type="button" data-k="b2" data-t="Dreams from My Father" data-cap="Barack Obama" aria-label="Dreams from My Father" aria-describedby="d-b2"><span class="vh" id="d-b2">Barack Obama</span></button>
+          <button class="hit" type="button" data-k="b3" data-t="Tao Te Ching" data-cap="Lao Tzu" aria-label="Tao Te Ching" aria-describedby="d-b3"><span class="vh" id="d-b3">Lao Tzu</span></button>
+          <button class="hit" type="button" data-k="b4" data-t="When Breath Becomes Air" data-cap="Paul Kalanithi" aria-label="When Breath Becomes Air" aria-describedby="d-b4"><span class="vh" id="d-b4">Paul Kalanithi</span></button>
+          <button class="hit" type="button" data-k="b5" data-t="Looking for Alaska" data-cap="John Green" aria-label="Looking for Alaska" aria-describedby="d-b5"><span class="vh" id="d-b5">John Green</span></button>
+          <button class="hit" type="button" data-k="cones" data-t="Pinecones" data-cap="I'm into forestry and collect cones from different species." aria-label="Pinecones" aria-describedby="d-cones"><span class="vh" id="d-cones">I'm into forestry and collect cones from different species.</span></button>
+          <button class="hit" type="button" data-k="pencil" data-t="Pencil" data-cap="I like to doodle." aria-label="Pencil" aria-describedby="d-pencil"><span class="vh" id="d-pencil">I like to doodle.</span></button>
+          <button class="hit" type="button" data-k="cap" data-t="Thrifted cap" data-cap="I love fashion and thrifting." aria-label="Thrifted cap" aria-describedby="d-cap"><span class="vh" id="d-cap">I love fashion and thrifting.</span></button>
+          <button class="hit" type="button" data-k="boba" data-t="Taro boba" data-cap="My go-to order." aria-label="Taro boba" aria-describedby="d-boba"><span class="vh" id="d-boba">My go-to order.</span></button>
+          <button class="hit" type="button" data-k="plush" data-t="My plush" data-cap="It's been with me for years and comes everywhere with me." aria-label="My plush" aria-describedby="d-plush"><span class="vh" id="d-plush">It's been with me for years and comes everywhere with me.</span></button>
+          <button class="hit" type="button" data-k="record" data-t="Blonde, Frank Ocean" data-cap="The album I keep coming back to." aria-label="Blonde, Frank Ocean" aria-describedby="d-record"><span class="vh" id="d-record">The album I keep coming back to.</span></button>
+          <button class="hit" type="button" data-k="ball" data-t="Basketball" data-cap="I watch way too much NBA." aria-label="Basketball" aria-describedby="d-ball"><span class="vh" id="d-ball">I watch way too much NBA.</span></button>
+          <button class="hit" type="button" data-k="pickle" data-t="Pickleball" data-cap="Self-proclaimed pickleball pro." aria-label="Pickleball" aria-describedby="d-pickle"><span class="vh" id="d-pickle">Self-proclaimed pickleball pro.</span></button>
+          <div class="shelf-tag" aria-hidden="true"><b></b><span></span></div>
+        </div>
+        <p class="shelf-hint">Tap anything on the shelf.</p>
       </div>
     </div>
   </section>
@@ -690,8 +754,7 @@ body { position: relative; }
 
   <section id="research" class="sec wrap" aria-labelledby="h-res">
     <h2 class="sec-h" id="h-res" data-fade>Research</h2>
-    <ul class="papers">
-      <li data-fade>
+    <ul class="papers">      <li data-fade>
         <p class="venue"><b>NeurIPS 2026</b>Tackling Climate Change with Machine Learning workshop</p>
         <p class="vlinks"><a href="https://github.com/shourya0mehta/cross-region-crop-yield-benchmark">Code<span class="arr" aria-hidden="true">↗</span></a></p>
         <div>
@@ -714,21 +777,25 @@ body { position: relative; }
           <p class="by"><b>Shourya Mehta</b> and 7 co-authors. Selected as 1 of 2 presenters.</p>
         </div>
       </li>
-      <li data-fade>
+    </ul>
+    <div class="papers-more" id="more-papers" hidden>
+      <ul class="papers">      <li>
         <p class="venue"><b>AGU 2024</b>American Geophysical Union poster</p>
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/1VK5nXDjBvRIw8TQBgk1D4C4tDu7jO28d/view">Human-Induced Hydrological Changes in Lake Beseka, East Africa: Evaluating the Role of Irrigation Using Remote Sensing and Modeling</a>
           <p class="by">Wondwosen&nbsp;M.&nbsp;Seyoum, <b>Shourya&nbsp;Mehta</b>, Esayas&nbsp;Gebremichael. <span class="aff">Illinois State.</span> Awarded an AGU student travel grant.</p>
         </div>
       </li>
-      <li data-fade>
+      <li>
         <p class="venue"><b>AGU 2024</b>American Geophysical Union poster</p>
         <div>
           <a class="ptitle" href="https://drive.google.com/file/d/19AGCTRywHtQKSRyENi5FzP3o5bjCmGik/view">Effects of Diverse Corn Cropping Systems on the Soil Health via Shifts in Microbial Community Structure and Soil Characteristics</a>
           <p class="by">Shabda&nbsp;Gajbhiye, <b>Shourya&nbsp;Mehta</b>, Alison&nbsp;J.&nbsp;Duff, Paul&nbsp;C.&nbsp;Stoy, Susanne&nbsp;Wiesner. <span class="aff">UW–Madison.</span></p>
         </div>
       </li>
-    </ul>
+      </ul>
+    </div>
+    <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-papers" data-fade><span class="mb-t">2 more</span><span class="mb-d">Two co-authored AGU 2024 posters</span><svg class="mb-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   </section>
 
 </main>
@@ -888,6 +955,39 @@ body { position: relative; }
     else runRows(r, rows.find(o => o !== r && o.li.classList.contains("on")) || null);
   }));
 
+  // ---- research: the two older posters open below the main three, like the Experience rows ----
+  const moreBtn = $(".more-btn"), morePapers = $("#more-papers");
+  if (moreBtn && morePapers) {
+    let moves = [];
+    const after = () => {
+      const els = [];
+      for (let n = morePapers.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
+      for (let n = morePapers.closest("section").nextElementSibling; n; n = n.nextElementSibling) els.push(n);
+      return els;
+    };
+    moreBtn.addEventListener("click", () => {
+      moves.forEach(a => a.cancel()); moves = [];
+      const open = moreBtn.getAttribute("aria-expanded") !== "true";
+      moreBtn.setAttribute("aria-expanded", String(open));
+      $(".mb-t", moreBtn).textContent = open ? "Show fewer" : "2 more";
+      const opt = fill => ({ duration: ROW_MS, easing: ROW_EASE, fill });
+      if (open) {
+        morePapers.hidden = false;
+        if (reduce) return;
+        const h = morePapers.offsetHeight;
+        moves.push(morePapers.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .35 }, { clipPath: "inset(0 0 0% 0)", opacity: 1 }], opt("none")));
+        for (const el of after()) moves.push(el.animate([{ translate: `0 ${-h}px` }, { translate: "0 0" }], opt("none")));
+      } else {
+        if (reduce) { morePapers.hidden = true; return; }
+        const h = morePapers.offsetHeight;
+        const fold = morePapers.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], opt("forwards"));
+        moves.push(fold);
+        for (const el of after()) moves.push(el.animate([{ translate: "0 0" }, { translate: `0 ${-h}px` }], opt("forwards")));
+        fold.onfinish = () => { morePapers.hidden = true; moves.forEach(a => a.cancel()); moves = []; };
+      }
+    });
+  }
+
   // ---- marks: every mark plays one short move, then rests ----
   const replay = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
   // kymo: the bump its mouth already has becomes a sine wave that spreads through the whole mouth, rolls to the
@@ -970,16 +1070,78 @@ body { position: relative; }
   };
   tabs.forEach(tb => tb.addEventListener("click", () => showP(tb.dataset.p)));
 
-  // ---- the opening line: each logo jumps to its place on the page ----
-  $$(".intro .mk").forEach(mk => mk.addEventListener("click", e => {
+  // ---- the wins: each line jumps to its full entry ----
+  $$(".wins a").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const go = (el, block) => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
-    if (mk.dataset.p) { showP(mk.dataset.p); go($("#projects"), "start"); return; }
-    const r = rows.find(o => o.more.id === "x-" + mk.dataset.row);
+    if (a.dataset.paper !== undefined) { const li = $$("#research .papers > li")[Number(a.dataset.paper)]; if (li) go(li, "center"); return; }
+    const r = rows.find(o => o.more.id === "x-" + a.dataset.row);
     if (!r) return;
     if (!r.li.classList.contains("on")) runRows(r, rows.find(o => o !== r && o.li.classList.contains("on")) || null);
     go(r.li, "center");
   }));
+  // ---- the shelf: hover, focus or tap a thing; a small card says what it is, and the frog looks at it ----
+  const hitBtns = $$(".shelf3d .hit"), tag = $(".shelf-tag");
+  let lookT = 0, tagT = 0, shown = null;
+  const frogLook = b => {
+    clearTimeout(lookT);
+    const r = b.getBoundingClientRect();
+    document.dispatchEvent(new CustomEvent("shelf:look", { detail: { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * .45 + scrollY } }));
+  };
+  const frogAway = ms => { clearTimeout(lookT); lookT = setTimeout(() => document.dispatchEvent(new CustomEvent("shelf:look", { detail: null })), ms); };
+  const showTag = b => {
+    clearTimeout(tagT);
+    if (!tag) return;
+    tag.firstChild.textContent = b.dataset.t; tag.lastChild.textContent = b.dataset.cap;
+    const hw = b.parentElement.clientWidth, tw = tag.offsetWidth, th = tag.offsetHeight;
+    const x = Math.max(-8, Math.min(hw - tw + 8, b.offsetLeft + b.offsetWidth / 2 - tw / 2));
+    let y = b.offsetTop - th - 10;
+    if (y < -20) y = b.offsetTop + b.offsetHeight + 10;
+    shown = b;
+    tag.style.transformOrigin = `${Math.max(0, Math.min(tw, b.offsetLeft + b.offsetWidth / 2 - x))}px ${y > b.offsetTop ? 0 : th}px`;
+    const was = tag.classList.contains("on");
+    if (!was || reduce) { tag.style.transition = "none"; tag.style.translate = `${x}px ${y}px`; void tag.offsetWidth; tag.style.transition = ""; }
+    else tag.style.translate = `${x}px ${y}px`;
+    tag.classList.add("on");
+  };
+  // Hover intent: a card opens once the pointer settles on a thing, so sweeping across the shelf doesn't flash cards.
+  // It stays while the pointer is on any thing or on the card itself, and closes a moment after it leaves both.
+  // Each timer re-checks where the pointer is on the next frame, after the browser has handled pending moves.
+  let over = null, wantT = 0, held = null, px = -1, py = -1;
+  const unpress = () => tag && tag.classList.remove("press");
+  document.addEventListener("pointerup", unpress); document.addEventListener("pointercancel", unpress);
+  const onShelf = el => !!(el && el.closest && (el.closest(".hit") || el.closest(".shelf-tag")));
+  const hideTag = ms => { clearTimeout(tagT); tagT = setTimeout(() => requestAnimationFrame(() => { tagT = 0; if (tag && !over) tag.classList.remove("on"); }), ms); };
+  const hideNow = () => { clearTimeout(tagT); clearTimeout(wantT); tagT = wantT = 0; if (tag) tag.classList.remove("on", "press"); };
+  // once the pointer settles on a thing: its card opens and, books aside, it plays its little move (a tap plays it again)
+  const isBook = b => /^b\d$/.test(b.dataset.k);
+  const want = b => { clearTimeout(wantT); wantT = setTimeout(() => requestAnimationFrame(() => { wantT = 0; if (over === b && !held) { showTag(b); if (!isBook(b)) window.shelf3d?.poke(b.dataset.k); } }), 70); };
+  const enter = el => { over = el; clearTimeout(tagT); tagT = 0; };
+  const leave = (el, to) => { if (over === el) over = null; if (!onShelf(to) && tag && tag.classList.contains("on")) hideTag(200); };
+  if (tag) {
+    tag.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") enter(tag); });
+    tag.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") leave(tag, e.relatedTarget); });
+  }
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    px = e.clientX; py = e.clientY;
+    if (held && Math.hypot(px - held.x, py - held.y) > 4) { held = null; if (over && over !== tag) want(over); }
+  }, { passive: true });
+  // Escape closes the card, and it stays closed until the pointer moves again
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !tag || !(tag.classList.contains("on") || wantT)) return;
+    hideNow(); held = { x: px, y: py };
+  });
+  const scene3d = () => window.shelf3d || null;
+  hitBtns.forEach(b => {
+    const k = b.dataset.k;
+    b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; enter(b); if (!held) want(b); frogLook(b); scene3d()?.hover(k, true); });
+    b.addEventListener("pointerdown", e => { if (e.button === 0 && tag && tag.classList.contains("on") && shown === b) tag.classList.add("press"); });
+    b.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; clearTimeout(wantT); wantT = 0; unpress(); leave(b, e.relatedTarget); frogAway(500); scene3d()?.hover(k, false); });
+    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; showTag(b); frogLook(b); scene3d()?.hover(k, true); if (!isBook(b)) scene3d()?.poke(k); });
+    b.addEventListener("blur", () => { if (!over) hideTag(0); else if (over !== tag && over !== b) want(over); frogAway(500); scene3d()?.hover(k, false); });
+    b.addEventListener("click", e => { held = null; clearTimeout(wantT); wantT = 0; showTag(b); frogLook(b); frogAway(1800); scene3d()?.poke(k); if (e.pointerType && e.pointerType !== "mouse") hideTag(3200); });
+  });
   $$(".step").forEach(b => b.addEventListener("click", () => {
     const i = order.indexOf(curP);
     showP(order[(i + Number(b.dataset.step) + order.length) % order.length]);
@@ -1375,6 +1537,8 @@ body { position: relative; }
   let anchor = null, cur = null, queue = [], floating = false, sinkV = 0, sleepT = 0, zAt = 0, sleeping = false, dozing = false;
   let blinkAt = 2, blinkT = -1, gazeAt = 1, tg = [0, 0], turnT = 0, idleAt = rand(8, 13), clock = 0, lastAct = 0, pointer = null;
   let vx = 0, lastX = null, watch = null;   // watch: a point (page coords) it should keep its head turned toward
+  let shelfWatch = null;   // whatever you are pointing at on the shelf in the opening
+  d.addEventListener("shelf:look", e => { shelfWatch = e.detail; });
   const H = () => s.S * HGT;
   const busy = () => !!cur || queue.length > 0;
   function play(...acts) { queue.push(...acts); }
@@ -2016,9 +2180,10 @@ body { position: relative; }
   // where the eyes and head point while it rests: something it is watching, your pointer, or a wandering glance
   function look(dt, near = 460) {
     gazeAt -= dt;
-    if (watch) {
-      tg = [clamp((watch.x - s.x) / (s.S * 2), -1, 1) * 0.6, clamp(-(watch.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
-      turnT = clamp((watch.x - s.x) / (s.S * 3.5), -1.1, 1.1);
+    const wt = watch || shelfWatch;
+    if (wt) {
+      tg = [clamp((wt.x - s.x) / (s.S * 2), -1, 1) * 0.6, clamp(-(wt.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
+      turnT = clamp((wt.x - s.x) / (s.S * 3.5), -1.1, 1.1);
     } else if (pointer && Math.hypot(pointer.x - s.x, pointer.y - s.y) < near) {
       tg = [clamp((pointer.x - s.x) / (s.S * 2), -1, 1) * 0.55, clamp(-(pointer.y - (s.y - H() * 0.6)) / (s.S * 2.6), -0.9, 0.9)];
       turnT = clamp((pointer.x - s.x) / (s.S * 6), -0.75, 0.75);
@@ -2374,7 +2539,7 @@ body { position: relative; }
     });
     if (!on) setTimeout(() => nameSpans.forEach(sp => { sp.style.transition = ""; }), dur + 150);
   }
-  const heroBits = [...d.querySelectorAll(".hero .roles, .hero .intro")], heroMarks = [...d.querySelectorAll(".hero .mk")];
+  const heroBits = [...d.querySelectorAll(".hero .roles, .hero .lede, .hero .wins, .hero .say, .hero .shelf-col")], heroMarks = [...d.querySelectorAll(".hero .mk")];
   function holdHero(on, fast) {
     const io = "cubic-bezier(0.16, 1, 0.3, 1)";
     heroBits.forEach((el, i) => {
@@ -2451,6 +2616,23 @@ body { position: relative; }
   requestAnimationFrame(loop);
 })();
 
+</script>
+<script type="module">
+  import { mountShelf } from "./assets/shelf/shelf3d.js";
+  const host = document.querySelector(".shelf3d");
+  if (host) {
+    // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, the links line.
+    // Measured from layout (offsetTop), so the slide-in transforms on the opening don't move them.
+    const offY = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const lineEnd = el => { const p = document.createElement("span"); p.style.cssText = "display:inline-block;width:0;height:0"; el.append(p); const y = offY(p); p.remove(); return y; };
+    const twoCol = matchMedia("(min-width: 900px)");
+    const ends = [document.querySelector(".name .ln2"), document.querySelector(".hero .lede > span:last-child"), document.querySelector(".hero .say")];
+    const targets = () => twoCol.matches && ends.every(Boolean) ? ends.map(el => lineEnd(el) - offY(host)) : null;
+    let api = null;
+    try { api = mountShelf(host, { targets }); } catch (e) { api = null; }
+    if (api) { window.shelf3d = api; host.classList.add("live"); twoCol.addEventListener("change", () => api.fit()); }
+    else host.classList.add("flat");
+  }
 </script>
 </body>
 </html>
