@@ -34,23 +34,23 @@ Mona Sans (variable width and weight), self-hosted.
   line: 16.5px (15.5px on phones), with the key phrase of each win in weight 600 ink.
 - Section headings: weight 620, width 116%, 34 to 58px.
 - Project names: weight 640, width 114%, 40 to 64px.
-- Body: 16px, 1.6 line height. The hello in the about row 20 to 23px, weight 520, in ink.
+- Body: 16px, 1.6 line height. The hero's left column uses one 16.5px size for the roles and the hello (the nudge
+  is 15px); color does the rest: roles in ink-2 at weight 500, the hello in ink, the nudge in muted gray.
 
 ## Components
 
-- **Hero**: one reading path, top to bottom, then right. First the name, the two roles (Member of Technical
-  Staff @ Seso; Information Science and Global Development @ Cornell), "always looking to join ambitious teams",
-  and the email, GitHub and LinkedIn logos. Then the about row: his hello in his own lowercase voice as one
-  paragraph ("hi! i'm shourya, a cornell student who finds almost everything interesting. i learn best by
-  building, and i'm happiest doing it with curious people :)"), a muted nudge under it ("click anything on the
-  shelf to learn more", with an arrow pointing at the shelf: right on wide screens, down on phones; "tap" on
-  touch screens), and the shelf. On wide screens the shelf is a column on the right whose top meets the top of
-  the hello, and the hello stays beside it (sticky) while you scroll past the lower shelves; on phones the shelf
-  comes after the nudge. There is no tagline (he folds that idea into his hello), no highlights and no header:
-  the links live in the hero and again in the footer.
+- **Hero**: two columns on wide screens. Left, in reading order: the name, the two roles (Member of Technical
+  Staff @ Seso; Information Science and Global Development @ Cornell), his hello as one paragraph in his own
+  lowercase voice with the teams line folded in ("hi! i'm shourya, a cornell student who finds almost everything
+  interesting. i learn best by building, and i'm happiest doing it with curious people, so i'm always looking to
+  join ambitious teams :)"), a muted nudge ("click anything on the shelf to learn more", the arrow pointing right on
+  wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
+  shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
+  again in the footer).
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
-  round shadows, no shadow maps). The shelf sizes itself from its width (396px wide at most on wide screens, the same item size the old
-  layout gave it), so its lines no longer have to meet lines of text. Top: six books (titles only, condensed caps,
+  round shadows, no shadow maps). On wide screens the shelf spans the left column: the bottom shelf rests on the line of the link logos and
+  the other two keep the shelf's own spacing above it, so the books' tops meet the top of the name and nothing
+  shrinks (books about 169px tall at 1440). Top: six books (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
@@ -88,10 +88,11 @@ Mona Sans (variable width and weight), self-hosted.
   order: Isotherm, Villicus, Fuel Gauge, kymo. Villicus is raspberry #B0164C, its own brand color; its mark is its
   favicon, four fields of crop rows and a satellite. The mark is padded and shifted so the block of fields is what's
   centered (the satellite pokes out of the top right corner), so it sits in its tab circle and tile like the others.
-  Its move is a satellite lap, drawn frame by frame in whole pixels like kymo's: the satellite leaves its corner and
-  flies once around the farm, one pixel clear of it and cutting the corners so it stays inside the rounded tile; the
-  rows whose ends point at it dip back by one or two pixels as it passes, so each field bows once, in turn; then it
-  drops back into its corner, lands a pixel low and pops up (about 780 ms, ending exactly where it began). Villicus links only to its site; its code is private. On phones the tabs
+  Its move is a sweep: the satellite pings (shrinks and springs back), then a gap opens in the middle of the farm
+  and sweeps once round it clockwise, starting at the satellite. Each row gives way at its inner end and springs
+  back, so the mark's square outline holds while the middle turns, like a scan passing over the fields. CSS keyframes
+  (scaleX or scaleY from the row's outer end), each row's delay set at build time from its angle round the middle;
+  about 750 ms, ending exactly where it began. Villicus links only to its site; its code is private. On phones the tabs
   show names only, so all four fit; each panel still shows its mark large.
   The Isotherm dashboard shot is the real dashboard page fed a made-up snapshot (encrypted the way the page
   expects, opened with `?src=`), set on a market where its forecast and the market disagree (61% against 24%);
@@ -163,8 +164,9 @@ Mona Sans (variable width and weight), self-hosted.
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
 - Only `transform` (and `translate`/`scale`), `opacity` and `clip-path` animate; anything that has to move in step with
   something else moves with the same property, never a clip next to a transform.
-- Logo marks: one short move, then back to rest. Nothing loops. The two pixel marks (kymo, Villicus) are drawn
-  frame by frame in whole pixels from script, so they stay crisp and end exactly where they began. A press always restarts the move (hovering
+- Logo marks: one short move, then back to rest. Nothing loops. kymo's pixel mark is drawn frame by frame in whole
+  pixels from script, so it stays crisp and ends exactly where it began; Villicus uses keyframes that end on its exact
+  pixels. A press always restarts the move (hovering
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
   settles back into the bump (860 ms; two whole cycles, so it ends where it began).
