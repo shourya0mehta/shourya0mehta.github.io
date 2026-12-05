@@ -142,18 +142,20 @@ function spineTitleTex(b) {
   draw(); redraws.push(draw);
   return t;
 }
-function recordSleeveTex() {
-  // the sleeve: a flat sunset over water
-  return canvasTex(512, 512, (g, w, h) => {
+function recordSleeveTex(onReady) {
+  // Flat Blond artwork on the existing sleeve; the disc and its motion stay the same.
+  const texture = canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = "#F4EEDF"; g.fillRect(0, 0, w, h);
-    const m = 26;
-    g.fillStyle = css(C.yellow); g.fillRect(m, m, w - 2 * m, h * 0.58 - m);
-    g.fillStyle = css(C.orangeLite); g.beginPath(); g.arc(w * 0.5, h * 0.58, w * 0.24, Math.PI, 0); g.fill();
-    g.fillStyle = css(C.blue); g.fillRect(m, h * 0.58, w - 2 * m, h * 0.42 - m);
-    g.fillStyle = "#FFFFFF"; g.globalAlpha = 0.8;
-    for (const [y, l] of [[0.66, 0.34], [0.74, 0.22], [0.82, 0.12]]) g.fillRect(w * (0.5 - l / 2), h * y, w * l, 7);
-    g.globalAlpha = 1;
   });
+  const art = new Image();
+  art.onload = () => {
+    const canvas = texture.image;
+    canvas.getContext("2d").drawImage(art, 0, 0, canvas.width, canvas.height);
+    texture.needsUpdate = true;
+    onReady();
+  };
+  art.src = new URL("./blond-cover.webp", import.meta.url).href;
+  return texture;
 }
 function recordDiscTex() {
   return canvasTex(512, 512, (g, w, h) => {
@@ -613,7 +615,7 @@ export function mountShelf(host, opts = {}) {
   const sw = 0.74, lean = 0.12;
   const sleeveLean = new THREE.Group();
   const paper = flat(C.paper);
-  const sleeve = mesh(rbox(sw, sw, 0.03, 0.012), [paper, paper, paper, paper, flat(0xffffff, { map: recordSleeveTex() }), paper]);
+  const sleeve = mesh(rbox(sw, sw, 0.03, 0.012), [paper, paper, paper, paper, flat(0xffffff, { map: recordSleeveTex(() => fit()) }), paper]);
   sleeve.position.set(0, sw / 2, -0.015);
   const discSlide = new THREE.Group(); discSlide.position.set(0.09, sw / 2 + 0.1, -0.04);
   const discFace = new THREE.Group(); discFace.rotation.x = Math.PI / 2;
