@@ -50,7 +50,13 @@ Mona Sans (variable width and weight), self-hosted.
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
   round shadows, no shadow maps). On wide screens the shelf spans the left column: the bottom shelf rests on the line of the link logos and
   the other two keep the shelf's own spacing above it, so the books' tops meet the top of the name and nothing
-  shrinks (books about 169px tall at 1440). Top: six books (titles only, condensed caps,
+  shrinks (books about 169px tall at 1440). When the page loads the shelf sits behind a case: a white frame with two frosted
+  sliding glass doors and small pulls at the seam, so the first look is the text beside it and only a blur of color
+  behind the glass. Hover parts the doors a few pixels, showing a sharp sliver of the shelf; a press slides them away
+  into the frame, the frame fades, and the shelf is exactly as it was (about 600 ms; instant with reduced motion).
+  The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
+  book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
+  still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
@@ -65,6 +71,9 @@ Mona Sans (variable width and weight), self-hosted.
   menu or a link to #projects) lands low enough to show the whole project panel with 40px of page under it (above
   the phone menu when it's there), never so low that the tabs leave the screen; where the panel can't fit with its
   tabs (phones), the tabs win.
+- **Page width**: `main` clips sideways overflow (`overflow-x: clip`, which makes no scroll container), so the
+  shelf's canvas and the project screens that reach past the right edge on phones can't widen the page or make
+  phones render it zoomed out.
 - **Phone dock**: the floating menu at the bottom on phones; it morphs with `clip-path` and `transform`, so
   layout never animates.
 - **Section icons**: one drawn family, 1.6px strokes, used in the rail and the phone menu.
