@@ -357,7 +357,7 @@ body { position: relative; }
 .fs-box { position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--rule); filter: drop-shadow(0 7px 14px rgba(14, 14, 16, .09)); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .86; transition: opacity 150ms ease-out, scale 260ms var(--ease-out), background-color var(--t-sm); }
 .frog-say.on .fs-box { opacity: 1; scale: 1; transition: opacity 170ms ease-out, scale 340ms var(--ease-out), background-color var(--t-sm); }
 .frog-say.big { --wd: 62ms; }
-.frog-say.big .fs-box { max-width: min(330px, calc(100vw - 32px)); text-wrap: balance; padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
+.frog-say.big .fs-box { max-width: min(330px, calc(100vw - 32px)); padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
 .fs-tail { position: absolute; left: 0; top: 0; z-index: 0; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: #FFFFFF; border: 0 solid var(--rule); border-right-width: 1px; border-bottom-width: 1px; border-bottom-right-radius: 3px; rotate: 45deg; transition: background-color var(--t-sm); }
 .frog-say[data-s="t"] .fs-tail { rotate: 225deg; }
 .frog-say[data-s="l"] .fs-tail { rotate: 135deg; }
@@ -951,7 +951,9 @@ body { position: relative; }
 
   // ---- experience rows: open and close are the same motion run both ways ----
   // The details unroll from the top while everything below slides by the same distance.
-  // Only transform and clip-path move; the layout changes once, before opening or after closing.
+  // Only translate and opacity move; the layout changes once, before opening or after closing. The details slide
+  // under the row they belong to (their box clips them while they move) with the same kind of move as the rows below,
+  // so the two stay together in every browser (Safari can run a clip on its own clock and leave text showing).
   const ROW_MS = 360, ROW_EASE = "cubic-bezier(.16, 1, .3, 1)";
   const below = li => {
     const els = [];
@@ -964,7 +966,13 @@ body { position: relative; }
   // gets a single slide from where it starts to where it ends up, so nothing jumps and nothing fights.
   const rows = $$("button.row[aria-controls]").map(btn => ({ btn, li: btn.closest(".job"), more: $(".more", btn.closest(".job")) }));
   let moving = null;
-  const settleRows = () => { if (!moving) return; const m = moving; moving = null; if (m.closing) m.closing.li.classList.remove("open"); m.list.forEach(a => a.cancel()); };
+  const settleRows = () => {
+    if (!moving) return;
+    const m = moving; moving = null;
+    if (m.closing) m.closing.li.classList.remove("open");
+    m.list.forEach(a => a.cancel());
+    m.clip.forEach(el => { el.style.overflow = ""; });
+  };
   const runRows = (opening, closing) => {
     settleRows();
     if (closing) { closing.li.classList.remove("on"); closing.btn.setAttribute("aria-expanded", "false"); }
@@ -974,15 +982,15 @@ body { position: relative; }
     if (opening) opening.li.classList.add("open");
     const hB = opening ? opening.more.offsetHeight : 0;
     const shut = new Set(hA ? below(closing.li) : []), grow = new Set(opening ? below(opening.li) : []);
-    const list = [], opt = fill => ({ duration: ROW_MS, easing: ROW_EASE, fill });
-    if (opening) list.push(opening.more.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .35 }, { clipPath: "inset(0 0 0% 0)", opacity: 1 }], opt("none")));
+    const list = [], clip = [], opt = fill => ({ duration: ROW_MS, easing: ROW_EASE, fill });
+    if (opening) { opening.more.style.overflow = "hidden"; clip.push(opening.more); list.push(opening.more.firstElementChild.animate([{ translate: `0 ${-hB}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"))); }
     let fold = null;
-    if (hA) { fold = closing.more.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], opt("forwards")); list.push(fold); }
+    if (hA) { closing.more.style.overflow = "hidden"; clip.push(closing.more); fold = closing.more.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-hA}px`, opacity: .35 }], opt("forwards")); list.push(fold); }
     for (const el of new Set([...shut, ...grow])) {
       const from = grow.has(el) ? -hB : 0, to = shut.has(el) ? -hA : 0;
       if (from !== to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
     }
-    const m = { list, closing: hA ? closing : null };
+    const m = { list, clip, closing: hA ? closing : null };
     moving = m;
     const end = () => { if (moving === m) settleRows(); };
     if (fold) fold.onfinish = end; else setTimeout(end, ROW_MS + 40);
@@ -1003,7 +1011,7 @@ body { position: relative; }
       return els;
     };
     moreBtn.addEventListener("click", () => {
-      moves.forEach(a => a.cancel()); moves = [];
+      moves.forEach(a => a.cancel()); moves = []; morePapers.style.overflow = "";
       const open = moreBtn.getAttribute("aria-expanded") !== "true";
       moreBtn.setAttribute("aria-expanded", String(open));
       $(".mb-t", moreBtn).textContent = open ? "Show fewer" : "2 more";
@@ -1012,15 +1020,19 @@ body { position: relative; }
         morePapers.hidden = false;
         if (reduce) return;
         const h = morePapers.offsetHeight;
-        moves.push(morePapers.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .35 }, { clipPath: "inset(0 0 0% 0)", opacity: 1 }], opt("none")));
+        morePapers.style.overflow = "hidden";
+        const slide = morePapers.firstElementChild.animate([{ translate: `0 ${-h}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"));
+        slide.onfinish = () => { morePapers.style.overflow = ""; };
+        moves.push(slide);
         for (const el of after()) moves.push(el.animate([{ translate: `0 ${-h}px` }, { translate: "0 0" }], opt("none")));
       } else {
         if (reduce) { morePapers.hidden = true; return; }
         const h = morePapers.offsetHeight;
-        const fold = morePapers.animate([{ clipPath: "inset(0 0 0% 0)", opacity: 1 }, { clipPath: "inset(0 0 100% 0)", opacity: .35 }], opt("forwards"));
+        morePapers.style.overflow = "hidden";
+        const fold = morePapers.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-h}px`, opacity: .35 }], opt("forwards"));
         moves.push(fold);
         for (const el of after()) moves.push(el.animate([{ translate: "0 0" }, { translate: `0 ${-h}px` }], opt("forwards")));
-        fold.onfinish = () => { morePapers.hidden = true; moves.forEach(a => a.cancel()); moves = []; };
+        fold.onfinish = () => { morePapers.hidden = true; morePapers.style.overflow = ""; moves.forEach(a => a.cancel()); moves = []; };
       }
     });
   }
@@ -1147,7 +1159,13 @@ body { position: relative; }
     const above = costA <= costB, y = above ? yA : yB;
     return { x, y, above, ox: Math.max(0, Math.min(w, cx - (x - w / 2))) };
   };
-  const measure = b => { meas.firstChild.textContent = b.dataset.t; meas.lastChild.textContent = b.dataset.cap; return { w: Math.ceil(meas.offsetWidth), h: Math.ceil(meas.offsetHeight) }; };
+  // the card's size from a hidden copy laid out the same way; fractions are rounded up (with a pixel to spare) so the
+  // words never wrap differently in the card than they did here
+  const measure = b => {
+    meas.firstChild.textContent = b.dataset.t; meas.lastChild.textContent = b.dataset.cap;
+    const r = meas.getBoundingClientRect();
+    return { w: Math.ceil(r.width) + 1, h: Math.ceil(r.height) };
+  };
   // lay the card out at a size, on one side of its anchor
   const setBox = (w, h, above, ox) => {
     Object.assign(tag.style, { width: w + "px", height: h + "px", marginLeft: -w / 2 + "px", marginTop: (above ? -h : 0) + "px" });
@@ -1163,7 +1181,7 @@ body { position: relative; }
   const openAt = (b, w, h, pt) => {
     clearTimeout(swapT); swapT = 0;
     cardTxt.firstChild.textContent = b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap;
-    cardTxt.classList.remove("out"); cardBg.style.transition = "none"; cardBg.style.transform = "";
+    cardTxt.style.transitionDelay = ""; cardTxt.classList.remove("out"); cardBg.style.transition = "none"; cardBg.style.transform = "";
     setBox(w, h, pt.above, pt.ox); moveTo(pt, false);
     shown = b; tag.classList.add("on");
   };
@@ -1184,14 +1202,15 @@ body { position: relative; }
     // to another thing: the card glides over while the old words fade, then the words swap and the card's background
     // grows or shrinks to the new size from where it was, so nothing jumps
     shown = b;
-    cardTxt.classList.add("out");
+    cardTxt.style.transitionDelay = ""; cardTxt.classList.add("out");
     clearTimeout(swapT);
     swapT = setTimeout(() => {
       swapT = 0;
       if (shown !== b) return;
       cardTxt.firstChild.textContent = b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap;
       const m = measure(b), q = spot(b, m.w, m.h, box.above, true);
-      morph(m.w, m.h, q);
+      // when the box grows, the new words wait until it has mostly grown, so they never show past its edge
+      cardTxt.style.transitionDelay = morph(m.w, m.h, q) ? "170ms" : "";
       cardTxt.classList.remove("out");
     }, reduce ? 0 : 90);
   };
@@ -1202,12 +1221,13 @@ body { position: relative; }
     const ax = a.left + o.w / 2, ay = a.top + (o.above ? o.h : 0);   // the anchor point, wherever the glide has it now
     const ox0 = r.left - ax, oy0 = r.top - ay, ow = r.width || o.w, oh = r.height || o.h;
     setBox(w, h, pt.above, pt.ox);
-    if (reduce) return;
+    if (reduce) return false;
     cardBg.style.transition = "none";
     cardBg.style.transform = `translate(${ox0 + w / 2}px, ${oy0 - (pt.above ? -h : 0)}px) scale(${ow / w}, ${oh / h})`;
     void cardBg.offsetWidth;
     cardBg.style.transition = "transform 300ms cubic-bezier(.32, .72, 0, 1)";
     cardBg.style.transform = "";
+    return w > ow + 1 || h > oh + 1;
   };
   // Hover intent: the first card opens once the pointer settles on a thing, so sweeping across the shelf doesn't flash
   // cards; once one is open, moving to the next thing moves the card right away. It stays while the pointer is on any
@@ -1247,6 +1267,12 @@ body { position: relative; }
     b.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; clearTimeout(wantT); wantT = 0; unpress(); leave(b, e.relatedTarget); frogAway(500); scene3d()?.hover(k, false); });
     b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; phase = "hover"; showTag(b); frogLook(b); scene3d()?.hover(k, true); });
     b.addEventListener("blur", () => { scene3d()?.hover(k, false); if (!over) hideTag(0); else if (over !== tag && over !== b) want(over); frogAway(500); });
+    // once the move is over (checked, not assumed: a slow device can run it behind the clock), the card settles back
+    const settleBack = b => {
+      if (shown !== b || !tag || !tag.classList.contains("on")) return;
+      if (scene3d()?.busy?.(b.dataset.k)) { backT = setTimeout(() => settleBack(b), 120); return; }
+      phase = "hover"; showTag(b);
+    };
     // a click plays the thing's move. If the move reaches higher than the card, the card makes room with a quick glide
     // (each move starts with a short wind-up, longer than the glide) and settles back once the move is over.
     b.addEventListener("click", e => {
@@ -1256,7 +1282,7 @@ body { position: relative; }
       clearTimeout(backT);
       phase = ms ? "click" : "hover";
       showTag(b, !!ms);
-      if (ms) backT = setTimeout(() => { phase = "hover"; if (shown === b && tag && tag.classList.contains("on")) showTag(b); }, ms);
+      if (ms) backT = setTimeout(() => settleBack(b), ms);
       if (e.pointerType && e.pointerType !== "mouse") hideTag(3400);
     });
   });
@@ -2175,16 +2201,30 @@ body { position: relative; }
     say.style.setProperty("--wd", per + "ms");
     return reduce ? 0 : (words.length * per + 180) / 1000;
   }
+  // Fits the bubble to its words: as narrow as it can be without adding a line, so the lines come out even and there's
+  // no empty strip down the right side. (Layout sizes, not drawn ones: the bubble may be mid-grow.)
+  function fitSay() {
+    sayBox.style.width = "";
+    const ws = [...sayTxt.querySelectorAll(".w")];
+    if (ws.length < 2) return;
+    const lines = () => new Set(ws.map(w => w.offsetTop)).size, n = lines();
+    if (n < 2) return;
+    const cs = getComputedStyle(sayBox), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    let lo = Math.max(...ws.map(w => w.offsetWidth)) + pad, hi = sayBox.offsetWidth;
+    for (let i = 0; i < 10 && hi - lo > 1; i++) { const mid = (lo + hi) / 2; sayBox.style.width = mid + "px"; if (lines() > n) lo = mid; else hi = mid; }
+    sayBox.style.width = Math.ceil(hi) + 1 + "px";
+  }
   // shows a line; returns how long the words take to come out (s)
   function showSay(text) {
     say.classList.remove("think");
     const big = say.classList.contains("big"), took = setWords(text, big ? 62 : clamp(1100 / Math.max(6, text.split(/\s+/).length), 26, 42));
+    fitSay();
     sayMode = "say"; side = null; fresh = true;
     say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
     return took;
   }
   function showThink() {
-    say.classList.add("think"); sayTxt.innerHTML = "<i></i><i></i><i></i>"; sayMode = "think"; side = null; fresh = true;
+    say.classList.add("think"); sayTxt.innerHTML = "<i></i><i></i><i></i>"; sayBox.style.width = ""; sayMode = "think"; side = null; fresh = true;
     say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
   }
   function hideSay() { say.classList.remove("on"); sayMode = null; }
@@ -2840,7 +2880,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b10";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b11";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, the links line.

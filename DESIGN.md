@@ -82,10 +82,12 @@ Mona Sans (variable width and weight), self-hosted.
   LinkedIn and Email, and the kymo note.
 - **Phones**: a project panel fits on one screen with its tabs (about 730px at 390 by 844): a 56px mark,
   38px name, 15.5px description and a 250px strip with the two screens.
-- **Index rows**: opening unrolls the details from the top while everything below slides down by the same
-  distance; closing is the same motion in reverse.
-- **Research**: three papers show; the two AGU 2024 posters sit behind a "2 more" button that unrolls them
-  the same way, so the whole section fits on one screen.
+- **Index rows**: opening slides the details down from under their row (their box clips them while they
+  move) while everything below slides down by the same distance; closing is the same motion in reverse.
+  Both are the same kind of move (translate), so they stay together in Safari, which can run a clip-path
+  animation on a different clock than a transform and leave the old text showing over the rows below.
+- **Research**: three papers show; the two AGU 2024 posters sit behind a "2 more" button that slides them
+  out the same way, so the whole section fits on one screen.
 
 ## The shelf: principles
 
@@ -116,15 +118,19 @@ Mona Sans (variable width and weight), self-hosted.
    it or below it, whichever covers less of the other things. Once one card is open, moving to the next
    thing glides the card there (no waiting) while the words swap and its size eases from one to the other.
    If a click move reaches higher than the card, the card makes room first (each click move starts with a
-   short wind-up) and settles back afterward. If the next card belongs on the other side, it fades out and
-   back in rather than sweeping across the thing.
+   short wind-up) and settles back once the move has actually finished (checked, so a slow phone running
+   the move behind the clock never gets the card back too early). If the next card belongs on the other
+   side, it fades out and back in rather than sweeping across the thing. A card is sized from a hidden copy
+   of its words, in fractions of a pixel rounded up, so its words never wrap onto an extra line, and when
+   it grows the new words wait until it has room for them.
 8. **Still when asked.** With reduced motion nothing on the shelf moves and the cards just fade.
 
 ## Motion
 
 - Durations: 140, 200, 320 and 460ms. Easing: `cubic-bezier(.16, 1, .3, 1)` to enter,
   `cubic-bezier(.7, 0, .84, 0)` to leave, a light overshoot for the menus.
-- Only `transform`, `opacity` and `clip-path` animate.
+- Only `transform` (and `translate`/`scale`), `opacity` and `clip-path` animate; anything that has to move in step with
+  something else moves with the same property, never a clip next to a transform.
 - Logo marks: one short move, then back to rest. Nothing loops. A press always restarts the move (hovering
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
@@ -167,7 +173,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
   else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The
   tail always points back at him. It moves with him in the same frame and glides when it has to change side
-  or slide along a screen edge. It grows out of its tail, the words come in a few at a time while he bobs,
+  or slide along a screen edge. It is sized to its words: as narrow as it can be without adding a line, so the
+  lines come out even with no empty strip down the side. It grows out of its tail, the words come in a few at a time while he bobs,
   and he turns (or looks up or down) toward it while he talks.
 - **Intro**: on every load from the top of the page it starts so close on Todd that the whole screen is his
   green and all you see are his eyes, shut. They open (a peek, a squint, then wide), he looks left and right,

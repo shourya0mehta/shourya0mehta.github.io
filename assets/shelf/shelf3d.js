@@ -1022,6 +1022,20 @@ export function mountShelf(host, opts = {}) {
       const ms = CLICK[k] ? CLICK[k]() : 0; go(); return ms;
     },
     reach,
+    // whether a thing's click move is still going (on a slow device the move can run behind the clock)
+    busy(k) {
+      switch (k) {
+        case "cones": return c1R.moving || sp.coneRoll.moving || sp.c2Roll.moving;
+        case "pencil": return pLift.on;
+        case "cap": return toss.on;
+        case "boba": return swirl.t >= 0;
+        case "plush": return sp.plushPress.t > 0 || sp.plushPress.moving;
+        case "record": return play.on;
+        case "ball": return ballP.air || sp.ballPress.t > 0;
+        case "pickle": return pkP.air || sp.pkPress.t > 0;
+        default: return false;
+      }
+    },
     // where a thing is drawn right now, in the host's pixels (for checks)
     rect: k => (HIT[k] ? HIT[k]() : null),
     fit,
