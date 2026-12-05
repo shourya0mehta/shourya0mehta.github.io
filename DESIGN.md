@@ -52,7 +52,9 @@ Mona Sans (variable width and weight), self-hosted.
   about 169px tall at 1440) and running a little past the link logos rather than squeezing to meet them: squeezed,
   the boba's straw touched the shelf above and so did the record's disc when it slid out. Between shelves there is
   room for both (about 40px over the straw and 30px over the disc fully out at 1440). The column is a grid item with
-  `min-width: 0`, so its drawn height can't feed back through its aspect ratio and widen it on phones. The case is in the page from the start, so it arrives with the hero, and the drawn shelf fades in behind it
+  `min-width: 0`, so its drawn height can't feed back through its aspect ratio and widen it on phones. The case is in the page from the start, so it arrives with the hero (it comes in by a veil of page color
+  fading off it, never by fading the column itself: an ancestor with opacity below 1 cuts frosted glass off from what's
+  behind it, so the shelf showed sharp through the doors for a moment), and the drawn shelf fades in behind it
   only once it is final (fonts in and titles redrawn, the sleeve art loaded or failed, capped at 2.5 s), so nothing
   behind the glass changes after it first shows. When the page loads the shelf sits behind a case: a white frame with two frosted
   sliding glass doors and small pulls at the seam, so the first look is the text beside it and only a blur of color
@@ -61,7 +63,8 @@ Mona Sans (variable width and weight), self-hosted.
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
-  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
+  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (flat green with soft panel seams and its button; no topstitching or eyelets, which
+  read as too detailed next to everything else), taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card

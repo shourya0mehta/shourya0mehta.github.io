@@ -175,6 +175,11 @@ main { overflow-x: clip; }
 .case:active .door-r { transform: translateX(3px); }
 .case.open { cursor: default; pointer-events: none; }
 html:not(.js) .case { display: none; }
+/* the column fades in under a veil of page color, not with opacity: an ancestor with opacity below 1 cuts the frosted
+   glass off from what's behind it, so the shelf would show sharp through the doors until the fade ended */
+.shelf-veil { position: absolute; z-index: 5; inset: -40px -46px -60px -34px; background: var(--paper); pointer-events: none; opacity: 0; }
+html.js .shelf-veil { opacity: 1; transition: opacity var(--t-lg) var(--ease-out) var(--rd, 0ms); }
+html.js .shelf-veil.in { opacity: 0; }
 .case.open .door { opacity: 0; transition: transform 520ms var(--ease-out), opacity 220ms ease 260ms; }
 .case.open .door-l { transform: translateX(-102%); }
 .case.open .door-r { transform: translateX(102%); }
@@ -536,6 +541,7 @@ body { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.js .name .ln > span, html.js [data-fade], html.js .job[data-fold] { transform: none; opacity: 1; transition: none; }
+  html.js .shelf-veil { display: none; }
   html.js .world .w-clip { opacity: 1; transform: none; transition: none; }
   .world.is-in, .world.is-out { animation: none; }
   .stage, .tab-hl, .rail-ring { transition-duration: 0s !important; }
@@ -605,7 +611,7 @@ body { position: relative; }
         <p class="links"><span class="soc"><a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a><a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a></span></p>
       </div>
       </div>
-      <div class="shelf-col" data-fade style="--rd:420ms">
+      <div class="shelf-col">
         <div class="shelf3d" role="group" aria-label="Things on my shelf">
           <canvas aria-hidden="true"></canvas>
           <button class="hit" type="button" data-k="b0" data-t="The Creative Act" data-cap="Rick Rubin" aria-label="The Creative Act" aria-describedby="d-b0"><span class="vh" id="d-b0">Rick Rubin</span></button>
@@ -625,6 +631,7 @@ body { position: relative; }
           <div class="shelf-tag" aria-hidden="true"><div class="tag-card"><i class="tag-bg"></i><div class="tag-txt"><b></b><span></span></div></div></div><div class="tag-measure" aria-hidden="true"><b></b><span></span></div>
         </div>
         <button class="case" type="button" aria-label="Open the shelf"><span class="case-glass" aria-hidden="true"><span class="door door-l"><i></i></span><span class="door door-r"><i></i></span></span></button>
+        <span class="shelf-veil" aria-hidden="true" style="--rd:420ms"></span>
       </div>
     </div>
   </section>
@@ -948,7 +955,7 @@ body { position: relative; }
   // ---- entrances ----
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("ready")));
   const showAll = els => els.forEach(el => el.classList.add("in"));
-  const entering = $$("[data-fade], [data-fold]");
+  const entering = $$("[data-fade], [data-fold], .shelf-veil");
   if (reduce || !("IntersectionObserver" in window)) showAll(entering);
   else {
     const io = new IntersectionObserver(entries => {
@@ -2883,7 +2890,11 @@ body { position: relative; }
     });
     if (!on) setTimeout(() => nameSpans.forEach(sp => { sp.style.transition = ""; }), dur + 150);
   }
-  const heroBits = [...d.querySelectorAll(".hero .roles, .hero .hi, .hero .poke, .hero .links, .hero .shelf-col")], heroMarks = [...d.querySelectorAll(".hero .mk")];
+  const heroBits = [...d.querySelectorAll(".hero .roles, .hero .hi, .hero .poke, .hero .links")], heroMarks = [...d.querySelectorAll(".hero .mk")];
+  // the shelf column comes in last, by fading a veil of page color off it: fading the column itself would stop the
+  // case's frosted glass from blurring while it faded (an ancestor with opacity below 1 cuts the glass off from what's
+  // behind it), so the shelf showed sharp through the doors for a moment
+  const heroVeil = d.querySelector(".hero .shelf-veil");
   function holdHero(on, fast) {
     const io = "cubic-bezier(0.16, 1, 0.3, 1)";
     heroBits.forEach((el, i) => {
@@ -2898,6 +2909,10 @@ body { position: relative; }
       mk.style.transition = `opacity 180ms ease-out ${dl}ms, scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1) ${dl}ms`;
       mk.style.scale = ""; mk.style.opacity = "";
     });
+    if (heroVeil) {
+      if (on) { heroVeil.style.transition = "none"; heroVeil.style.opacity = "1"; }
+      else { const dl = fast ? 4 * 40 : 120 + 4 * 110; heroVeil.style.transition = `opacity ${fast ? 220 : 380}ms ${io} ${dl}ms`; heroVeil.style.opacity = "0"; }
+    }
     if (!on) setTimeout(() => { heroBits.forEach(el => { el.style.transition = ""; }); heroMarks.forEach(mk => { mk.style.transition = ""; }); }, 1500);
   }
   function raise(on) { cv.style.zIndex = on ? "60" : ""; shCv.style.zIndex = on ? "59" : ""; say.style.zIndex = on ? "61" : ""; }
@@ -2967,7 +2982,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b13";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b14";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelf sizes itself from its width and keeps its own spacing (with room between shelves for the straw and the

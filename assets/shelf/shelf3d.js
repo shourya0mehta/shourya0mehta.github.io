@@ -192,7 +192,7 @@ function recordDiscTex() {
 }
 // ---------- a thrifted dad cap ----------
 // A six-panel crown: a low dome over an oval base (heads are longer than wide), the soft front panels sitting a
-// little lower, seams running from the button to the base with topstitching beside them, an eyelet in each panel.
+// little lower, soft seams running from the button to the base.
 // Built with the brim pointing along +z and the base on y = 0. u runs round from the front centre seam, v down.
 function capCrownGeo(Rx, Rz, H, nu = 72, nv = 22) {
   const pos = [], uv = [], idx = [];
@@ -220,7 +220,7 @@ function capCrownGeo(Rx, Rz, H, nu = 72, nv = 22) {
   return g;
 }
 // The brim: a crescent that grows out of the front of the crown, pre-curved so its sides bend down toward the edge.
-// It has a top (stitched in rows that follow its edge), an underside, and a rounded front edge.
+// It has a top, an underside, and a rounded front edge.
 function capBrimGeo(Rx, Rz, phiB, Lb, th, ns = 48, nl = 12) {
   const z0 = Rz * Math.cos(phiB), Ax = Rx * Math.sin(phiB), Az = Rz - z0 + Lb;
   const P = (s, l) => {
@@ -258,22 +258,10 @@ function capBrimGeo(Rx, Rz, phiB, Lb, th, ns = 48, nl = 12) {
   return g;
 }
 function capCrownTex(col) {
+  // flat like everything else on the shelf: the six panels meet in soft seams, no topstitching or eyelets
   return canvasTex(1024, 256, (g, w, h) => {
     g.fillStyle = css(col); g.fillRect(0, 0, w, h);
-    for (let k = 0; k <= 6; k++) {                                   // seams, with topstitching either side
-      const x = k / 6 * w;
-      g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(x - 1.5, 0, 3, h);
-      g.strokeStyle = "rgba(246, 240, 226, .85)"; g.lineWidth = 1.6; g.setLineDash([6, 4]);
-      for (const o of [-7, 7]) { g.beginPath(); g.moveTo(x + o, 6); g.lineTo(x + o, h); g.stroke(); }
-      g.setLineDash([]);
-    }
-    for (let k = 0; k < 6; k++) {                                    // an eyelet in each panel
-      const x = (k + 0.5) / 6 * w, y = 0.34 * h;
-      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x, y, 9, 5, 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(246, 240, 226, .8)"; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, 12, 7, 0, 0, Math.PI * 2); g.stroke();
-    }
-    g.strokeStyle = "rgba(246, 240, 226, .85)"; g.lineWidth = 1.6; g.setLineDash([6, 4]);
-    g.beginPath(); g.moveTo(0, h * 0.95); g.lineTo(w, h * 0.95); g.stroke(); g.setLineDash([]);
+    for (let k = 0; k <= 6; k++) { g.fillStyle = "rgba(0,0,0,.13)"; g.fillRect(k / 6 * w - 1.5, 0, 3, h); }
     // the back: an arched opening over the adjustable strap, with its little metal slider
     g.fillStyle = "rgba(24, 52, 38, .7)"; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.42, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.5, w * 0.58, h * 0.8); g.lineTo(w * 0.58, h); g.fill();
     g.fillStyle = css(col); g.fillRect(w * 0.42, h * 0.86, w * 0.16, h * 0.1);
@@ -281,11 +269,7 @@ function capCrownTex(col) {
   });
 }
 function capBrimTex(col) {
-  return canvasTex(512, 128, (g, w, h) => {
-    g.fillStyle = css(col); g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(246, 240, 226, .85)"; g.lineWidth = 1.6; g.setLineDash([6, 4]);
-    for (const l of [0.32, 0.47, 0.62, 0.76, 0.89]) { g.beginPath(); g.moveTo(0, (1 - l) * h); g.lineTo(w, (1 - l) * h); g.stroke(); }
-  });
+  return canvasTex(512, 128, (g, w, h) => { g.fillStyle = css(col); g.fillRect(0, 0, w, h); });
 }
 // ---------- the things ----------
 // Books are seen straight from the side: only the spine faces you, and their tops are the cover colour, so the
