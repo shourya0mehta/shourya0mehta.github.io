@@ -154,7 +154,7 @@ a:hover > .arr { transform: translate(2px, -2px); }
 /* the shelf's canvas and the project screens reach past the right edge on phones; clip them there so the page
    doesn't render zoomed out with a sideways wiggle (clip, not hidden: it makes no scroll container) */
 main { overflow-x: clip; }
-.shelf-col { position: relative; align-self: stretch; display: flex; flex-direction: column; }
+.shelf-col { position: relative; align-self: start; min-width: 0; }   /* min-width: its drawn height must not widen its grid track */
 /* the case: a white frame with two frosted sliding doors over the shelf until someone opens it, so the first look is
    the text beside it and only a blur of color behind the glass. Hover parts the doors a little; a press slides them
    away into the frame and the frame fades, leaving the shelf as it always was. */
@@ -174,12 +174,13 @@ main { overflow-x: clip; }
 .case:active .door-l { transform: translateX(-3px); }
 .case:active .door-r { transform: translateX(3px); }
 .case.open { cursor: default; pointer-events: none; }
+html:not(.js) .case { display: none; }
 .case.open .door { opacity: 0; transition: transform 520ms var(--ease-out), opacity 220ms ease 260ms; }
 .case.open .door-l { transform: translateX(-102%); }
 .case.open .door-r { transform: translateX(102%); }
 .case.open::before { opacity: 0; transition-delay: 300ms; }
 .case:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.shelf3d { position: relative; flex: 1; min-height: calc(var(--ns) * 3); }
+.shelf3d { position: relative; width: 100%; aspect-ratio: 1 / 1.62; }   /* what the drawn shelf will need, so nothing shifts */
 .shelf3d canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--t-lg) var(--ease-out); }
 .shelf3d.live canvas { opacity: 1; }
 .hit { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -221,8 +222,7 @@ main { overflow-x: clip; }
 @media (max-width: 899px) {
   .hero { --ns: clamp(64px, 12.8vw, 188px); }
   .hero-grid { grid-template-columns: 1fr; }
-  .shelf-col { max-width: 520px; display: block; }
-  .shelf3d { flex: none; width: 100%; min-height: 0; aspect-ratio: 1 / 1.72; }
+  .shelf-col { max-width: 520px; }
   .pk-r { display: none; }
   .case { inset: -16px -12px -14px; border-radius: 22px; }
   .case-glass { border-radius: 13px; }
@@ -624,7 +624,7 @@ body { position: relative; }
           <button class="hit" type="button" data-k="pickle" data-t="Pickleball" data-cap="Self-proclaimed pickleball pro." aria-label="Pickleball" aria-describedby="d-pickle"><span class="vh" id="d-pickle">Self-proclaimed pickleball pro.</span></button>
           <div class="shelf-tag" aria-hidden="true"><div class="tag-card"><i class="tag-bg"></i><div class="tag-txt"><b></b><span></span></div></div></div><div class="tag-measure" aria-hidden="true"><b></b><span></span></div>
         </div>
-        <button class="case" type="button" aria-label="Open the shelf" hidden><span class="case-glass" aria-hidden="true"><span class="door door-l"><i></i></span><span class="door door-r"><i></i></span></span></button>
+        <button class="case" type="button" aria-label="Open the shelf"><span class="case-glass" aria-hidden="true"><span class="door door-l"><i></i></span><span class="door door-r"><i></i></span></span></button>
       </div>
     </div>
   </section>
@@ -2967,32 +2967,26 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b12";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b13";
   const host = document.querySelector(".shelf3d");
   if (host) {
-    // the shelf spans the left column: the bottom shelf rests on the line of the link logos and the other two keep the
-    // shelf's own spacing above it, so the books' tops meet the top of the name and nothing has to shrink. Measured from
-    // layout (offsetTop), so the slide-in transforms on the opening don't move them.
-    const offY = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    // the shelf sizes itself from its width and keeps its own spacing (with room between shelves for the straw and the
+    // record), starting at the top of the name; it runs a little past the logos rather than squeezing to meet them
     const twoCol = matchMedia("(min-width: 900px)");
-    const links = document.querySelector(".hero .links .soc");
-    const targets = () => {
-      if (!twoCol.matches || !links) return null;
-      const bot = offY(links) + links.offsetHeight - 9 - offY(host), k = bot / 3.36;   // 9: the logos sit inside 44px targets
-      return [1.10 * k, 2.14 * k, bot];
-    };
     let api = null;
-    try { api = mountShelf(host, { targets }); } catch (e) { api = null; }
-    if (api) { window.shelf3d = api; host.classList.add("live"); twoCol.addEventListener("change", () => api.fit()); }
+    try { api = mountShelf(host, {}); } catch (e) { api = null; }
+    // the drawn shelf shows only once it's final (fonts and the sleeve art in), so it fades in once, behind the glass
+    if (api) { window.shelf3d = api; (api.ready || Promise.resolve()).then(() => host.classList.add("live")); twoCol.addEventListener("change", () => api.fit()); }
     else host.classList.add("flat");
-    // the case stays shut until pressed (only over the drawn shelf; the plain chips need no cover)
+    // the case is in the page from the start and stays shut until pressed (the plain chips need no cover)
     const kase = document.querySelector(".case");
+    if (!api && kase) kase.remove();
     if (api && kase) {
-      host.inert = true; kase.hidden = false;
+      host.inert = true;
       kase.addEventListener("click", () => {
         if (kase.classList.contains("open")) return;
         const keys = kase.matches(":focus-visible");
-        kase.classList.add("open"); host.inert = false;
+        kase.classList.add("open"); host.inert = false; host.classList.add("live");
         if (keys) host.querySelector(".hit")?.focus({ preventScroll: true });   // from the keyboard, carry on into the shelf
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(() => { kase.hidden = true; }, still ? 0 : 640);

@@ -48,9 +48,13 @@ Mona Sans (variable width and weight), self-hosted.
   shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
-  round shadows, no shadow maps). On wide screens the shelf spans the left column: the bottom shelf rests on the line of the link logos and
-  the other two keep the shelf's own spacing above it, so the books' tops meet the top of the name and nothing
-  shrinks (books about 169px tall at 1440). When the page loads the shelf sits behind a case: a white frame with two frosted
+  round shadows, no shadow maps). The shelf sizes itself from its width and keeps its own spacing, starting at the top of the name (books
+  about 169px tall at 1440) and running a little past the link logos rather than squeezing to meet them: squeezed,
+  the boba's straw touched the shelf above and so did the record's disc when it slid out. Between shelves there is
+  room for both (about 40px over the straw and 30px over the disc fully out at 1440). The column is a grid item with
+  `min-width: 0`, so its drawn height can't feed back through its aspect ratio and widen it on phones. The case is in the page from the start, so it arrives with the hero, and the drawn shelf fades in behind it
+  only once it is final (fonts in and titles redrawn, the sleeve art loaded or failed, capped at 2.5 s), so nothing
+  behind the glass changes after it first shows. When the page loads the shelf sits behind a case: a white frame with two frosted
   sliding glass doors and small pulls at the seam, so the first look is the text beside it and only a blur of color
   behind the glass. Hover parts the doors a few pixels, showing a sharp sliver of the shelf; a press slides them away
   into the frame, the frame fades, and the shelf is exactly as it was (about 600 ms; instant with reduced motion).

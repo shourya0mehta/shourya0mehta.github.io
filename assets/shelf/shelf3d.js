@@ -174,8 +174,9 @@ function recordSleeveTex(onReady) {
     const canvas = texture.image;
     canvas.getContext("2d").drawImage(art, 0, 0, canvas.width, canvas.height);
     texture.needsUpdate = true;
-    onReady();
+    onReady(true);
   };
+  art.onerror = () => onReady(false);
   art.src = new URL("./blond-cover-v4.webp", import.meta.url).href;
   return texture;
 }
@@ -661,11 +662,13 @@ export function mountShelf(host, opts = {}) {
   spring("plushSq", 3.2, 0.3); spring("plushPress", 2.4, 0.78); spring("plushFlap", 4.4, 0.18); spring("plushTuft", 3.4, 0.24);
 
   // ---------- a record half out of its sleeve ----------
+  let sleeveDone = null;
+  const sleeveReady = new Promise(r => { sleeveDone = r; });
   const record = new THREE.Group();
   const sw = 0.74, lean = 0.12;
   const sleeveLean = new THREE.Group();
   const paper = flat(0xEBEBEB);
-  const sleeve = mesh(rbox(sw, sw, 0.03, 0.012), [paper, paper, paper, paper, flat(0xffffff, { map: recordSleeveTex(() => fit()) }), paper]);
+  const sleeve = mesh(rbox(sw, sw, 0.03, 0.012), [paper, paper, paper, paper, flat(0xffffff, { map: recordSleeveTex(ok => { if (ok) fit(); sleeveDone(); }) }), paper]);
   sleeve.position.set(0, sw / 2, -0.015);
   const discSlide = new THREE.Group(); discSlide.position.set(0.09, sw / 2 + 0.1, -0.04);
   const discFace = new THREE.Group(); discFace.rotation.x = Math.PI / 2;
@@ -760,7 +763,8 @@ export function mountShelf(host, opts = {}) {
       px = tg;
     } else {
       a = r.width / widest;
-      const p0 = a * (TIER_H[0] + 0.08), p1 = p0 + a * (TIER_H[1] + 0.24), p2 = p1 + a * (TIER_H[2] + 0.2);
+      // room between shelves: the boba's straw and the record's disc (when it slides out) clear the shelf above
+      const p0 = a * (TIER_H[0] + 0.08), p1 = p0 + a * (TIER_H[1] + 0.36), p2 = p1 + a * (TIER_H[2] + 0.28);
       px = [p0, p1, p2];
       const want = Math.round(p2 + a * 0.32);
       if (Math.abs(want - lastH) > 1) { lastH = want; host.style.height = want + "px"; }
@@ -1054,6 +1058,10 @@ export function mountShelf(host, opts = {}) {
   };
   fit();
   new ResizeObserver(() => fit()).observe(host);
-  if (document.fonts) document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); });
+  const fontsReady = document.fonts ? document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); }) : Promise.resolve();
+  // ready: the fonts are in (the titles redrawn in them, the page's columns settled) and the sleeve art has loaded or
+  // failed, so the first look at the shelf is its final one; capped in case something hangs
+  api.ready = Promise.race([Promise.all([fontsReady, sleeveReady]), new Promise(r => setTimeout(r, 2500))])
+    .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   return api;
 }
