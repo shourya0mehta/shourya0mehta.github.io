@@ -3,7 +3,6 @@
 // laid over each thing handle hover, focus and taps, so it works with a keyboard and a screen reader.
 import * as THREE from "../vendor/three.module.min.js";
 import { RoundedBoxGeometry } from "../vendor/RoundedBoxGeometry.js";
-import { BOOKS, makeBook, redrawBookTextures } from "./books.js?v=full-width-bands";
 
 const D = 0.6;                // shelf depth (the wall is z = 0, the front edge z = D)
 const T = 0.085;              // shelf thickness
@@ -78,6 +77,28 @@ class Spring {
   get moving() { return Math.abs(this.x - this.t) > 1e-4 || Math.abs(this.v) > 1e-3; }
   kick(v) { this.v += v; }
 }
+// Something standing on a flat base (the big pinecone, the cup) rocks about whichever edge of its base it leans on.
+// Gravity pulls it back upright with a nearly steady pull, and each time it passes upright it lands on the other edge
+// and keeps only part of its speed (e). So each rock is smaller and quicker than the last until it stops, the way a
+// real block rocks to rest (a spring would sway evenly instead).
+class Rocker {
+  constructor(acc, e = 0.75) { this.a = 0; this.w = 0; this.acc = acc; this.e = e; }
+  kick(w) { this.w += w; }
+  get moving() { return this.a !== 0 || this.w !== 0; }
+  step(dt) {
+    if (!this.moving) return;
+    const side = this.a > 0 || (this.a === 0 && this.w > 0) ? 1 : -1;
+    this.w -= side * this.acc * dt;
+    const a = this.a + this.w * dt;
+    if (a * side < 0) {
+      this.w *= this.e; this.a = 0;
+      if (Math.abs(this.w) < 0.3) this.w = 0;
+    } else this.a = a;
+  }
+}
+const TAU = Math.PI * 2;
+// where C ends up when the body turns by a about the point P (in the x-y plane, seen from the front)
+const pivotAbout = (out, P, C, a) => { const dx = C.x - P.x, dy = C.y - P.y, c = Math.cos(a), s = Math.sin(a); return out.set(P.x + dx * c - dy * s, P.y + dx * s + dy * c, C.z); };
 
 const flat = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
 
@@ -118,6 +139,31 @@ function pickleTex() {
   });
 }
 // ---------- textures for the new things ----------
+const FONT = '"Mona Sans", ui-sans-serif, system-ui, sans-serif';
+const redraws = [];
+// a spine with just the title, set as big as the spine allows (condensed caps, one line)
+function spineTitleTex(b) {
+  const w = 128, h = Math.round(128 * b.h / b.w);
+  const t = canvasTex(w, h, () => {});
+  const draw = () => {
+    const g = t.image.getContext("2d");
+    g.fillStyle = css(b.c); g.fillRect(0, 0, w, h);
+    g.fillStyle = b.ink; g.globalAlpha = 0.26; g.fillRect(0, h * 0.04, w, h * 0.011); g.fillRect(0, h * 0.949, w, h * 0.011); g.globalAlpha = 1;
+    const title = b.t.toUpperCase(), room = h * 0.8, across = w * 0.62;
+    const setFont = f => { g.font = `780 ${f}px ${FONT}`; if ("fontStretch" in g) g.fontStretch = "condensed"; };
+    let f = Math.floor(across);
+    for (; f > 8; f--) { setFont(f); if (g.measureText(title).width <= room) break; }
+    setFont(f);
+    const cap = g.measureText("H").actualBoundingBoxAscent || f * 0.72;
+    g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2);
+    g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = b.ink;
+    g.fillText(title, 0, cap / 2);
+    g.restore();
+    t.needsUpdate = true;
+  };
+  draw(); redraws.push(draw);
+  return t;
+}
 function recordSleeveTex(onReady) {
   // Flat Blond artwork on the existing sleeve; the disc and its motion stay the same.
   const texture = canvasTex(512, 512, (g, w, h) => {
@@ -241,6 +287,21 @@ function capBrimTex(col) {
   });
 }
 // ---------- the things ----------
+// Books are seen straight from the side: only the spine faces you, and their tops are the cover colour, so the
+// shelf never looks like you are peering over the books. They stand shallow (about 0.2 deep), like real paperbacks.
+const BOOKS = [
+  { t: "The Creative Act", c: C.ink, ink: "#F4EEDF", h: 0.97, w: 0.17, d: 0.22 },
+  { t: "Norwegian Wood", c: C.green, ink: "#FFFFFF", h: 0.88, w: 0.15, d: 0.21 },
+  { t: "Dreams from My Father", c: C.orangeLite, ink: "#FFFFFF", h: 0.95, w: 0.18, d: 0.23 },
+  { t: "Tao Te Ching", c: C.yellow, ink: "#26262B", h: 0.8, w: 0.14, d: 0.19 },
+  { t: "When Breath Becomes Air", c: C.paper, ink: "#26262B", h: 1.0, w: 0.17, d: 0.22 },
+  { t: "Looking for Alaska", c: C.blue, ink: "#26262B", h: 0.87, w: 0.15, d: 0.21 },
+];
+function makeBook(b) {
+  const cover = flat(b.c);
+  const sp = flat(0xffffff, { map: spineTitleTex(b) });
+  return mesh(rbox(b.w, b.h, b.d, 0.008), [cover, cover, cover, cover, sp, cover]);
+}
 // A pinecone, built standing on its stem (+y): woody scales on a golden-angle spiral around a thin core,
 // opening downward near the stem, straight out in the middle and closing toward the tip. Each scale is narrow
 // where it grows from the core, wide and thick at its tip, and lighter there.
@@ -394,7 +455,7 @@ export function mountShelf(host, opts = {}) {
   const sp = {};   // springs, by name
   const spring = (name, f, z) => (sp[name] = new Spring(0, f, z));
 
-  // ---------- books: five standing, the last leaning on them; each one slides up when you point at it ----------
+  // ---------- books: five standing, the last leaning on them; each one slides up out of the row while you point at it ----------
   const books = new THREE.Group();
   const bookParts = [];
   let bx = 0;
@@ -402,7 +463,7 @@ export function mountShelf(host, opts = {}) {
     const m = makeBook(b);
     const slot = new THREE.Group(); slot.add(m);
     m.position.y = b.h / 2;
-    spring("book" + i, 3.2, 0.62);
+    spring("book" + i, 2.6, 1);
     if (i < BOOKS.length - 1) { slot.position.set(bx + b.w / 2, 0, 0.09 + b.d / 2); bx += b.w + 0.008; }
     else {
       const leanA = 0.26, xr = bx - 0.008;
@@ -431,7 +492,8 @@ export function mountShelf(host, opts = {}) {
   const L3 = lying(c3); const c3X = 0.56, c3Z = 0.4; L3.w.position.set(c3X, 0, c3Z); L3.w.rotation.y = Math.PI / 2 - 0.25;
   cones.add(c1w, L2.w, L3.w);
   const conesR = lift(cones).max.x;
-  spring("c1Rock", 1.8, 0.28); spring("c2Roll", 1.5, 0.35); spring("coneRoll", 1.6, 0.34);
+  const c1R = new Rocker(22, 0.76); spring("c2Roll", 1.5, 0.35); spring("coneRoll", 1.6, 0.4);
+  const coneHit = { right: true, left: true };   // set false by a flick, so each knock happens once
 
   // ---------- a pencil lying in front ----------
   const pencil = new THREE.Group();
@@ -446,13 +508,18 @@ export function mountShelf(host, opts = {}) {
   roll.rotation.x = Math.PI / 6;
   const apothem = pr * Math.cos(Math.PI / 6);
   roll.position.y = apothem;
-  pencil.add(roll);
+  // picked up by the eraser end, it pivots on the shelf where the body meets the sharpened tip
+  const tipX = pl / 2, liftG = new THREE.Group(), liftIn = new THREE.Group();
+  liftG.position.x = tipX; liftIn.position.x = -tipX; liftIn.add(roll); liftG.add(liftIn); pencil.add(liftG);
   pencil.rotation.y = 0.03;
-  spring("pencilRoll", 2.2, 0.5); spring("pencilHop", 3.4, 0.42);
+  spring("pencilRoll", 2.2, 0.42);
+  const pLift = { on: false, t: 0, a: 0, w: 0, falling: false, rolled: false };
 
   // ---------- a thrifted dad cap, side on, brim to the right ----------
   const capCol = 0x5E9E78, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
-  const cap = new THREE.Group(); cap.rotation.y = 1.2;
+  const cap = new THREE.Group();                                             // where it sits on the shelf
+  const capFlip = new THREE.Group(), capFlipIn = new THREE.Group();          // turns about the cap's middle when tossed
+  const capTurn = new THREE.Group(); capTurn.rotation.y = 1.2;               // side on, brim to the right
   const capTip = new THREE.Group(); capTip.position.z = Rz + Lb;          // tips forward on the brim's edge, like tipping a hat
   const capBody = new THREE.Group(); capBody.position.z = -(Rz + Lb);
   const crown = mesh(capCrownGeo(Rx, Rz, Hc), flat(0xffffff, { map: capCrownTex(capCol), side: THREE.DoubleSide }));
@@ -460,10 +527,23 @@ export function mountShelf(host, opts = {}) {
   const capButton = mesh(new THREE.SphereGeometry(0.021, 16, 10), flat(capCol)); capButton.scale.set(1, 0.5, 1); capButton.position.set(0, Hc + 0.003, -0.018);
   const capShape = new THREE.Group(); capShape.add(crown, capBrim, capButton);
   capShape.rotation.x = -0.05;                                                // rests on the back of its base and the bent brim
-  capBody.add(capShape); capTip.add(capBody); cap.add(capTip);
+  capBody.add(capShape); capTip.add(capBody); capTurn.add(capTip); capFlipIn.add(capTurn); capFlip.add(capFlipIn); cap.add(capFlip);
   { cap.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(capShape); capShape.position.y -= bb.min.y; }
   const capBox = (() => { cap.updateMatrixWorld(true); return new THREE.Box3().setFromObject(cap); })();
   spring("capTip", 2.4, 0.42);
+  // The toss: it rocks back onto the back of its base (the brim comes up), pops up turning one full turn about the
+  // middle of its outline, and comes down upright where it was. Worked out once from the cap's size.
+  const capC = capBox.getCenter(new THREE.Vector3()), capBack = new THREE.Vector3(capBox.min.x + 0.03, 0, capC.z);
+  capFlip.position.copy(capC); capFlipIn.position.copy(capC).negate();
+  const capR = Math.max(...[capBox.min.x, capBox.max.x].flatMap(x => [capBox.min.y, capBox.max.y].map(y => Math.hypot(x - capC.x, y - capC.y))));
+  const TOSS = { t0: 0.15, back: 0.22, g: 20, h: 0.34 };
+  {
+    const L = pivotAbout(new THREE.Vector3(), capBack, capC, TOSS.back);
+    TOSS.x0 = L.x; TOSS.y0 = L.y; TOSS.v = Math.sqrt(2 * TOSS.g * TOSS.h);
+    TOSS.tf = (TOSS.v + Math.sqrt(TOSS.v * TOSS.v - 2 * TOSS.g * (capC.y - TOSS.y0))) / TOSS.g;   // back down to its resting height
+    TOSS.peak = TOSS.y0 + TOSS.v * TOSS.v / (2 * TOSS.g);
+  }
+  const toss = { on: false, t: 0 };
 
   // ---------- taro boba in a clear cup: the lavender tea fills it, pearls settled at the bottom against the cup ----------
   const boba = new THREE.Group();
@@ -499,9 +579,11 @@ export function mountShelf(host, opts = {}) {
   const strawPivot = new THREE.Group(); strawPivot.position.set(0.03, cupH, 0);
   const straw = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.46, 18), flat(C.orangeLite)); straw.position.y = 0.1;
   strawPivot.add(straw); strawPivot.rotation.z = -0.2;
-  const cupBody = new THREE.Group(); cupBody.add(tea, pearls, cupWall, lid, rim, strawPivot);
+  const pearlSpin = new THREE.Group(); pearlSpin.add(pearls);               // the pearls swirl round the cup together
+  const cupBody = new THREE.Group(); cupBody.add(tea, pearlSpin, cupWall, lid, rim, strawPivot);
   boba.add(cupBody);
-  spring("bobaHop", 3.2, 0.32); spring("straw", 3.6, 0.2);
+  const cupRk = new Rocker(16, 0.66); spring("straw", 2.8, 0.22);
+  const swirl = { t: -1, w: 0, a: 0 };   // t: time into a swirl (or -1), w and a: how fast and how far the tea has turned
 
   // ---------- the plush: his strawberry bird ----------
   // Kept as plain as everything else on the shelf: a red pear of a body sitting on the shelf, a green tuft on top, two
@@ -570,7 +652,7 @@ export function mountShelf(host, opts = {}) {
   plush.add(plushBody);
   plush.rotation.y = -0.1; plush.scale.setScalar(1.3);   // the real one is a big plush, so it stands taller than the cup
   const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
-  spring("plushSq", 3.4, 0.28); spring("plushHop", 3.0, 0.3); spring("plushFlap", 4.4, 0.15); spring("plushTuft", 3.6, 0.22);
+  spring("plushSq", 3.2, 0.3); spring("plushPress", 2.4, 0.78); spring("plushFlap", 4.4, 0.18); spring("plushTuft", 3.4, 0.24);
 
   // ---------- a record half out of its sleeve ----------
   const record = new THREE.Group();
@@ -588,8 +670,9 @@ export function mountShelf(host, opts = {}) {
   sleeveLean.rotation.x = -lean;
   record.add(sleeveLean);
   record.position.z = Math.sin(lean) * sw + 0.03;
-  spring("discOut", 2.6, 0.55);
+  spring("discOut", 2.1, 1);
   let discSpin = 0, discAng = 0;
+  const play = { on: false, t: 0, hov: false };
 
   // ---------- basketball and pickleball ----------
   const br = 0.28;
@@ -602,8 +685,8 @@ export function mountShelf(host, opts = {}) {
   const pk = new THREE.Group();
   const pkMesh = mesh(new THREE.SphereGeometry(pkr, 40, 24), flat(0xffffff, { map: pickleTex() })); pkMesh.position.y = pkr; pkMesh.rotation.set(0.4, 0.3, 0);
   const pkSquash = new THREE.Group(); pkSquash.add(pkMesh); pk.add(pkSquash);
-  spring("ballHop", 4, 0.5); spring("pkRoll", 1.4, 0.5);
-  const ballP = { y: 0, v: 0, air: false, rot: 0, sq: 0 }, pkP = { y: 0, v: 0, air: false, sq: 0 };
+  spring("ballPress", 3.2, 0.6); spring("pkRoll", 1.4, 0.5); spring("pkPress", 4, 0.6);
+  const ballP = { y: 0, v: 0, air: false, w: 0, rot: 0, sq: 0 }, pkP = { y: 0, v: 0, air: false, w: 0, rot: 0, sq: 0 };
 
   // ---------- layout: which things sit on which shelf ----------
   const items = {
@@ -721,8 +804,14 @@ export function mountShelf(host, opts = {}) {
   }
 
   // ---------- motion ----------
+  // Each thing has two moves. Pointing at it is a light touch: it notices (a rock, a jiggle, a lift that lasts while you
+  // point). Clicking or tapping is something you'd do with it: flick the pinecone, pick up the pencil, toss the cap,
+  // swirl the boba, squeeze the plush, play the record, dribble the ball, bounce the pickleball off a paddle.
+  // The moves follow the physics of the thing: rocking about the edge it leans on, falling under gravity, bouncing
+  // lower each time, rolling as far as it turns, settling slowly when it's soft.
   let running = false, last = 0;
-  const moving = () => Object.values(sp).some(s => s.moving) || ballP.air || ballP.sq > 0 || pkP.air || pkP.sq > 0 || Math.abs(discSpin) > 0.02;
+  const moving = () => Object.values(sp).some(s => s.moving) || c1R.moving || cupRk.moving || pLift.on || toss.on || swirl.t >= 0 || swirl.w !== 0 ||
+    play.on || ballP.air || ballP.sq > 0 || pkP.air || pkP.sq > 0 || discSpin !== 0;
   const bounce = (P, dt, g, rest, onLand) => {
     if (P.air) {
       P.v -= g * dt; P.y += P.v * dt;
@@ -732,78 +821,213 @@ export function mountShelf(host, opts = {}) {
         else { P.v = 0; P.air = false; }
       }
     }
-    P.sq = Math.max(0, P.sq - dt * 1.2);
+    P.sq = Math.max(0, P.sq - dt * 1.6);
   };
   const sq = (g, s, kx = 0.05, ky = 0.07) => g.scale.set(1 + s * kx, 1 - s * ky, 1 + s * kx);
+  const fp = new THREE.Vector3();
   function update(dt) {
     for (const s of Object.values(sp)) s.step(dt);
+    c1R.step(dt); cupRk.step(dt);
+    // books slide up out of the row, easing to a stop (friction from the books beside them, so no bounce)
     bookParts.forEach((p, i) => { p.m.position.y = p.b.h / 2 + Math.max(0, sp["book" + i].x) * p.b.h * 0.36; });
-    // cones: the big one rocks on the edge of its scales, the long one rolls a little, the small one rolls off the pile and back
-    { const th = sp.c1Rock.x * 0.75, ex = th > 0 ? -c1Base : c1Base; c1w.rotation.z = th; c1w.position.x = c1X + ex * (1 - Math.cos(th)); c1w.position.y = -ex * Math.sin(th); }
+    // cones: the big one rocks on the edge of its scales. A flick tips it hard to the right, where it knocks the small
+    // one (which rolls out a little and rocks back onto its side); on the way back it bumps the long one behind it.
+    {
+      const th = c1R.a, ex = th > 0 ? -c1Base : c1Base;
+      c1w.rotation.z = th; c1w.position.x = c1X + ex * (1 - Math.cos(th)); c1w.position.y = -ex * Math.sin(th);
+      if (!coneHit.right && th < -0.15) { coneHit.right = true; sp.coneRoll.kick(1.7); }
+      if (coneHit.right && !coneHit.left && th > 0.05) { coneHit.left = true; sp.c2Roll.kick(-1.1); }
+    }
     { const al = sp.c2Roll.x * 3.4; L2.roll.rotation.x = al; L2.roll.position.z = al * L2.r; }
     { const d = sp.coneRoll.x * 0.55; L3.roll.rotation.x = d / L3.r; L3.roll.position.z = d; }
-    // pencil: hops and turns one face, in place
-    roll.rotation.x = Math.PI / 6 + sp.pencilRoll.x; roll.position.y = apothem + Math.max(0, sp.pencilHop.x) * 0.35;
-    // cap: tips forward like a hat and settles
+    // pencil: rocks onto an edge of its hexagon (its middle rises as it does). Picked up by the eraser end, it pivots
+    // on the tip end, then drops back under gravity, bounces once and rolls toward a face from the knock.
+    if (pLift.on) {
+      pLift.t += dt;
+      if (!pLift.falling) {
+        const k = Math.min(1, pLift.t / 0.22); pLift.a = 0.2 * k * k * (3 - 2 * k);
+        if (pLift.t >= 0.3) { pLift.falling = true; pLift.w = 0; }
+      } else {
+        pLift.w -= 42 * Math.cos(pLift.a) * dt; pLift.a += pLift.w * dt;
+        if (pLift.a <= 0) {
+          pLift.a = 0;
+          if (pLift.w < -1.1) { if (!pLift.rolled) { pLift.rolled = true; sp.pencilRoll.kick(-2.6); } pLift.w *= -0.28; }
+          else { pLift.on = false; pLift.w = 0; }
+        }
+      }
+    }
+    liftG.rotation.z = -pLift.a;
+    { const r0 = sp.pencilRoll.x, e = Math.min(Math.PI / 6, Math.abs(r0)); roll.rotation.x = Math.PI / 6 + r0; roll.position.y = pr * Math.cos(Math.PI / 6 - e); }
+    // cap: rocks forward onto its brim and back. Tossed: rocks back onto the back of its base, pops up turning once and
+    // lands upright with a little rock onto the brim.
+    let fa = 0; fp.copy(capC);
+    if (toss.on) {
+      toss.t += dt; const t = toss.t;
+      if (t < TOSS.t0) { const k = t / TOSS.t0; fa = TOSS.back * k * k * (3 - 2 * k); pivotAbout(fp, capBack, capC, fa); }
+      else if (t < TOSS.t0 + TOSS.tf) { const u = t - TOSS.t0, k = u / TOSS.tf; fa = TOSS.back + (TAU - TOSS.back) * k; fp.set(lerp(TOSS.x0, capC.x, k), TOSS.y0 + TOSS.v * u - TOSS.g * u * u / 2, capC.z); }
+      else { toss.on = false; fa = 0; sp.capTip.kick(1.5); }
+    }
+    capFlip.rotation.z = fa; capFlip.position.copy(fp);
     capTip.rotation.x = Math.max(0, sp.capTip.x) * 2.2;
-    // boba: hops, the straw bobs
-    cupBody.position.y = Math.max(0, sp.bobaHop.x) * 0.1; sq(cupBody, Math.max(0, -sp.bobaHop.x) * 1.5, 0.04, 0.06); strawPivot.rotation.z = -0.2 + sp.straw.x * 0.3;
-    // plush: squish and a happy hop; the wings flap and the tuft sways, then both settle
-    plushBody.position.y = Math.max(0, sp.plushHop.x) * 0.12; sq(plushBody, sp.plushSq.x + Math.max(0, -sp.plushHop.x) * 1.2, 0.06, 0.09);
-    wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * sp.plushFlap.x * 1.1; });
+    // boba: rocks on the rim of its base. Swirled, the cup circles on the shelf; the tea and pearls swirl with it and
+    // keep turning after the cup stops (the pearls ride up the wall a little while they spin), and the straw lags.
+    let ox = 0, oz = 0;
+    if (swirl.t >= 0) {
+      swirl.t += dt;
+      const T = 1.05, k = swirl.t / T;
+      if (k >= 1) swirl.t = -1;
+      else {
+        const env = Math.sin(Math.PI * k) ** 2 * 0.036, ph = TAU * 1.7 * swirl.t;
+        ox = env * Math.sin(ph); oz = env * Math.cos(ph);
+        swirl.w += (7 - swirl.w) * (1 - Math.exp(-2.6 * dt)) * Math.sin(Math.PI * k);
+      }
+    }
+    if (swirl.t < 0) { swirl.w *= Math.exp(-1.25 * dt); if (Math.abs(swirl.w) < 0.03) swirl.w = 0; }
+    swirl.a += swirl.w * dt;
+    pearlSpin.rotation.y = swirl.a; pearlSpin.position.y = 0.016 * Math.min(1, Math.abs(swirl.w) / 6);
+    { const th = cupRk.a, ex = th > 0 ? -rB : rB; cupBody.rotation.z = th; cupBody.position.set(ox + ex * (1 - Math.cos(th)), -ex * Math.sin(th), oz); }
+    sp.straw.t = -ox * 14; strawPivot.rotation.z = -0.2 + sp.straw.x * 0.3;
+    // plush: poked, it jiggles; squeezed, it squashes and bulges, holds, then fills back out slowly like stuffing does,
+    // the wings pushed out by the squeeze and flapping as it lets go, the tuft springing
+    sq(plushBody, sp.plushSq.x + sp.plushPress.x * 1.7, 0.06, 0.09);
+    wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (sp.plushFlap.x * 1.1 + Math.max(0, sp.plushPress.x) * 0.4); });
     tuft.rotation.z = sp.plushTuft.x * 1.2;
-    // record: slides out of the sleeve, spins while out
+    // record: while you point at it, it slides partway out of the sleeve. Played, it comes all the way out and spins up
+    // like it's on a turntable, then winds down and slides back in.
+    if (play.on) {
+      play.t += dt;
+      const target = play.t < 1.9 ? 13 : 0;
+      discSpin += (target - discSpin) * (1 - Math.exp(-(target ? 3.2 : 1.3) * dt));
+      if (play.t > 1.9 && Math.abs(discSpin) < 0.5) { play.on = false; sp.discOut.t = play.hov ? 0.45 : 0; }
+    }
+    if (!play.on) { discSpin *= Math.exp(-2 * dt); if (Math.abs(discSpin) < 0.05) discSpin = 0; }
+    discAng += discSpin * dt; disc.rotation.y = discAng;
     discSlide.position.set(0.09 + sp.discOut.x * 0.12, sw / 2 + 0.1 + sp.discOut.x * 0.18, -0.04);
-    if (Math.abs(discSpin) > 0.02) { discAng += discSpin * dt; discSpin *= Math.exp(-1.1 * dt); } else discSpin = 0;
-    disc.rotation.y = discAng;
-    // basketball and pickleball: real bounces; the ball's landing nudges the pickleball
-    bounce(ballP, dt, 22, 0.52, v => { if (v > 2.2) sp.pkRoll.kick(0.35); });
-    bbSquash.scale.set(1 + ballP.sq * 0.6, 1 - ballP.sq, 1 + ballP.sq * 0.6);
-    bb.position.y = ys[2] + ballP.y + sp.ballHop.x;
-    bbMesh.rotation.z = 0.1 - ballP.y * 0.4;
-    bounce(pkP, dt, 26, 0.5);
-    pkSquash.scale.set(1 + pkP.sq * 0.6, 1 - pkP.sq, 1 + pkP.sq * 0.6);
-    pk.position.y = ys[2] + pkP.y; pk.position.x = pkBase + sp.pkRoll.x; pkMesh.rotation.z = -sp.pkRoll.x / pkr;
+    // basketball: pressed, it gives a little under your hand. Dribbled, it's pushed down, springs up spinning and bounces
+    // lower each time; its first hard landing makes the light pickleball beside it hop.
+    bounce(ballP, dt, 22, 0.7, v => { ballP.w *= 0.55; if (v > 2.2 && !pkP.air) { pkP.air = true; pkP.v = 0.9 + v * 0.12; } });
+    if (ballP.air) ballP.rot += ballP.w * dt;
+    { const s2 = ballP.sq + Math.max(0, sp.ballPress.x) * 0.05; bbSquash.scale.set(1 + s2 * 0.6, 1 - s2, 1 + s2 * 0.6); }
+    bb.position.y = ys[2] + ballP.y;
+    bbMesh.rotation.z = 0.1 + ballP.rot;
+    // pickleball: rolls a little when you point at it. Tapped down with a paddle, it squashes, pops up spinning and
+    // bounces low (it's a light plastic ball, so it doesn't bounce back much).
+    bounce(pkP, dt, 26, 0.45, () => { pkP.w *= 0.5; });
+    if (pkP.air) pkP.rot += pkP.w * dt;
+    { const s3 = pkP.sq + Math.max(0, sp.pkPress.x) * 0.08; pkSquash.scale.set(1 + s3 * 0.6, 1 - s3, 1 + s3 * 0.6); }
+    pk.position.y = ys[2] + pkP.y; pk.position.x = pkBase + sp.pkRoll.x; pkMesh.rotation.z = -sp.pkRoll.x / pkr + pkP.rot;
     return moving();
   }
   // On software-rendered WebGL (no graphics card, some VMs) a frame with the soft shadows takes ~150 ms, so there the
   // shadows are redrawn only when things come to rest and motion stays smooth. Graphics cards redraw them every frame.
   function draw(full = true) { if (full || !lite) shadows(); renderer.render(scene, camera); }
+  // While the shelf is scrolled out of view, moves keep their timing but nothing is drawn; it draws again on return.
+  let seen = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) draw(); }, { rootMargin: "120px" }).observe(host);
   function loop(now) {
     const dt = Math.min(0.034, (now - last) / 1000); last = now;
     const more = update(dt);
-    draw(!more);
+    if (seen) draw(!more);
     if (more) requestAnimationFrame(loop); else running = false;
   }
   function go() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
   const timers = {};
   const after = (key, ms, f) => { clearTimeout(timers[key]); timers[key] = setTimeout(() => { f(); go(); }, ms); };
-  const ACT = {
-    cones() { sp.c1Rock.kick(2.6); after("c2", 90, () => sp.c2Roll.kick(-2.4)); after("c3", 170, () => sp.coneRoll.kick(2.4)); },
-    pencil() { sp.pencilHop.kick(3); sp.pencilRoll.t += Math.PI / 3; },
-    cap() { sp.capTip.kick(2.6); },
-    boba() { sp.bobaHop.kick(2.6); sp.straw.kick(2.4); },
-    plush() { sp.plushHop.kick(2.8); sp.plushSq.kick(1.6); sp.plushFlap.kick(10); sp.plushTuft.kick(-4); },
-    record() { sp.discOut.t = 1; discSpin = Math.min(discSpin + 7, 12); after("disc", 1500, () => { sp.discOut.t = 0; }); },
-    ball() { if (!ballP.air) { ballP.air = true; ballP.v = 4.4; } },
-    pickle() { if (!pkP.air) { pkP.air = true; pkP.v = 3.2; } },
+  // the light touch, played once each time the pointer arrives (books and the record instead stay out while you point)
+  const HOVER = {
+    cones() { c1R.kick(-1.5); sp.coneRoll.kick(0.45); },
+    pencil() { sp.pencilRoll.kick(2.5); },
+    cap() { sp.capTip.kick(0.9); },
+    boba() { cupRk.kick(1.3); sp.straw.kick(1.6); },
+    plush() { sp.plushSq.kick(1.1); sp.plushTuft.kick(-2.4); },
+    ball() { if (ballP.air) return; sp.ballPress.t = 1; after("ball", 160, () => { sp.ballPress.t = 0; }); },
+    pickle() { if (!pkP.air) sp.pkRoll.kick(0.32); },
   };
-  // a book slides up while you point at it; a tap (no pointer to hover with) slides it up for a moment
-  const pulled = BOOKS.map(() => false);
-  BOOKS.forEach((b, i) => {
-    ACT["b" + i] = () => { if (pulled[i]) return; sp["book" + i].t = 0.35; after("book" + i, 1100, () => { if (!pulled[i]) sp["book" + i].t = 0; }); };
-  });
+  // the interaction; each returns how long it lasts (ms), so the page can move the card back once it's over
+  const CLICK = {
+    cones() { coneHit.right = coneHit.left = false; c1R.kick(-3.6); return 1700; },
+    pencil() { if (!pLift.on) Object.assign(pLift, { on: true, t: 0, a: 0, w: 0, falling: false, rolled: false }); return 1000; },
+    cap() { if (!toss.on) { toss.on = true; toss.t = 0; } return 1050; },
+    boba() { swirl.t = 0; return 2300; },
+    plush() { sp.plushPress.t = 1; after("plush", 200, () => { sp.plushPress.t = 0; sp.plushFlap.kick(8); sp.plushTuft.kick(-4.2); }); return 1400; },
+    record() { play.on = true; play.t = 0; sp.discOut.t = 1; return 3700; },
+    ball() { if (ballP.air) return 1200; sp.ballPress.t = 2.4; after("ball", 110, () => { sp.ballPress.t = 0; ballP.air = true; ballP.v = 3.75; ballP.w = -3.2; }); return 1900; },
+    pickle() { if (pkP.air) return 800; sp.pkPress.t = 1.6; after("pk", 90, () => { sp.pkPress.t = 0; pkP.air = true; pkP.v = 3.3; pkP.w = -15; }); return 1100; },
+  };
+  const pulled = BOOKS.map(() => false), lastHover = {};
+  // where each thing can get to while it moves (its resting box grown by its reach), in the host's pixels, so a card
+  // can sit clear of it. Reach is [up, right, down, left] in shelf units: [pointing, clicked].
+  const REACH = {
+    cones: [[0.01, 0.02, 0, 0.02], [0.01, 0.11, 0, 0.05]],
+    pencil: [[0.012, 0, 0, 0], [0.16, 0, 0, 0.01]],
+    cap: [[0.04, 0.02, 0, 0.02], null],
+    boba: [[0.01, 0.03, 0, 0.03], [0.01, 0.09, 0, 0.05]],
+    plush: [[0.01, 0.02, 0, 0.02], [0.01, 0.05, 0, 0.05]],
+    record: [[0.09, 0.06, 0, 0], [0.19, 0.13, 0, 0]],
+    ball: [[0.01, 0.02, 0, 0.02], [0.35, 0.03, 0, 0.03]],
+    pickle: [[0.01, 0.05, 0, 0.01], [0.26, 0.05, 0, 0.02]],
+  };
+  // resting boxes, measured once while everything is still at the origin, relative to each thing's group
+  const restOf = {}, groupOf = { cones, pencil, cap, boba, plush, record, ball: bb, pickle: pk };
+  for (const [k, g] of Object.entries(groupOf)) { g.updateMatrixWorld(true); restOf[k] = new THREE.Box3().setFromObject(g, true); }
+  bookParts.forEach((p, i) => { books.updateMatrixWorld(true); restOf["b" + i] = new THREE.Box3().setFromObject(p.m, true); groupOf["b" + i] = books; });
+  const tierOf = { cones: 0, pencil: 0, cap: 1, boba: 1, plush: 1, record: 2, ball: 2, pickle: 2 };
+  const rb = new THREE.Box3();
+  function reach(k, phase = "hover") {
+    const r0 = restOf[k]; if (!r0) return null;
+    const g = groupOf[k];
+    const at = new THREE.Vector3(k === "pickle" ? pkBase : g.position.x, k in tierOf ? ys[tierOf[k]] : g.position.y, g.position.z);
+    rb.copy(r0).translate(at);
+    if (!reduce) {
+      const m = /^b(\d)$/.exec(k);
+      if (m) {   // a book slides up its own length (the leaning one up and a little left)
+        const b = BOOKS[+m[1]], up = 0.126 * b.h + 0.01;
+        if (+m[1] === BOOKS.length - 1) { rb.max.y += up * Math.cos(0.26); rb.min.x -= up * Math.sin(0.26); } else rb.max.y += up;
+      } else if (k === "cap" && phase === "click") {   // the toss: a full turn about the middle, at the top of its flight
+        rb.max.y = Math.max(rb.max.y, at.y + TOSS.peak + capR); rb.min.x = Math.min(rb.min.x, at.x + capC.x - capR); rb.max.x = Math.max(rb.max.x, at.x + capC.x + capR);
+      } else {
+        const e = REACH[k][phase === "click" ? 1 : 0] || REACH[k][0];
+        rb.max.y += e[0]; rb.max.x += e[1]; rb.min.y -= e[2]; rb.min.x -= e[3];
+      }
+    }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? rb.max.x : rb.min.x, i & 2 ? rb.max.y : rb.min.y, i & 4 ? rb.max.z : rb.min.z).project(camera);
+      const x = (v.x + 1) / 2 * size.w - pad.l, y = (1 - v.y) / 2 * size.h - pad.t;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return { x: x0, y: y0, x1, y1 };
+  }
   const api = {
-    poke(k) { if (reduce) return; ACT[k] && ACT[k](); go(); },
+    // the pointer arrived (on = true) or left; books and the record stay out while it's there
     hover(k, on) {
       if (reduce) return;
-      const m = /^b(\d)$/.exec(k); if (!m) return;
-      const i = +m[1]; pulled[i] = on; clearTimeout(timers["book" + i]); sp["book" + i].t = on ? 0.35 : 0; go();
+      const m = /^b(\d)$/.exec(k);
+      if (m) { const i = +m[1]; pulled[i] = on; clearTimeout(timers["book" + i]); sp["book" + i].t = on ? 0.35 : 0; go(); return; }
+      if (k === "record") { play.hov = on; if (!play.on) sp.discOut.t = on ? 0.45 : 0; go(); return; }
+      if (!on || !HOVER[k]) return;
+      const now = performance.now();
+      if (now - (lastHover[k] || 0) < 700) return;
+      lastHover[k] = now; HOVER[k](); go();
     },
+    // a click or tap; returns how long the move lasts in ms
+    poke(k) {
+      if (reduce) return 0;
+      const m = /^b(\d)$/.exec(k);
+      if (m) {   // a tap with no pointer to hover with slides the book up for a moment
+        const i = +m[1];
+        if (!pulled[i]) { sp["book" + i].t = 0.35; after("book" + i, 1100, () => { if (!pulled[i]) sp["book" + i].t = 0; }); }
+        go(); return 0;
+      }
+      const ms = CLICK[k] ? CLICK[k]() : 0; go(); return ms;
+    },
+    reach,
+    // where a thing is drawn right now, in the host's pixels (for checks)
+    rect: k => (HIT[k] ? HIT[k]() : null),
     fit,
   };
   fit();
   new ResizeObserver(() => fit()).observe(host);
-  if (document.fonts) document.fonts.ready.then(() => { redrawBookTextures(); fit(); });
+  if (document.fonts) document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); });
   return api;
 }

@@ -151,21 +151,38 @@ a:hover > .arr { transform: translate(2px, -2px); }
 .hit { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .vh { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* what a thing is: a small card over it while you point at it */
-.shelf-tag { position: absolute; left: 0; top: 0; z-index: 3; max-width: 264px; padding: 9px 12px 10px; border-radius: 12px; background: var(--ink); color: #FFFFFF; font-size: 13.5px; line-height: 1.42; box-shadow: 0 12px 26px -14px rgba(14, 14, 16, .55); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--t-sm) var(--ease-out), translate var(--t-sm) var(--ease-out), scale 150ms var(--ease-out), visibility 0s linear var(--t-sm); }
-.shelf-tag.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--t-sm) var(--ease-out), translate var(--t-sm) var(--ease-out), scale 150ms var(--ease-out), visibility 0s; }
+/* what a thing is: a small card over it while you point at it. The card hangs off an anchor point (the middle of its
+   edge nearest the thing): the outer box is translated to that point and pulled back over the card by its margins,
+   so a card of a different size grows from the point instead of jumping, and moving to the next thing glides the
+   point there while the words swap. */
+.shelf-tag { --glide: cubic-bezier(.32, .72, 0, 1); position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 150ms var(--ease-out), translate 340ms var(--glide), visibility 0s linear 150ms; }
+.shelf-tag.on { opacity: 1; visibility: visible; transition: opacity 150ms var(--ease-out), translate 340ms var(--glide), visibility 0s; }
+/* making room for a thing that's about to move up: a quicker glide */
+.shelf-tag.fast { transition-duration: 150ms, 160ms, 0s; }
+.tag-card, .tag-measure { box-sizing: border-box; max-width: 264px; padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.42; }
+.tag-card { position: absolute; inset: 0; color: #FFFFFF; scale: .94; transition: scale 220ms var(--ease-out); }
+.shelf-tag.on .tag-card { scale: 1; pointer-events: auto; }
 /* pressing a thing presses its card toward it */
-.shelf-tag.on.press { scale: .965; transition-duration: var(--t-sm), var(--t-sm), 70ms, 0s; }
-@media (prefers-reduced-motion: reduce) { .shelf-tag.on.press { scale: none; opacity: .8; transition-duration: 0s; } }
-.shelf-tag b { display: block; font-weight: 620; }
-.shelf-tag span { color: rgba(255, 255, 255, .74); }
+.shelf-tag.on .tag-card.press { scale: .965; transition-duration: 70ms; }
+.tag-bg { position: absolute; inset: 0; border-radius: 12px; background: var(--ink); box-shadow: 0 12px 26px -14px rgba(14, 14, 16, .55); transform-origin: 0 0; }
+.tag-txt { position: relative; transition: opacity 170ms var(--ease-out); }
+.tag-txt.out { opacity: 0; transition-duration: 90ms; }
+.tag-card b, .tag-measure b { display: block; font-weight: 620; }
+.tag-card span { color: rgba(255, 255, 255, .74); }
+.tag-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: normal; width: max-content; }
+.shelf3d.flat .tag-measure { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-tag, .shelf-tag.on, .shelf-tag.fast { transition-property: opacity, visibility; transition-duration: 150ms, 0s; }
+  .tag-card { scale: 1; transition: none; }
+  .shelf-tag.on .tag-card.press { scale: 1; opacity: .8; }
+  .tag-txt, .tag-txt.out { transition: none; }
+}
 .shelf-hint { display: none; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 /* no WebGL: the things become a plain row of names */
 .shelf3d.flat { flex: none; min-height: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .shelf3d.flat canvas, .shelf3d.flat .shelf-tag { display: none; }
 .shelf3d.flat .hit { position: static; width: auto; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); font: inherit; font-size: 14.5px; color: var(--ink); }
 .shelf3d.flat .hit::before { content: attr(data-t); }
-.shelf3d.flat .hit.deco { display: none; }
 /* the text under the name wraps to the name's width instead of widening the column */
 .hero .intro { width: 0; min-width: 100%; }
 @media (max-width: 899px) {
@@ -333,24 +350,33 @@ body { position: relative; }
 .frog-cv { z-index: 22; }
 .frog-hit { position: absolute; left: 0; top: 0; z-index: 22; display: none; pointer-events: auto; }
 .frog-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
-.frog-say { position: absolute; left: 0; top: 0; z-index: 23; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(14, 14, 16, .10), inset 0 0 0 1px var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .6; transform-origin: 0 100%; transition: opacity var(--t-xs) ease-out, scale var(--t-md) var(--spring); pointer-events: none; }
-.frog-say.big { max-width: min(310px, calc(100vw - 32px)); text-wrap: balance; padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
-.frog-say[data-c="bl"] { border-bottom-left-radius: 5px; transform-origin: 0 100%; }
-.frog-say[data-c="br"] { border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
-.frog-say[data-c="tl"] { border-top-left-radius: 5px; transform-origin: 0 0; }
-.frog-say[data-c="tr"] { border-top-right-radius: 5px; transform-origin: 100% 0; }
-.frog-say[data-c="l"] { border-top-left-radius: 7px; border-bottom-left-radius: 7px; transform-origin: 0 50%; }
-.frog-say[data-c="r"] { border-top-right-radius: 7px; border-bottom-right-radius: 7px; transform-origin: 100% 50%; }
-.frog-say.on { opacity: 1; scale: 1; }
-.frog-say.think { display: flex; gap: 4px; padding: 10px 12px; border-radius: 999px; cursor: pointer; transition: opacity var(--t-sm) ease-out, scale var(--t-md) var(--spring), background-color var(--t-sm); }
-.frog-say.think.on { pointer-events: auto; }
-.frog-say.think[data-c="bl"] { border-bottom-left-radius: 6px; } .frog-say.think[data-c="br"] { border-bottom-right-radius: 6px; }
-.frog-say.think[data-c="tl"] { border-top-left-radius: 6px; } .frog-say.think[data-c="tr"] { border-top-right-radius: 6px; }
-.frog-say.think:hover { background: var(--wash); }
+/* Todd's bubble. .frog-say is a point at the tip of its tail, next to his head; the box hangs off it and grows out of
+   it. The tail is a small rotated square whose two outer edges carry the border; it sits over the box's edge, so its
+   white covers the box's border where they meet. data-s says which edge of the box the tail is on. */
+.frog-say { --wd: 36ms; position: absolute; left: 0; top: 0; z-index: 23; width: 0; height: 0; pointer-events: none; }
+.fs-box { position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(250px, calc(100vw - 20px)); padding: 10px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--rule); filter: drop-shadow(0 7px 14px rgba(14, 14, 16, .09)); font-size: 14px; line-height: 1.4; color: var(--ink); opacity: 0; scale: .86; transition: opacity 150ms ease-out, scale 260ms var(--ease-out), background-color var(--t-sm); }
+.frog-say.on .fs-box { opacity: 1; scale: 1; transition: opacity 170ms ease-out, scale 340ms var(--ease-out), background-color var(--t-sm); }
+.frog-say.big { --wd: 62ms; }
+.frog-say.big .fs-box { max-width: min(330px, calc(100vw - 32px)); text-wrap: balance; padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
+.fs-tail { position: absolute; left: 0; top: 0; z-index: 0; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: #FFFFFF; border: 0 solid var(--rule); border-right-width: 1px; border-bottom-width: 1px; border-bottom-right-radius: 3px; rotate: 45deg; transition: background-color var(--t-sm); }
+.frog-say[data-s="t"] .fs-tail { rotate: 225deg; }
+.frog-say[data-s="l"] .fs-tail { rotate: 135deg; }
+.frog-say[data-s="r"] .fs-tail { rotate: -45deg; }
+.fs-txt { position: relative; z-index: 1; display: block; }
+/* the words come in a few at a time while he talks; they leave all at once */
+.fs-txt .w { opacity: 0; transition: opacity 200ms ease-out; transition-delay: calc(var(--i) * var(--wd)); }
+.frog-say.on .fs-txt .w { opacity: 1; }
+.frog-say:not(.on) .fs-txt .w { transition-delay: 0s; transition-duration: 120ms; }
+.frog-say.think .fs-box { padding: 10px 12px; border-radius: 999px; cursor: pointer; }
+.frog-say.think .fs-txt { display: flex; gap: 4px; }
+.frog-say.think.on .fs-box { pointer-events: auto; }
+.frog-say.think .fs-box:hover, .frog-say.think .fs-box:hover .fs-tail { background-color: var(--wash); }
 .frog-say.think i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: frog-dots 1.3s ease-in-out infinite; }
 .frog-say.think i:nth-child(2) { animation-delay: .16s; } .frog-say.think i:nth-child(3) { animation-delay: .32s; }
 @keyframes frog-dots { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
-.frog-cover { position: fixed; inset: 0; z-index: 58; background: var(--paper); pointer-events: none; transition: opacity .42s var(--ease-out); }
+.frog-cover { position: fixed; inset: 0; z-index: 58; background: var(--paper); pointer-events: none; transition: opacity .42s var(--ease-out), background-color .5s var(--ease-io); }
+/* the opening starts so close on Todd that the screen is his green */
+.frog-cover.green { background: #1EB85A; }
 .frog-cover.off { opacity: 0; }
 .frog-cover.quick { transition-duration: .16s; }
 /* the pond: where the frog naps, with a tree to shake and stones to skip */
@@ -384,7 +410,7 @@ body { position: relative; }
 .tree-btn { left: 4%; top: 6%; width: 21%; height: 60%; border-radius: 40%; }
 .pond-note { min-height: 1.5em; margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) { .frog-say { transition: none; } .frog-say.think i { animation: none; opacity: .7; } .pond-art .reed, .pond-art .pad, .pond-art .tree.shake .crown { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fs-box, .frog-say.on .fs-box { scale: 1; transition: opacity var(--t-xs) ease-out; } .fs-txt .w { transition: none; } .frog-say.think i { animation: none; opacity: .7; } .pond-art .reed, .pond-art .pad, .pond-art .tree.shake .crown { animation: none; } }
 
 /* ---------- layout breakpoints ---------- */
 @media (min-width: 1100px) { .dock { display: none !important; } }
@@ -464,12 +490,22 @@ body { position: relative; }
   .iso.play circle, .fg.play .needle { animation: none; }
   .rail .tag, .rail a, .dock-surface, .dock-list, .pm::before, .pm::after, .mark, .wins a, .shelf3d canvas, .mb-c, .dock-chev, .pill, .arr { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
-@media (prefers-reduced-motion: reduce) { .frog-say { scale: 1; transition: opacity var(--t-xs) ease-out; } }
+
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 <script>document.documentElement.classList.add("js"); if ("scrollRestoration" in history && !location.hash) history.scrollRestoration = "manual";</script>
 </head>
 <body>
+<script>
+  // Todd's opening starts on a screen of his green; put it up before the first paint so the page never flashes first.
+  // (His script makes the same checks again and takes this cover down if the opening won't play.)
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash || scrollY > 40) return;
+    if (navigator.webdriver && !/[?&]intro\b/.test(location.search)) return;
+    const c = document.createElement("div"); c.className = "frog-cover green"; c.id = "frog-cover"; c.setAttribute("aria-hidden", "true");
+    document.body.prepend(c);
+  })();
+</script>
 <a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-3.5 3.9-5.4 7.2-5.4s6.1 1.9 7.2 5.4"/></symbol><symbol id="i-experience" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3 12.5h18"/></symbol><symbol id="i-projects" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol><symbol id="i-research" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-leadership" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11.5l-2.4 4.2 2.4 4.3H5.5"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.2 8 5.8 8-5.8"/></symbol><symbol id="s-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol><symbol id="s-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol><symbol id="s-mail" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></symbol></svg>
 
@@ -535,10 +571,10 @@ body { position: relative; }
           <button class="hit" type="button" data-k="cap" data-t="Thrifted cap" data-cap="I love fashion and thrifting." aria-label="Thrifted cap" aria-describedby="d-cap"><span class="vh" id="d-cap">I love fashion and thrifting.</span></button>
           <button class="hit" type="button" data-k="boba" data-t="Taro boba" data-cap="My go-to order." aria-label="Taro boba" aria-describedby="d-boba"><span class="vh" id="d-boba">My go-to order.</span></button>
           <button class="hit" type="button" data-k="plush" data-t="My plush" data-cap="It's been with me for years and comes everywhere with me." aria-label="My plush" aria-describedby="d-plush"><span class="vh" id="d-plush">It's been with me for years and comes everywhere with me.</span></button>
-          <span class="hit deco" data-k="record" aria-hidden="true"></span>
+          <button class="hit" type="button" data-k="record" data-t="Blonde, Frank Ocean" data-cap="The album I keep coming back to." aria-label="Blonde, Frank Ocean" aria-describedby="d-record"><span class="vh" id="d-record">The album I keep coming back to.</span></button>
           <button class="hit" type="button" data-k="ball" data-t="Basketball" data-cap="I watch way too much NBA." aria-label="Basketball" aria-describedby="d-ball"><span class="vh" id="d-ball">I watch way too much NBA.</span></button>
           <button class="hit" type="button" data-k="pickle" data-t="Pickleball" data-cap="Self-proclaimed pickleball pro." aria-label="Pickleball" aria-describedby="d-pickle"><span class="vh" id="d-pickle">Self-proclaimed pickleball pro.</span></button>
-          <div class="shelf-tag" aria-hidden="true"><b></b><span></span></div>
+          <div class="shelf-tag" aria-hidden="true"><div class="tag-card"><i class="tag-bg"></i><div class="tag-txt"><b></b><span></span></div></div></div><div class="tag-measure" aria-hidden="true"><b></b><span></span></div>
         </div>
         <p class="shelf-hint">Tap anything on the shelf.</p>
       </div>
@@ -1083,46 +1119,115 @@ body { position: relative; }
   }));
   // ---- the shelf: hover, focus or tap a thing; a small card says what it is, and the frog looks at it ----
   const hitBtns = $$(".shelf3d .hit"), tag = $(".shelf-tag");
-  let lookT = 0, tagT = 0, shown = null;
+  const card = tag && tag.querySelector(".tag-card"), cardBg = tag && tag.querySelector(".tag-bg"), cardTxt = tag && tag.querySelector(".tag-txt");
+  const meas = $(".shelf3d .tag-measure");
+  let lookT = 0, tagT = 0, shown = null, swapT = 0, backT = 0, phase = "hover";
+  let box = null;   // the card as it sits now: { w, h, above } (relative to its anchor point)
   const frogLook = b => {
     clearTimeout(lookT);
     const r = b.getBoundingClientRect();
     document.dispatchEvent(new CustomEvent("shelf:look", { detail: { x: r.left + r.width / 2 + scrollX, y: r.top + r.height * .45 + scrollY } }));
   };
   const frogAway = ms => { clearTimeout(lookT); lookT = setTimeout(() => document.dispatchEvent(new CustomEvent("shelf:look", { detail: null })), ms); };
-  const showTag = b => {
-    clearTimeout(tagT);
-    if (!tag) return;
-    if (!b.dataset.t) { tag.classList.remove("on", "press"); shown = null; return; }   // a thing with no name just plays its move, with no card
-    tag.firstChild.textContent = b.dataset.t; tag.lastChild.textContent = b.dataset.cap;
-    const hw = b.parentElement.clientWidth, tw = tag.offsetWidth, th = tag.offsetHeight;
-    const x = Math.max(-8, Math.min(hw - tw + 8, b.offsetLeft + b.offsetWidth / 2 - tw / 2));
-    let y = b.offsetTop - th - 10;
-    if (y < -20) y = b.offsetTop + b.offsetHeight + 10;
-    shown = b;
-    tag.style.transformOrigin = `${Math.max(0, Math.min(tw, b.offsetLeft + b.offsetWidth / 2 - x))}px ${y > b.offsetTop ? 0 : th}px`;
-    const was = tag.classList.contains("on");
-    if (!was || reduce) { tag.style.transition = "none"; tag.style.translate = `${x}px ${y}px`; void tag.offsetWidth; tag.style.transition = ""; }
-    else tag.style.translate = `${x}px ${y}px`;
-    tag.classList.add("on");
+  // where a card for b goes: clear of everywhere the thing can reach while it moves, above it or below it, whichever
+  // covers less of the other things (above when it's a tie, and only where there's room). An open card keeps its side
+  // unless the other side is clearly better, and keeps it for good while the same thing moves (lock).
+  const spot = (b, w, h, prefer = null, lock = false) => {
+    const host = b.parentElement, hw = host.clientWidth, hh = host.clientHeight;
+    const q = window.shelf3d?.reach(b.dataset.k, phase) || { x: b.offsetLeft, y: b.offsetTop, x1: b.offsetLeft + b.offsetWidth, y1: b.offsetTop + b.offsetHeight };
+    const cx = b.offsetLeft + b.offsetWidth / 2, x = Math.max(w / 2 - 8, Math.min(hw - w / 2 + 8, cx));
+    const yA = Math.min(q.y, b.offsetTop) - 10, yB = Math.max(q.y1, b.offsetTop + b.offsetHeight) + 10;
+    const covers = (y0, y1) => hitBtns.reduce((a, o) => {
+      if (o === b) return a;
+      const ox = Math.min(x + w / 2, o.offsetLeft + o.offsetWidth) - Math.max(x - w / 2, o.offsetLeft), oy = Math.min(y1, o.offsetTop + o.offsetHeight) - Math.max(y0, o.offsetTop);
+      return a + (ox > 0 && oy > 0 ? ox * oy : 0);
+    }, 0);
+    const keep = side => (prefer === null || side === prefer ? 0 : lock ? 1e6 : 2500);
+    const costA = (yA - h < -20 ? 1e7 : 0) + covers(yA - h, yA) + keep(true), costB = (yB + h > hh + 40 ? 1e7 : 0) + covers(yB, yB + h) + 300 + keep(false);
+    const above = costA <= costB, y = above ? yA : yB;
+    return { x, y, above, ox: Math.max(0, Math.min(w, cx - (x - w / 2))) };
   };
-  // Hover intent: a card opens once the pointer settles on a thing, so sweeping across the shelf doesn't flash cards.
-  // It stays while the pointer is on any thing or on the card itself, and closes a moment after it leaves both.
-  // Each timer re-checks where the pointer is on the next frame, after the browser has handled pending moves.
+  const measure = b => { meas.firstChild.textContent = b.dataset.t; meas.lastChild.textContent = b.dataset.cap; return { w: Math.ceil(meas.offsetWidth), h: Math.ceil(meas.offsetHeight) }; };
+  // lay the card out at a size, on one side of its anchor
+  const setBox = (w, h, above, ox) => {
+    Object.assign(tag.style, { width: w + "px", height: h + "px", marginLeft: -w / 2 + "px", marginTop: (above ? -h : 0) + "px" });
+    card.style.transformOrigin = `${ox}px ${above ? h : 0}px`;
+    box = { w, h, above };
+  };
+  const moveTo = (pt, glide, fast) => {
+    tag.classList.toggle("fast", !!fast);
+    if (!glide || reduce) { tag.style.transition = "none"; tag.style.translate = `${pt.x}px ${pt.y}px`; void tag.offsetWidth; tag.style.transition = ""; }
+    else tag.style.translate = `${pt.x}px ${pt.y}px`;
+  };
+  // opening: everything in place at once, then it fades and grows in from the thing
+  const openAt = (b, w, h, pt) => {
+    clearTimeout(swapT); swapT = 0;
+    cardTxt.firstChild.textContent = b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap;
+    cardTxt.classList.remove("out"); cardBg.style.transition = "none"; cardBg.style.transform = "";
+    setBox(w, h, pt.above, pt.ox); moveTo(pt, false);
+    shown = b; tag.classList.add("on");
+  };
+  const showTag = (b, fast) => {
+    clearTimeout(tagT); tagT = 0;
+    if (!tag) return;
+    const was = tag.classList.contains("on"), same = was && shown === b;
+    const { w, h } = measure(b), pt = spot(b, w, h, was ? box.above : null, same);
+    if (!was) { openAt(b, w, h, pt); return; }
+    if (pt.above !== box.above) {   // the other side: rather than sweep across the thing, fade out here and in there
+      shown = b; clearTimeout(swapT);
+      tag.classList.remove("on");
+      swapT = setTimeout(() => { swapT = 0; if (shown !== b) return; const m = measure(b); openAt(b, m.w, m.h, spot(b, m.w, m.h)); }, reduce ? 0 : 150);
+      return;
+    }
+    moveTo(pt, true, fast);
+    if (same) return;
+    // to another thing: the card glides over while the old words fade, then the words swap and the card's background
+    // grows or shrinks to the new size from where it was, so nothing jumps
+    shown = b;
+    cardTxt.classList.add("out");
+    clearTimeout(swapT);
+    swapT = setTimeout(() => {
+      swapT = 0;
+      if (shown !== b) return;
+      cardTxt.firstChild.textContent = b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap;
+      const m = measure(b), q = spot(b, m.w, m.h, box.above, true);
+      morph(m.w, m.h, q);
+      cardTxt.classList.remove("out");
+    }, reduce ? 0 : 90);
+  };
+  // FLIP the background from where it is drawn right now (even mid-glide or mid-morph) to the new box, both measured
+  // from the anchor point, so a quick run across the shelf never makes it jump
+  const morph = (w, h, pt) => {
+    const a = tag.getBoundingClientRect(), r = cardBg.getBoundingClientRect(), o = box;
+    const ax = a.left + o.w / 2, ay = a.top + (o.above ? o.h : 0);   // the anchor point, wherever the glide has it now
+    const ox0 = r.left - ax, oy0 = r.top - ay, ow = r.width || o.w, oh = r.height || o.h;
+    setBox(w, h, pt.above, pt.ox);
+    if (reduce) return;
+    cardBg.style.transition = "none";
+    cardBg.style.transform = `translate(${ox0 + w / 2}px, ${oy0 - (pt.above ? -h : 0)}px) scale(${ow / w}, ${oh / h})`;
+    void cardBg.offsetWidth;
+    cardBg.style.transition = "transform 300ms cubic-bezier(.32, .72, 0, 1)";
+    cardBg.style.transform = "";
+  };
+  // Hover intent: the first card opens once the pointer settles on a thing, so sweeping across the shelf doesn't flash
+  // cards; once one is open, moving to the next thing moves the card right away. It stays while the pointer is on any
+  // thing or on the card, and closes a moment after it leaves both. Timers re-check on the next frame.
   let over = null, wantT = 0, held = null, px = -1, py = -1;
-  const unpress = () => tag && tag.classList.remove("press");
+  const unpress = () => card && card.classList.remove("press");
   document.addEventListener("pointerup", unpress); document.addEventListener("pointercancel", unpress);
   const onShelf = el => !!(el && el.closest && (el.closest(".hit") || el.closest(".shelf-tag")));
-  const hideTag = ms => { clearTimeout(tagT); tagT = setTimeout(() => requestAnimationFrame(() => { tagT = 0; if (tag && !over) tag.classList.remove("on"); }), ms); };
-  const hideNow = () => { clearTimeout(tagT); clearTimeout(wantT); tagT = wantT = 0; if (tag) tag.classList.remove("on", "press"); };
-  // once the pointer settles on a thing: its card opens and, books aside, it plays its little move (a tap plays it again)
-  const isBook = b => /^b\d$/.test(b.dataset.k);
-  const want = b => { clearTimeout(wantT); wantT = setTimeout(() => requestAnimationFrame(() => { wantT = 0; if (over === b && !held) { showTag(b); if (!isBook(b)) window.shelf3d?.poke(b.dataset.k); } }), 70); };
+  const hideTag = ms => { clearTimeout(tagT); tagT = setTimeout(() => requestAnimationFrame(() => { tagT = 0; if (tag && !over) { tag.classList.remove("on"); shown = null; } }), ms); };
+  const hideNow = () => { clearTimeout(tagT); clearTimeout(wantT); tagT = wantT = 0; if (tag) tag.classList.remove("on"); unpress(); shown = null; };
+  const want = b => {
+    clearTimeout(wantT);
+    if (tag && tag.classList.contains("on")) { wantT = 0; phase = "hover"; clearTimeout(backT); showTag(b); return; }
+    wantT = setTimeout(() => requestAnimationFrame(() => { wantT = 0; if (over === b && !held) { phase = "hover"; showTag(b); } }), 70);
+  };
   const enter = el => { over = el; clearTimeout(tagT); tagT = 0; };
-  const leave = (el, to) => { if (over === el) over = null; if (!onShelf(to) && tag && tag.classList.contains("on")) hideTag(200); };
-  if (tag) {
-    tag.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") enter(tag); });
-    tag.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") leave(tag, e.relatedTarget); });
+  const leave = (el, to) => { if (over === el) over = null; if (!onShelf(to) && tag && tag.classList.contains("on")) hideTag(220); };
+  if (card) {
+    card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") enter(tag); });
+    card.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") leave(tag, e.relatedTarget); });
   }
   document.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse") return;
@@ -1137,12 +1242,23 @@ body { position: relative; }
   const scene3d = () => window.shelf3d || null;
   hitBtns.forEach(b => {
     const k = b.dataset.k;
-    b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; enter(b); if (!held) want(b); frogLook(b); scene3d()?.hover(k, true); });
-    b.addEventListener("pointerdown", e => { if (e.button === 0 && tag && tag.classList.contains("on") && shown === b) tag.classList.add("press"); });
+    b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; enter(b); scene3d()?.hover(k, true); if (!held) want(b); frogLook(b); });
+    b.addEventListener("pointerdown", e => { if (e.button === 0 && tag && tag.classList.contains("on") && shown === b) card.classList.add("press"); });
     b.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; clearTimeout(wantT); wantT = 0; unpress(); leave(b, e.relatedTarget); frogAway(500); scene3d()?.hover(k, false); });
-    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; showTag(b); frogLook(b); scene3d()?.hover(k, true); if (!isBook(b)) scene3d()?.poke(k); });
-    b.addEventListener("blur", () => { if (!over) hideTag(0); else if (over !== tag && over !== b) want(over); frogAway(500); scene3d()?.hover(k, false); });
-    b.addEventListener("click", e => { held = null; clearTimeout(wantT); wantT = 0; showTag(b); frogLook(b); frogAway(1800); scene3d()?.poke(k); if (e.pointerType && e.pointerType !== "mouse") hideTag(3200); });
+    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; held = null; phase = "hover"; showTag(b); frogLook(b); scene3d()?.hover(k, true); });
+    b.addEventListener("blur", () => { scene3d()?.hover(k, false); if (!over) hideTag(0); else if (over !== tag && over !== b) want(over); frogAway(500); });
+    // a click plays the thing's move. If the move reaches higher than the card, the card makes room with a quick glide
+    // (each move starts with a short wind-up, longer than the glide) and settles back once the move is over.
+    b.addEventListener("click", e => {
+      held = null; clearTimeout(wantT); wantT = 0;
+      frogLook(b); frogAway(1800);
+      const ms = scene3d()?.poke(k) || 0;
+      clearTimeout(backT);
+      phase = ms ? "click" : "hover";
+      showTag(b, !!ms);
+      if (ms) backT = setTimeout(() => { phase = "hover"; if (shown === b && tag && tag.classList.contains("on")) showTag(b); }, ms);
+      if (e.pointerType && e.pointerType !== "mouse") hideTag(3400);
+    });
   });
   $$(".step").forEach(b => b.addEventListener("click", () => {
     const i = order.indexOf(curP);
@@ -1214,7 +1330,7 @@ body { position: relative; }
   const B = { a: 0.5, b: 0.245, n: 2.6, bx: 0.24, br: 0.195, lift: -0.06, er: 0.098, ey: -0.17 };
   const HGT = 0.59;   // height of the body as a share of its width
 
-  const WELCOME = "Hi! Welcome to Shourya's portfolio.";
+  const WELCOME = "Hi, I'm Todd! Welcome to Shourya's portfolio.";
   const GREETING = "I'll hop along while you scroll. Tap me when I'm thinking.";
   const FACTS = {
     "x-seso": "Fun fact: he moved Seso's finance team off spreadsheets in one week.",
@@ -1234,6 +1350,11 @@ body { position: relative; }
   // moves with the words in the same frame instead of catching up a frame later (which looked like it dipped)
   const layer = mk("div", "frog-layer");
   const shCv = mk("canvas", "frog-sh"), cv = mk("canvas", "frog-cv"), say = mk("div", "frog-say"), hit = mk("div", "frog-hit");
+  // the bubble: "say" is just a point at the tip of its tail, next to his head, so the bubble always comes out of him;
+  // the box sits beside that point and the tail turns to point at him
+  const sayBox = d.createElement("div"), sayTail = d.createElement("span"), sayTxt = d.createElement("span");
+  sayBox.className = "fs-box"; sayTail.className = "fs-tail"; sayTxt.className = "fs-txt";
+  sayBox.append(sayTail, sayTxt); say.append(sayBox);
   layer.append(shCv, cv, say, hit);
   d.body.append(layer);
   const sctx = shCv.getContext("2d"), ctx = cv.getContext("2d");
@@ -1397,7 +1518,7 @@ body { position: relative; }
     return { bx, by, r, top, ct, st };
   }
   function drawEyes(c, s, g) {
-    const er = B.er * lerp(1, 0.9, s.flat), lw = 0.036, ze = 0.06 + g.r * 0.78;
+    const er = B.er * lerp(1, 0.9, s.flat), lw = 0.036 * (s.lwK || 1), ze = 0.06 + g.r * 0.78;
     c.fillStyle = COL.eye; c.strokeStyle = COL.eye; c.lineCap = "round";
     for (const side of [-1, 1]) {
       const nz = Math.cos(s.turn + side * 0.38);   // how much this eye still faces us as the head turns
@@ -1953,22 +2074,24 @@ body { position: relative; }
     };
   }
   function Talk(text, dur) {
-    let t = 0;
+    let t = 0, speakFor = 0.9;
     dur = dur || clamp(1.6 + text.length * 0.034, 2.4, 5);
     return {
       name: "talk", idle: true, stay: true,
-      start() { showSay(text); sleepT = 0; dozing = false; s.open = 1; },
+      start() { speakFor = Math.max(0.5, showSay(text)); sleepT = 0; dozing = false; s.open = 1; },
       update(dt) {
         t += dt;
-        const on = t < 0.9, w = Math.sin(t * TAU * 5);
-        s.sy = on ? 1 + 0.03 * w : lerp(s.sy, 1, ease(10, dt)); s.sx = on ? 1 - 0.02 * w : lerp(s.sx, 1, ease(10, dt));
-        // turns toward its bubble while it talks, then back to you
-        const toward = ["br", "tr", "r"].includes(say.dataset.c) ? -1 : 1;
-        s.turn = lerp(s.turn, t < dur - 0.4 ? toward * 0.32 : 0, ease(6, dt));
+        // a soft bob for as long as the words are still coming out
+        const on = t < speakFor, w = Math.sin(t * TAU * 4.2);
+        s.sy = on ? 1 + 0.025 * w : lerp(s.sy, 1, ease(10, dt)); s.sx = on ? 1 - 0.017 * w : lerp(s.sx, 1, ease(10, dt));
+        // turns toward its bubble (or looks up or down at it) while it talks, then back to you
+        const [tw, ty] = towardSay(), keep = t < dur - 0.4;
+        s.turn = lerp(s.turn, keep ? tw * 0.3 : 0, ease(6, dt));
+        s.gy = lerp(s.gy, keep ? ty * 0.35 : 0, ease(8, dt));
         if (t >= dur || (t > 0.6 && !onScreen())) { hideSay(); return true; }   // nobody to talk to once it scrolls away
         return false;
       },
-      end() { hideSay(); },
+      end() { hideSay(); s.gy = 0; },
     };
   }
   function Wake() {
@@ -2007,12 +2130,12 @@ body { position: relative; }
         s.sy = 1 - 0.05 * sq + 0.025 * talk; s.sx = 1 + 0.04 * sq - 0.015 * talk;
         if (!said && t > 0.34) { said = true; say.classList.add("big"); showSay(text); }
         // turns toward its bubble while it talks, then back to you before it zooms out
-        const toward = ["br", "tr", "r"].includes(say.dataset.c) ? -1 : 1, on = said && t < dur - 0.5;
-        s.turn = lerp(s.turn, on ? toward * 0.36 : 0, ease(6, dt));
-        s.gx = lerp(s.gx, on ? toward * 0.3 : 0, ease(10, dt));
+        const [tw, ty] = towardSay(), on = said && t < dur - 0.5;
+        s.turn = lerp(s.turn, on ? tw * 0.36 : 0, ease(6, dt));
+        s.gx = lerp(s.gx, on ? tw * 0.3 : 0, ease(10, dt)); s.gy = lerp(s.gy, on ? ty * 0.35 : 0, ease(10, dt));
         return t >= dur;
       },
-      end() { s.wink = 0; s.turn = 0; s.gx = 0; hideSay(); setTimeout(() => { if (!sayOn()) say.classList.remove("big"); }, 220); },
+      end() { s.wink = 0; s.turn = 0; s.gx = 0; s.gy = 0; hideSay(); setTimeout(() => { if (!sayOn()) say.classList.remove("big"); }, 220); },
     };
   }
   function ZoomTo(target, S1, onStart, dur = 0.8) {
@@ -2035,36 +2158,76 @@ body { position: relative; }
   }
   function Settle() { let t = 0; return { name: "settle", update(dt) { t += dt; syncAnchor(); return settle(t, 1, 0.22); } }; }
 
-  // ---------- speech: a bubble that keeps clear of the frog and the screen edges ----------
-  let sayMode = null, side = -1;
-  function showSay(text) { say.classList.remove("think"); say.textContent = text; sayMode = "say"; side = -1; say.classList.add("on"); }
-  function showThink() { say.classList.add("think"); say.innerHTML = "<i></i><i></i><i></i>"; sayMode = "think"; side = -1; say.classList.add("on"); }
+  // ---------- speech: a bubble that comes out of him and keeps clear of him, his words and the screen edges ----------
+  // The bubble hangs off a point by his head (the tip of its tail). It goes above him if it can, else beside him, else
+  // below; the tail always points back at him. When he moves, the bubble moves with him in the same frame; when it has
+  // to change side or slide along an edge, it glides there instead of jumping. It grows out of its tail, and the words
+  // come in a few at a time, about as fast as he'd say them.
+  let sayMode = null, side = null, offX = 0, offY = 0, fresh = true, sayT = 0;
+  const TAIL = 8;
+  function setWords(text, per) {
+    sayTxt.textContent = "";
+    const words = text.split(/\s+/).filter(Boolean);
+    words.forEach((w, i) => {
+      const el = d.createElement("span"); el.className = "w"; el.textContent = w; el.style.setProperty("--i", i);
+      sayTxt.append(el); if (i < words.length - 1) sayTxt.append(" ");
+    });
+    say.style.setProperty("--wd", per + "ms");
+    return reduce ? 0 : (words.length * per + 180) / 1000;
+  }
+  // shows a line; returns how long the words take to come out (s)
+  function showSay(text) {
+    say.classList.remove("think");
+    const big = say.classList.contains("big"), took = setWords(text, big ? 62 : clamp(1100 / Math.max(6, text.split(/\s+/).length), 26, 42));
+    sayMode = "say"; side = null; fresh = true;
+    say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
+    return took;
+  }
+  function showThink() {
+    say.classList.add("think"); sayTxt.innerHTML = "<i></i><i></i><i></i>"; sayMode = "think"; side = null; fresh = true;
+    say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
+  }
   function hideSay() { say.classList.remove("on"); sayMode = null; }
   const sayOn = () => sayMode !== null;
+  // which way he should turn to face his bubble: [left/right, up/down]
+  const towardSay = () => (side === "l" ? [1, 0] : side === "r" ? [-1, 0] : side === "t" ? [0, -1] : [0, 1]);
   function placeSay(fx, fb) {
-    const w = say.offsetWidth, h = say.offsetHeight, fw = s.S * 1.04, fh = H() * 1.1, gap = 8;
-    const fl = fx - fw / 2, fr = fx + fw / 2, ft = fb - fh, fm = ft + fh / 2;
-    const narrow = VW < 720, top = narrow ? 14 : 16, bottom = VH - (narrow ? 90 : 12);
+    const now = performance.now(), dt = Math.min(0.05, (now - (sayT || now)) / 1000); sayT = now;
+    const w = sayBox.offsetWidth, h = sayBox.offsetHeight, fw = s.S * 1.04, fh = H() * 1.12, gap = 5;
+    const fl = fx - fw / 2, fr = fx + fw / 2, ft = fb - fh, fm = ft + fh * 0.42;
+    const narrow = VW < 720, top = narrow ? 12 : 14, bottom = VH - (narrow ? 90 : 12);
+    const cx = x => clamp(x, 10, VW - w - 10), cy = y => clamp(y, top, bottom - h);
+    // [side (where the tail is on the bubble), tail tip x, y, bubble left, top] for above, right of him, left of him, below
     const C = [
-      ["bl", fx + fw * 0.12, ft - gap - h],   // above it, leaning right
-      ["br", fx - fw * 0.12 - w, ft - gap - h],   // above it, leaning left
-      ["l", fr + gap, fm - h / 2],   // beside it, right
-      ["r", fl - gap - w, fm - h / 2],   // beside it, left
-      ["tl", fx + fw * 0.12, fb + gap],   // below it
-      ["tr", fx - fw * 0.12 - w, fb + gap],
+      ["b", fx, ft - gap, cx(fx - w / 2), ft - gap - TAIL - h],
+      ["l", fr + gap, fm, fr + gap + TAIL, cy(fm - h / 2)],
+      ["r", fl - gap, fm, fl - gap - TAIL - w, cy(fm - h / 2)],
+      ["t", fx, fb + gap, cx(fx - w / 2), fb + gap + TAIL],
     ];
     const area = (x, y, a) => Math.max(0, Math.min(x + w, a.right) - Math.max(x, a.left)) * Math.max(0, Math.min(y + h, a.bottom) - Math.max(y, a.top));
-    const frogBox = { left: fl - 4, right: fr + 4, top: ft - 4, bottom: fb + 4 };
     const words = anchor && anchor.box ? anchor.box() : null;   // try not to cover the words it sits on
-    const hard = ([, x, y]) => (Math.max(0, 10 - x) + Math.max(0, x + w - (VW - 10)) + Math.max(0, top - y) + Math.max(0, y + h - bottom)) * 10 + area(x, y, frogBox) * 10;
-    const cost = (c, i) => hard(c) + (words ? area(c[1], c[2], words) * 0.004 : 0) + i * 0.6;
+    const hard = ([, , , x, y]) => (Math.max(0, 10 - x) + Math.max(0, x + w - (VW - 10)) + Math.max(0, top - y) + Math.max(0, y + h - bottom)) * 10;
+    const cost = (c, i) => hard(c) + (words ? area(c[3], c[4], words) * 0.004 : 0) + [0, 3, 5, 9][i];
     let best = 0, bc = Infinity;
     C.forEach((c, i) => { const k = cost(c, i); if (k < bc) { bc = k; best = i; } });
     // keep the side it already has while that still works, so the bubble doesn't hop around
-    if (side < 0 || hard(C[side]) > 60 || cost(C[side], side) > bc + 3) side = best;
-    const [corner, x, y] = C[side];
-    say.dataset.c = corner;
-    say.style.translate = `${Math.round(clamp(x, 10, VW - w - 10) + scrollX)}px ${Math.round(y + scrollY)}px`;
+    let i = side ? C.findIndex(c => c[0] === side) : -1;
+    if (i < 0 || hard(C[i]) > 40 || cost(C[i], i) > bc + 6) i = best;
+    const [sd, ax, ay, bx, by] = C[i];
+    if (sd !== side) { side = sd; say.dataset.s = sd; }
+    // the bubble's offset from the tail tip glides when it changes (a new side, sliding along a screen edge)
+    const tx = bx - ax, ty = by - ay;
+    if (fresh || reduce) { offX = tx; offY = ty; fresh = false; }
+    else { const k = 1 - Math.exp(-14 * dt); offX = lerp(offX, tx, k); offY = lerp(offY, ty, k); }
+    say.style.translate = `${Math.round(ax + scrollX)}px ${Math.round(ay + scrollY)}px`;
+    sayBox.style.translate = `${offX.toFixed(1)}px ${offY.toFixed(1)}px`;
+    // the tail sits on the bubble's edge nearest him, pointing at him, kept clear of the rounded corners
+    const R = sayMode === "think" ? Math.min(h / 2, 16) : 14;
+    let px, py;
+    if (sd === "b" || sd === "t") { px = clamp(-offX, R, w - R); py = sd === "b" ? h : 0; }
+    else { py = clamp(-offY, R * 0.8, h - R * 0.8); px = sd === "l" ? 0 : w; }
+    sayTail.style.translate = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
+    sayBox.style.transformOrigin = `${(-offX).toFixed(1)}px ${(-offY).toFixed(1)}px`;   // grows out of the tail tip
   }
 
   // ---------- fun facts wait to be asked for ----------
@@ -2266,7 +2429,9 @@ body { position: relative; }
   function draw() {
     const ox = scrollX, oy = scrollY;
     sizeBox();
-    const bx = Math.round(s.x - BW / 2), by = Math.round(s.y + s.sink * H() - BH * 0.62);   // page coordinates
+    let bx = Math.round(s.x - BW / 2), by = Math.round(s.y + s.sink * H() - BH * 0.62);   // page coordinates
+    if (BW >= VW) bx = Math.round(ox);   // as big as the screen (the opening): the box is the screen
+    if (BH >= VH) by = Math.round(oy);
     if (bx !== boxX || by !== boxY) { boxX = bx; boxY = by; cv.style.transform = shCv.style.transform = `translate3d(${bx}px, ${by}px, 0)`; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!onScreen() && !fxBusy()) {
@@ -2528,9 +2693,59 @@ body { position: relative; }
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); remeasure(); if (!intro) s.S = S0(); syncAnchor(); refreshPerches(); }, 100); });
 
   // ---------- the opening ----------
+  // It starts so close on Todd that the whole screen is his green and all you see are his eyes, shut. They open (a
+  // peek, a squint, then wide), he looks left and right, and the camera pulls back until he's a frog in the middle of
+  // the page, says hello and his name, then hops up to his spot by the name as the page comes in.
   let intro = false, cover = null;
   const introEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
   function endIntroListeners() { introEvents.forEach(ev => removeEventListener(ev, finishIntro, true)); }
+  const EYE_Y = 0.358;   // the middle of his eyes, above his base, as a share of his width (sitting up)
+  const introS = () => Math.min(VW * 0.5, VH * 0.46 / HGT * 0.62, 400);
+  const closeS = () => Math.min((VW < 720 ? 0.8 : 0.62) * VW / 0.676, VH * 2.2);   // his eyes fill most of the width
+  // the close-up camera: his eyes held a little above the middle of the screen
+  function frame(S, eyeY) { s.S = S; s.x = scrollX + VW / 2; s.y = scrollY + eyeY + EYE_Y * S * s.sy; }
+  function CloseUp() {
+    let t = 0, S0c = 0;
+    return {
+      name: "closeup", noBlink: true,
+      start() { sleeping = false; Object.assign(s, { open: 0, rise: 1, gx: 0, gy: 0, happy: 0, turn: 0, wink: 0, sx: 1, sy: 1, lwK: 0.55 }); S0c = closeS(); },
+      update(dt) {
+        t += dt;
+        // eyes: shut, a peek, shut again, then wide open
+        if (t < 0.5) s.open = 0;
+        else if (t < 0.7) s.open = 0.3 * eOutCubic((t - 0.5) / 0.2);
+        else if (t < 0.88) s.open = 0.3 * (1 - eInOutCubic((t - 0.7) / 0.18));
+        else if (t < 1.12) s.open = 1.15 * eOutBack(clamp((t - 0.88) / 0.24, 0, 1));
+        else s.open = lerp(s.open, 1, ease(10, dt));
+        // "where am I?": a look to one side, then the other
+        const g = t < 1.32 ? 0 : t < 1.58 ? -0.75 : t < 1.84 ? 0.75 : 0;
+        s.gx = lerp(s.gx, g, ease(16, dt));
+        frame(S0c * (1 + 0.02 * t), VH * 0.47);   // a slow push in, so the first frame isn't frozen
+        return t >= 2.0;
+      },
+    };
+  }
+  function PullBack(dur = 1.2) {
+    let t = 0, Sa = 0, Sb = 0;
+    return {
+      name: "pullback", noBlink: true,
+      start() { Sa = s.S; Sb = introS(); s.gx = 0; },
+      update(dt) {
+        t += dt;
+        const p = clamp(t / dur, 0, 1), k = eInOutCubic(p);
+        // zoom out evenly (in steps of scale, not size), the eyes moving from the close-up spot to where they sit
+        // when he stands in the middle of the screen
+        const S = Math.exp(lerp(Math.log(Sa), Math.log(Sb), k));
+        s.sy = 1 + 0.035 * Math.sin(Math.PI * p); s.sx = 1 / Math.pow(s.sy, 0.7);
+        s.lwK = lerp(0.55, 1, k);
+        const eyeB = VH * 0.5 + Sb * HGT * 0.5 - EYE_Y * Sb;
+        frame(S, lerp(VH * 0.47, eyeB, k));
+        if (p > 0.16 && cover && cover.classList.contains("green")) cover.classList.remove("green");   // the page shows around him
+        if (p >= 1) { s.sx = s.sy = 1; s.lwK = 1; return true; }
+        return false;
+      },
+    };
+  }
   // the intro only touches the elements it needs (the name, the canvases, its cover), never <html> or <body>
   const nameSpans = [...d.querySelectorAll(".name .ln > span")];
   function holdName(on, fast) {
@@ -2566,14 +2781,19 @@ body { position: relative; }
     c.classList.add("off");
     setTimeout(() => { c.style.display = "none"; raise(false); }, quick ? 200 : 480);
   }
+  // any key, click, touch or scroll skips to the page
   function finishIntro() {
     if (!intro) return;
+    const close = s.S > introS() * 1.05;   // still in the close-up or pulling back
     intro = false; cancel(); sleeping = false;
-    Object.assign(s, { open: 1, rise: 1, turn: 0, wink: 0, gx: 0 });
+    Object.assign(s, { open: 1, rise: 1, turn: 0, wink: 0, gx: 0, gy: 0, sx: 1, sy: 1, lwK: 1 });
     hideSay(); say.classList.remove("big");
     holdName(false, true); holdHero(false, true);
     dropCover(true);
-    if (hero) play(ZoomTo(hero, S0(), null, 0.32), Settle());
+    if (hero) {
+      if (close) { s.S = S0(); anchor = hero; syncAnchor(); play(Settle()); }   // too big to fly anywhere: he's just there
+      else play(ZoomTo(hero, S0(), null, 0.32), Settle());
+    }
     endIntroListeners();
   }
   resize();
@@ -2581,20 +2801,20 @@ body { position: relative; }
   refreshPerches();
   // plays on every load from the top; automated browsers (audits, tests) skip it unless the URL has ?intro
   const canIntro = !reduce && hero && scrollY < 40 && !location.hash && (!navigator.webdriver || /[?&]intro\b/.test(location.search));
+  const early = d.getElementById("frog-cover");
   if (canIntro) {
     intro = true;
     holdName(true); holdHero(true); raise(true);
-    cover = mk("div", "frog-cover"); d.body.append(cover);
-    s.S = Math.min(VW * 0.5, VH * 0.46 / HGT * 0.62, 400);
-    s.x = scrollX + VW / 2; s.y = scrollY + VH * 0.5 + H() * 0.5;
-    s.open = 0; s.rise = 0; sleeping = true;
-    play(Wake(), Welcome(WELCOME), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
+    cover = early || mk("div", "frog-cover green"); if (!early) d.body.append(cover);
+    s.open = 0; s.rise = 1; frame(closeS(), VH * 0.47);
+    play(CloseUp(), PullBack(), Welcome(WELCOME, 2.5), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
       name: "intro-end",
       update() { intro = false; endIntroListeners(); holdHero(false); return true; },
     }, Settle(), Talk(GREETING, 3.6));
     introEvents.forEach(ev => addEventListener(ev, finishIntro, { capture: true, passive: true }));
-    setTimeout(finishIntro, 9000);
+    setTimeout(finishIntro, 11000);
   } else {
+    if (early) early.remove();
     const p = pickPerch() || hero;
     if (p) { anchor = p; if (p.kind === "pond") { floating = true; s.sink = 0.5; } syncAnchor(); }
   }
@@ -2620,7 +2840,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=book-spines-2";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b10";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelves sit on three lines of the left column: the bottom of "Mehta", the end of the intro, the links line.

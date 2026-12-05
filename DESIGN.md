@@ -30,18 +30,29 @@ Mona Sans (variable width and weight), self-hosted.
 - Name: weight 640, width 108%, tracking -0.048em, up to 188px, set as two lines. "Mehta" is pushed in by
   1.86em of the name size, so the tail of the "y" always lands in the notch between "M" and "e". The opening
   line and the research titles hang off that same axis.
-- Opening line: weight 580, width 104%, 26 to 36px (25px on phones). Each thing named carries its logo as
-  an inline app-icon tile (1.1em, 27% corners) that stays on the same line as its word.
+- Intro: two sentences, weight 560, width 104%, 20 to 23px (22px on phones). Roles, wins and the closing
+  line: 16.5px (15.5px on phones), with the key phrase of each win in weight 600 ink.
 - Section headings: weight 620, width 116%, 34 to 58px.
 - Project names: weight 640, width 114%, 40 to 64px.
 - Body: 16px, 1.6 line height. Hero paragraph 19px.
 
 ## Components
 
-- **Hero**: the name, roles, the opening line ("I build software for farms, weather markets, wildfire
-  cameras and web apps", with the Seso, Isotherm, Fuel Gauge and kymo tiles), one paragraph, then Email,
-  GitHub and LinkedIn as pill buttons. A tile jumps to its spot: Seso opens its Experience row, the others
-  open their project. There is no header: the links live in the hero and again in the footer.
+- **Hero**: two columns on wide screens. Left: the name, two roles (Member of Technical Staff @ Seso;
+  Information Science and Global Development @ Cornell), a two-sentence intro, three wins with their logo
+  tiles (Seso, PangeAI, the NeurIPS paper; each jumps to its Experience row or paper), and a closing line:
+  looking for summer 2027 internships, with email, GitHub and LinkedIn links. Right: the shelf. There is no
+  header: the links live in the hero and again in the footer.
+- **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
+  round shadows, no shadow maps). On wide screens the shelves land on three lines of the left column: the
+  bottom of "Mehta", the end of the intro and the closing line. Top: six books (titles only, condensed caps,
+  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap, taro boba in a clear cup
+  (the tea fills the cup, pearls show where they press against it), his plush. Bottom: a record half out of
+  its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card
+  (its name and a line). See "The shelf: principles" for how things look, move and where cards go. The frog
+  looks at what you point at. On phones the shelf sits under the intro; a tap plays the click move and shows
+  the card. Without a graphics card (software WebGL) the shadows redraw only at rest; if WebGL fails, the
+  things show as plain chips.
 - **Left rail (desktop)**: a slim white pill with one icon per section. A dark disc sits behind the section
   you are in and slides as you scroll (spring). Nothing opens: pointing at an icon shows its name in a small
   dark tag beside it, and Escape hides the tag until the pointer leaves.
@@ -73,6 +84,41 @@ Mona Sans (variable width and weight), self-hosted.
   38px name, 15.5px description and a 250px strip with the two screens.
 - **Index rows**: opening unrolls the details from the top while everything below slides down by the same
   distance; closing is the same motion in reverse.
+- **Research**: three papers show; the two AGU 2024 posters sit behind a "2 more" button that unrolls them
+  the same way, so the whole section fits on one screen.
+
+## The shelf: principles
+
+1. **His things, his palette.** Everything on it is something he keeps, in the site's flat colors (the
+   frog's green, the orange, yellow, sky blue, ink and paper) or its real color pulled toward them. Flat
+   shading from one soft light; nothing glossy unless it's shiny in life (the pearls).
+2. **Printed detail only.** Texture is print or construction you'd see in life: a title on a spine,
+   stitching on the cap, seams on the basketball, holes in the pickleball. No noise, no decorative gradients.
+3. **Seen straight on.** The camera faces the shelves with a small 9 degree tilt. Things sit the way they
+   would on a real shelf; books show only their spines and their tops are the cover color, so it never
+   feels like you're peering over them.
+4. **True to size, at rest.** Sizes keep their real relationships, everything touches the shelf where it
+   would, and each has a soft contact shadow.
+5. **Two moves for each thing.** Pointing is a light touch: the thing notices (the big pinecone rocks, the
+   pencil rocks onto an edge, the cap rocks onto its brim, the cup wobbles and its straw sways, the plush
+   jiggles, the basketball gives under your hand, the pickleball rolls a little), or comes out to be looked
+   at while you point (a book slides up out of the row, the record slides partway out of its sleeve).
+   Clicking does what you'd do with it: flick the pinecone, pick up the pencil by its eraser end and let go,
+   toss the cap, swirl the boba, squeeze the plush, play the record, dribble the basketball, bounce the
+   pickleball off a paddle. Books have no click move.
+6. **Physics, not wiggles.** Every move has a cause and follows it. Standing things rock about the edge they
+   lean on and settle with smaller, quicker rocks. Falls use gravity and bounce lower each time (the
+   basketball keeps more of its bounce than the pickleball). Balls turn as far as they roll. Soft things
+   squash, hold and fill back out slowly. A knock passes on: the flicked cone knocks the small one, the
+   basketball's landing makes the pickleball hop, the dropped pencil rolls toward a face. Liquids lag: the
+   pearls keep swirling after the cup stops. Every move ends exactly where it started.
+7. **Cards stay out of the way.** A card sits clear of everywhere its thing can reach while it moves, above
+   it or below it, whichever covers less of the other things. Once one card is open, moving to the next
+   thing glides the card there (no waiting) while the words swap and its size eases from one to the other.
+   If a click move reaches higher than the card, the card makes room first (each click move starts with a
+   short wind-up) and settles back afterward. If the next card belongs on the other side, it fades out and
+   back in rather than sweeping across the thing.
+8. **Still when asked.** With reduced motion nothing on the shelf moves and the cards just fade.
 
 ## Motion
 
@@ -83,11 +129,11 @@ Mona Sans (variable width and weight), self-hosted.
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
   settles back into the bump (860 ms; two whole cycles, so it ends where it began).
-- Reduced motion: entrances, reveals and logo moves are off; menus switch instantly.
+- Reduced motion: entrances, reveals, logo moves and the shelf's moves are off; menus switch instantly.
 
 ## The frog
 
-A small green companion (src/frog.js, inlined at build). One flat loaf with two eye bumps, dot eyes, no mouth,
+Todd, a small green companion (src/frog.js, inlined at build). One flat loaf with two eye bumps, dot eyes, no mouth,
 no limbs. Every move is the body squashing, flipping, turning, or growing a prop out of the top of its head.
 
 - **Where it stands**: the name, section headings (on the tallest letter under its whole body, measured from
@@ -118,14 +164,20 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, but it only
   shows a quiet "..." pill after 1.2 s. Click the frog or the pill to hear it. In Experience it stays on the
   heading while you click through rows (one row is open at a time). The fact is dropped if it moves on.
-- **Bubble placement**: above it if there is room, else beside it, else below; never over the frog, kept
-  inside the screen, and it avoids covering the words the frog sits on. It keeps its side while it works.
-- **Intro**: on every load from the top of the page, a close-up on a blank page. It wakes, looks around, winks, and says "Hi!
-  Welcome to Shourya's portfolio." in a larger bubble while turning toward it. Then it flies to the name,
-  the name rises, the rest of the hero fades up and the four logos pop in one by one, and it says it will
-  hop along and to tap it when it is thinking. Any input skips it with a 0.3 s flight. Reloads start at the
-  top so it plays each time. Automated browsers (`navigator.webdriver`, so kymo and test scripts) skip it
-  unless the URL has `?intro`, so audits measure the page rather than the opening.
+- **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
+  else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The
+  tail always points back at him. It moves with him in the same frame and glides when it has to change side
+  or slide along a screen edge. It grows out of its tail, the words come in a few at a time while he bobs,
+  and he turns (or looks up or down) toward it while he talks.
+- **Intro**: on every load from the top of the page it starts so close on Todd that the whole screen is his
+  green and all you see are his eyes, shut. They open (a peek, a squint, then wide), he looks left and right,
+  and the camera pulls back (zooming evenly) while the page color comes in around him. In the middle of the
+  screen he winks and says "Hi, I'm Todd! Welcome to Shourya's portfolio." Then he flies to the name, the
+  name rises, the rest of the hero fades up and the four logos pop in one by one, and he says he will hop
+  along and to tap him when he is thinking. A tiny script at the top of the page puts the green up before
+  the first paint, so the page never flashes first. Any input skips it (still in the close-up, he is simply
+  on his spot; later, a 0.3 s flight). Automated browsers (`navigator.webdriver`, so kymo and test scripts)
+  skip it unless the URL has `?intro`, so audits measure the page rather than the opening.
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.
@@ -141,3 +193,9 @@ motion, targets and layout shift. It ended with no findings, and again after the
 no new findings, no slower feedback). Fixes along the way: Escape now folds the side
 menu, the closed menus no longer swallow taps, a few transforms now respect reduced motion, and phone
 targets are at least 44px.
+
+December 2026: the new opening, the shelf and the shorter Research ended with no findings on desktop and
+phone, and the change check against the previous live page found nothing new and no slower feedback across
+47 shared interactions. Fixes along the way: shelf cards open only once the pointer settles (passing over
+the shelf no longer flashes them), you can move onto a card, Escape keeps it closed until the pointer moves,
+pressing a thing dips its card, and software WebGL gets the lighter shadow mode.
