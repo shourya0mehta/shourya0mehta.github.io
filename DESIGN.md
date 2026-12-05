@@ -98,8 +98,9 @@ Mona Sans (variable width and weight), self-hosted.
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
   second, different one the same size peeks out from behind it (Isotherm: its live dashboard page, its How it
   works page behind; Fuel Gauge: live camera view, its pipeline page behind; kymo: report, terminal run behind;
-  Villicus: the app itself, run locally on its made-up demo workspace, with a farm's crop health at its peak from
-  Sentinel-2 and its five trouble spots, and the late summer report it drafted for that farm behind; every name,
+  Villicus: the app itself, run locally on its made-up demo workspace, on a farm's Imagery tab in crop health on
+  July 13 (Sentinel-2), when its trouble shows as pale patches in the green (a farm with problems reads better than a
+  healthy one), and the late summer report it drafted for that farm behind; every name,
   phone number and email in that workspace is invented, so it is safe to show). Four projects, in this
   order: Isotherm, Villicus, Fuel Gauge, kymo. Villicus is raspberry #B0164C, its own brand color; its mark is its
   favicon, four fields of crop rows and a satellite. The mark is padded and shifted so the block of fields is what's
