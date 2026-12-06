@@ -68,8 +68,13 @@ Mona Sans (variable width and weight), self-hosted.
   read as too detailed next to everything else), taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
-  its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card
-  (its name and a line). See "The shelf: principles" for how things look, move and where cards go. The frog
+  its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
+  Books show their title and author; everything else shows one line in his own words and no name, since the name is
+  what you can already see ("50+ species of pinecones collected so far", "i like to doodle", "will never say no to
+  thrifting", "taro is the goat", "my emotional support plushie", "22% of all music i listen 2 is from this album",
+  "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
+  chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),
+  the page and himself, and never restates what the page already says. See "The shelf: principles" for how things look, move and where cards go. The frog
   looks at what you point at. On phones the shelf sits under the intro; a tap plays the click move and shows
   the card. Without a graphics card (software WebGL) the shadows redraw only at rest; if WebGL fails, the
   things show as plain chips.
