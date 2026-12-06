@@ -64,8 +64,8 @@ Mona Sans (variable width and weight), self-hosted.
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
-  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat faded olive, #8FA37E, with soft panel seams and its button: the faded color
-  is what says thrifted; gradients, patches and creases made it read as shaded 3D instead of flat color, and
+  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat faded brown, #9C8268, the color of his real cap, with soft panel seams and
+  its button: the faded color is what says thrifted; gradients, patches and creases made it read as shaded 3D instead of flat color, and
   topstitching and eyelets read as too detailed next to everything else), taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
