@@ -43,7 +43,7 @@ Mona Sans (variable width and weight), self-hosted.
   Staff @ Seso; Information Science and Global Development @ Cornell), his hello as one paragraph in his own
   lowercase voice with the teams line folded in ("hi! i'm shourya, a cornell student who finds almost everything
   interesting. i learn best by building, and i'm happiest doing it with curious people, so i'm always looking to
-  join ambitious teams :)"), a muted nudge ("click anything on the shelf to learn more", the arrow pointing right on
+  join ambitious teams :)"), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
   wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
   shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
