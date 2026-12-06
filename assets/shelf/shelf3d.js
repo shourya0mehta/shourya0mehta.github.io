@@ -264,11 +264,11 @@ function capCrownTex(col) {
     for (let k = 0; k <= 6; k++) { g.fillStyle = "rgba(0,0,0,.13)"; g.fillRect(k / 6 * w - 1.5, 0, 3, h); }
     for (let k = 0; k < 6; k++) {                                    // an eyelet in each panel
       const x = (k + 0.5) / 6 * w, y = 0.34 * h;
-      g.fillStyle = "rgba(60, 44, 30, .28)"; g.beginPath(); g.ellipse(x, y, 12, 7, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "rgba(34, 24, 16, .82)"; g.beginPath(); g.ellipse(x, y, 7, 4.2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(0, 0, 0, .16)"; g.beginPath(); g.ellipse(x, y, 12, 7, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(14, 18, 16, .78)"; g.beginPath(); g.ellipse(x, y, 7, 4.2, 0, 0, Math.PI * 2); g.fill();
     }
     // the back: an arched opening over the adjustable strap, with its little metal slider
-    g.fillStyle = "rgba(52, 40, 30, .7)"; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.42, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.5, w * 0.58, h * 0.8); g.lineTo(w * 0.58, h); g.fill();
+    g.fillStyle = "rgba(24, 52, 38, .7)"; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.42, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.5, w * 0.58, h * 0.8); g.lineTo(w * 0.58, h); g.fill();
     g.fillStyle = css(col); g.fillRect(w * 0.42, h * 0.86, w * 0.16, h * 0.1);
     g.fillStyle = "#C9CCD2"; g.fillRect(w * 0.488, h * 0.845, w * 0.024, h * 0.13);
   });
@@ -506,15 +506,15 @@ export function mountShelf(host, opts = {}) {
   const pLift = { on: false, t: 0, a: 0, w: 0, falling: false, rolled: false };
 
   // ---------- a thrifted dad cap, side on, brim to the right ----------
-  // a rich, slightly worn brown, the color of the real cap, in one flat color
-  const capCol = 0x8A6748, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
+  // sage green, one flat color
+  const capCol = 0x5E9E78, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
   const cap = new THREE.Group();                                             // where it sits on the shelf
   const capFlip = new THREE.Group(), capFlipIn = new THREE.Group();          // turns about the cap's middle when tossed
   const capTurn = new THREE.Group(); capTurn.rotation.y = 1.2;               // side on, brim to the right
   const capTip = new THREE.Group(); capTip.position.z = Rz + Lb;          // tips forward on the brim's edge, like tipping a hat
   const capBody = new THREE.Group(); capBody.position.z = -(Rz + Lb);
   const crown = mesh(capCrownGeo(Rx, Rz, Hc), flat(0xffffff, { map: capCrownTex(capCol), side: THREE.DoubleSide }));
-  const capBrim = mesh(capBrimGeo(Rx, Rz, phiB, Lb, 0.012), [flat(0xffffff, { map: capBrimTex(capCol) }), flat(0x7A6656), flat(capCol)]);
+  const capBrim = mesh(capBrimGeo(Rx, Rz, phiB, Lb, 0.012), [flat(0xffffff, { map: capBrimTex(capCol) }), flat(0x8E9A92), flat(capCol)]);
   const capButton = mesh(new THREE.SphereGeometry(0.021, 16, 10), flat(capCol)); capButton.scale.set(1, 0.5, 1); capButton.position.set(0, Hc + 0.003, -0.018);
   const capShape = new THREE.Group(); capShape.add(crown, capBrim, capButton);
   capShape.rotation.x = -0.05;                                                // rests on the back of its base and the bent brim
