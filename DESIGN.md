@@ -70,12 +70,11 @@ Mona Sans (variable width and weight), self-hosted.
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
-  Books show his line about each one with the author after it on the same line in lighter type ("there is beauty
-  in everything · Rick Rubin"; also "vividly nostalgic", the Tao Te Ching's "he who stands on his toes is not
-  steady", "cried on a plane", "read his entire bibliography after finishing"); Dreams from My Father reads "obama before he was obama"
-  on its own (the line already names him, so it skips the author). Every card is one line (cards are up to 384px wide; on phones a long one wraps,
-  keeping the author's name whole), because two- and three-line cards read as odd. Everything
-  else shows one line in his own words, kept short enough for one line, and no name, since the name is
+  Books show only his line too, no author (authors made the cards read as odd): "there is beauty in everything"
+  (The Creative Act), "vividly nostalgic" (Norwegian Wood), the Tao Te Ching's "he who stands on his toes is not
+  steady", "obama before he was obama" (Dreams from My Father), "cried on a plane" (When Breath Becomes Air), "read
+  every john green book after this" (Looking for Alaska). Every card is one line (cards are up to 384px wide). Everything
+  else also shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "will never say no to
   thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2 is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
