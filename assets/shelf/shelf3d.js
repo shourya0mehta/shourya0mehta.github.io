@@ -257,46 +257,19 @@ function capBrimGeo(Rx, Rz, phiB, Lb, th, ns = 48, nl = 12) {
   g.computeVertexNormals();
   return g;
 }
-// thrifted and worn, still flat: no crisp detail, only soft fading the way an old cap actually wears
-const capRgb = (a, al = 1) => `rgba(${a.map(Math.round).join(",")},${al})`;
 function capCrownTex(col) {
-  // sun-faded toward the top and in a few soft patches, a touch darker at the band, soft seams
-  const c0 = hex(col), faded = mix(c0, [240, 236, 210], 0.42), band = mix(c0, [40, 52, 44], 0.2);
+  // flat like everything else on the shelf: the six panels meet in soft seams, no topstitching or eyelets
   return canvasTex(1024, 256, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, capRgb(mix(c0, faded, 0.9))); gr.addColorStop(0.5, capRgb(mix(c0, faded, 0.18))); gr.addColorStop(1, capRgb(band));
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (const [u, v, r, a] of [[0.27, 0.36, 0.1, 0.8], [0.71, 0.4, 0.11, 0.75], [0.04, 0.5, 0.08, 0.6], [0.36, 0.64, 0.06, 0.5], [0.6, 0.26, 0.07, 0.55], [0.85, 0.62, 0.06, 0.45], [0.18, 0.7, 0.05, 0.4]]) {
-      for (const dx of [-w, 0, w]) {   // drawn either side too, so a patch crossing the front seam joins up
-        g.save(); g.translate(u * w + dx, v * h); g.scale(1, 0.55);
-        const rg = g.createRadialGradient(0, 0, 0, 0, 0, r * w);
-        rg.addColorStop(0, capRgb(faded, a)); rg.addColorStop(1, capRgb(faded, 0));
-        g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r * w, 0, Math.PI * 2); g.fill(); g.restore();
-      }
-    }
-    for (let k = 0; k <= 6; k++) { g.fillStyle = "rgba(0,0,0,.11)"; g.fillRect(k / 6 * w - 1.5, 0, 3, h); }
-    // a couple of soft creases where the crown has been crushed in a bag: a shadow with a lighter fold beside it
-    g.lineCap = "round";
-    for (const [x0, y0, cx, cy, x1, y1] of [[0.215, 0.22, 0.27, 0.42, 0.3, 0.8], [0.69, 0.2, 0.74, 0.45, 0.705, 0.82], [0.12, 0.3, 0.15, 0.5, 0.11, 0.72]]) {
-      const path = dx => { g.beginPath(); g.moveTo(x0 * w + dx, y0 * h); g.quadraticCurveTo(cx * w + dx, cy * h, x1 * w + dx, y1 * h); };
-      g.strokeStyle = "rgba(0,0,0,.06)"; g.lineWidth = 16; path(0); g.stroke();
-      g.strokeStyle = "rgba(0,0,0,.055)"; g.lineWidth = 6; path(0); g.stroke();
-      g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = 8; path(9); g.stroke();
-    }
+    g.fillStyle = css(col); g.fillRect(0, 0, w, h);
+    for (let k = 0; k <= 6; k++) { g.fillStyle = "rgba(0,0,0,.13)"; g.fillRect(k / 6 * w - 1.5, 0, 3, h); }
     // the back: an arched opening over the adjustable strap, with its little metal slider
-    g.fillStyle = "rgba(24, 52, 38, .7)"; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.42, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.5, w * 0.58, h * 0.8); g.lineTo(w * 0.58, h); g.fill();
-    g.fillStyle = capRgb(band); g.fillRect(w * 0.42, h * 0.86, w * 0.16, h * 0.1);
+    g.fillStyle = "rgba(46, 52, 34, .7)"; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.42, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.5, w * 0.58, h * 0.8); g.lineTo(w * 0.58, h); g.fill();
+    g.fillStyle = css(col); g.fillRect(w * 0.42, h * 0.86, w * 0.16, h * 0.1);
     g.fillStyle = "#C9CCD2"; g.fillRect(w * 0.488, h * 0.845, w * 0.024, h * 0.13);
   });
 }
 function capBrimTex(col) {
-  // its outer edge (the top of this texture) worn paler, the way a cap's brim frays first
-  const c0 = hex(col), faded = mix(c0, [240, 236, 210], 0.46);
-  return canvasTex(512, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, capRgb(faded)); gr.addColorStop(0.14, capRgb(mix(c0, faded, 0.4))); gr.addColorStop(0.42, capRgb(c0)); gr.addColorStop(1, capRgb(mix(c0, faded, 0.12)));
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  });
+  return canvasTex(512, 128, (g, w, h) => { g.fillStyle = css(col); g.fillRect(0, 0, w, h); });
 }
 // ---------- the things ----------
 // Books are seen straight from the side: only the spine faces you, and their tops are the cover colour, so the
@@ -528,15 +501,16 @@ export function mountShelf(host, opts = {}) {
   const pLift = { on: false, t: 0, a: 0, w: 0, falling: false, rolled: false };
 
   // ---------- a thrifted dad cap, side on, brim to the right ----------
-  const capCol = 0x5E9E78, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
+  // a faded, sun-bleached olive: it reads thrifted while staying one flat color
+  const capCol = 0x8FA37E, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
   const cap = new THREE.Group();                                             // where it sits on the shelf
   const capFlip = new THREE.Group(), capFlipIn = new THREE.Group();          // turns about the cap's middle when tossed
   const capTurn = new THREE.Group(); capTurn.rotation.y = 1.2;               // side on, brim to the right
   const capTip = new THREE.Group(); capTip.position.z = Rz + Lb;          // tips forward on the brim's edge, like tipping a hat
   const capBody = new THREE.Group(); capBody.position.z = -(Rz + Lb);
   const crown = mesh(capCrownGeo(Rx, Rz, Hc), flat(0xffffff, { map: capCrownTex(capCol), side: THREE.DoubleSide }));
-  const capBrim = mesh(capBrimGeo(Rx, Rz, phiB, Lb, 0.012), [flat(0xffffff, { map: capBrimTex(capCol) }), flat(0x8E9A92), flat(0x91B99B)]);
-  const capButton = mesh(new THREE.SphereGeometry(0.021, 16, 10), flat(0x84B292));   // as faded as the top capButton.scale.set(1, 0.5, 1); capButton.position.set(0, Hc + 0.003, -0.018);
+  const capBrim = mesh(capBrimGeo(Rx, Rz, phiB, Lb, 0.012), [flat(0xffffff, { map: capBrimTex(capCol) }), flat(0x86917A), flat(capCol)]);
+  const capButton = mesh(new THREE.SphereGeometry(0.021, 16, 10), flat(capCol)); capButton.scale.set(1, 0.5, 1); capButton.position.set(0, Hc + 0.003, -0.018);
   const capShape = new THREE.Group(); capShape.add(crown, capBrim, capButton);
   capShape.rotation.x = -0.05;                                                // rests on the back of its base and the bent brim
   capBody.add(capShape); capTip.add(capBody); capTurn.add(capTip); capFlipIn.add(capTurn); capFlip.add(capFlipIn); cap.add(capFlip);

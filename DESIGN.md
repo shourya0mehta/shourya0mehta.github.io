@@ -64,13 +64,17 @@ Mona Sans (variable width and weight), self-hosted.
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
-  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (flat green with soft panel seams and its button, worn the way old caps wear: faded
-  toward the top and in soft patches, a slightly grimy band, a paler brim edge and a couple of soft creases; no
-  topstitching or eyelets, which read as too detailed next to everything else), taro boba in a clear cup
+  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat faded olive, #8FA37E, with soft panel seams and its button: the faded color
+  is what says thrifted; gradients, patches and creases made it read as shaded 3D instead of flat color, and
+  topstitching and eyelets read as too detailed next to everything else), taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
-  Books show their title and author; everything else shows one line in his own words, kept short enough for one line, and no name, since the name is
+  Books show his line about each one with the author small under it (the title is on the spine): "there is beauty
+  in everything" (The Creative Act), "vividly nostalgic" (Norwegian Wood), the Tao Te Ching's "Those who stand on
+  their toes are not steady", "cried on a plane" (When Breath Becomes Air), "read his entire bibliography after
+  finishing" (Looking for Alaska); Dreams from My Father keeps its title and author until he picks a line. Everything
+  else shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "will never say no to
   thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2", with "Blonde, Frank Ocean" small under it for anyone who doesn't know the
   cover,
