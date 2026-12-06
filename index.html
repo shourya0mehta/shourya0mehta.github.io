@@ -212,6 +212,7 @@ html.js .shelf-veil.in { opacity: 0; }
 .tag-card span { color: rgba(255, 255, 255, .74); }
 /* things other than books get one line in his own words and no name (the name is what you can already see) */
 .tag-txt.solo span, .tag-measure.solo span { color: #FFFFFF; font-weight: 520; }
+.tag-txt.lead b, .tag-measure.lead b { font-weight: 520; }   /* his line over the album's name */
 .tag-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: normal; width: max-content; }
 .shelf3d.flat .tag-measure { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -623,12 +624,12 @@ body { position: relative; }
           <button class="hit" type="button" data-k="b3" data-t="Tao Te Ching" data-cap="Lao Tzu" aria-label="Tao Te Ching" aria-describedby="d-b3"><span class="vh" id="d-b3">Lao Tzu</span></button>
           <button class="hit" type="button" data-k="b4" data-t="When Breath Becomes Air" data-cap="Paul Kalanithi" aria-label="When Breath Becomes Air" aria-describedby="d-b4"><span class="vh" id="d-b4">Paul Kalanithi</span></button>
           <button class="hit" type="button" data-k="b5" data-t="Looking for Alaska" data-cap="John Green" aria-label="Looking for Alaska" aria-describedby="d-b5"><span class="vh" id="d-b5">John Green</span></button>
-          <button class="hit" type="button" data-k="cones" data-t="Pinecones" data-cap="50+ species of pinecones collected so far" data-solo aria-label="Pinecones" aria-describedby="d-cones"><span class="vh" id="d-cones">50+ species of pinecones collected so far</span></button>
-          <button class="hit" type="button" data-k="pencil" data-t="Pencil" data-cap="i like to doodle" data-solo aria-label="Pencil" aria-describedby="d-pencil"><span class="vh" id="d-pencil">i like to doodle</span></button>
+          <button class="hit" type="button" data-k="cones" data-t="Pinecones" data-cap="50+ species of pinecones collected" data-solo aria-label="Pinecones" aria-describedby="d-cones"><span class="vh" id="d-cones">50+ species of pinecones collected</span></button>
+          <button class="hit" type="button" data-k="pencil" data-t="Pencil" data-cap="doodling + music on top" data-solo aria-label="Pencil" aria-describedby="d-pencil"><span class="vh" id="d-pencil">doodling + music on top</span></button>
           <button class="hit" type="button" data-k="cap" data-t="Thrifted cap" data-cap="will never say no to thrifting" data-solo aria-label="Thrifted cap" aria-describedby="d-cap"><span class="vh" id="d-cap">will never say no to thrifting</span></button>
           <button class="hit" type="button" data-k="boba" data-t="Taro boba" data-cap="taro is the goat" data-solo aria-label="Taro boba" aria-describedby="d-boba"><span class="vh" id="d-boba">taro is the goat</span></button>
           <button class="hit" type="button" data-k="plush" data-t="My plush" data-cap="my emotional support plushie" data-solo aria-label="My plush" aria-describedby="d-plush"><span class="vh" id="d-plush">my emotional support plushie</span></button>
-          <button class="hit" type="button" data-k="record" data-t="Blonde, Frank Ocean" data-cap="22% of all music i listen 2 is from this album" data-solo aria-label="Blonde, Frank Ocean" aria-describedby="d-record"><span class="vh" id="d-record">22% of all music i listen 2 is from this album</span></button>
+          <button class="hit" type="button" data-k="record" data-t="Blonde, Frank Ocean" data-cap="Blonde, Frank Ocean" data-lead="22% of what i listen 2" aria-label="Blonde, Frank Ocean" aria-describedby="d-record"><span class="vh" id="d-record">22% of what i listen 2</span></button>
           <button class="hit" type="button" data-k="ball" data-t="Basketball" data-cap="lebron lebron lebrooon" data-solo aria-label="Basketball" aria-describedby="d-ball"><span class="vh" id="d-ball">lebron lebron lebrooon</span></button>
           <button class="hit" type="button" data-k="pickle" data-t="Pickleball" data-cap="i WILL become 5.0+ dupr" data-solo aria-label="Pickleball" aria-describedby="d-pickle"><span class="vh" id="d-pickle">i WILL become 5.0+ dupr</span></button>
           <div class="shelf-tag" aria-hidden="true"><div class="tag-card"><i class="tag-bg"></i><div class="tag-txt"><b></b><span></span></div></div></div><div class="tag-measure" aria-hidden="true"><b></b><span></span></div>
@@ -1264,9 +1265,14 @@ body { position: relative; }
   };
   // The card's width from a hidden copy laid out the same way, rounded up with a few pixels to spare. Its height is
   // never set: the card grows to fit its words, so even if a browser wraps them differently they stay inside the box.
+  // a card's two lines: his line alone (data-solo), his line over a small name (data-lead), or a name over a line
+  const fill = (el, b) => {
+    const solo = "solo" in b.dataset, lead = b.dataset.lead || "";
+    el.firstChild.textContent = solo ? "" : lead || b.dataset.t; el.lastChild.textContent = b.dataset.cap;
+    el.classList.toggle("solo", solo); el.classList.toggle("lead", !!lead);
+  };
   const measure = b => {
-    const solo = "solo" in b.dataset;
-    meas.firstChild.textContent = solo ? "" : b.dataset.t; meas.lastChild.textContent = b.dataset.cap; meas.classList.toggle("solo", solo);
+    fill(meas, b);
     const r = meas.getBoundingClientRect();
     return { w: Math.ceil(r.width) + 4, h: Math.ceil(r.height) };
   };
@@ -1287,7 +1293,7 @@ body { position: relative; }
   // opening: everything in place at once, then it fades and grows in from the thing
   const openAt = (b, w, h, pt) => {
     clearTimeout(swapT); swapT = 0;
-    cardTxt.firstChild.textContent = "solo" in b.dataset ? "" : b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap; cardTxt.classList.toggle("solo", "solo" in b.dataset);
+    fill(cardTxt, b);
     cardTxt.style.transitionDelay = ""; cardTxt.classList.remove("out"); cardBg.style.transition = "none"; cardBg.style.transform = "";
     setBox(w, pt.above, pt.ox); moveTo(pt, false);
     shown = b; tag.classList.add("on");
@@ -1314,7 +1320,7 @@ body { position: relative; }
     swapT = setTimeout(() => {
       swapT = 0;
       if (shown !== b) return;
-      cardTxt.firstChild.textContent = "solo" in b.dataset ? "" : b.dataset.t; cardTxt.lastChild.textContent = b.dataset.cap; cardTxt.classList.toggle("solo", "solo" in b.dataset);
+      fill(cardTxt, b);
       const m = measure(b), q = spot(b, m.w, m.h, box.above, true);
       // when the box grows, the new words wait until it has mostly grown, so they never show past its edge
       cardTxt.style.transitionDelay = morph(m.w, m.h, q) ? "170ms" : "";
@@ -2986,7 +2992,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b14";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b15";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelf sizes itself from its width and keeps its own spacing (with room between shelves for the straw and the
