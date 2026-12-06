@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://shourya0mehta.github.io/">
 <meta property="og:image" content="https://shourya0mehta.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=todd" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg?v=todd" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=todd">
 <link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face {
@@ -159,15 +160,15 @@ main { overflow-x: clip; }
    the text beside it and only a blur of color behind the glass. Hover parts the doors a little; a press slides them
    away into the frame and the frame fades, leaving the shelf as it always was. */
 .case { position: absolute; z-index: 4; inset: -24px -30px -22px -18px; padding: 0; border: 0; border-radius: 26px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.case::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 8px #FFFFFF, inset 0 0 0 9px rgba(15, 15, 20, .07), 0 0 0 1px rgba(15, 15, 20, .07), 0 26px 50px -30px rgba(15, 15, 20, .42), 0 2px 6px rgba(15, 15, 20, .05); pointer-events: none; transition: opacity 260ms ease; }
+.case::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 8px #FFFFFF, inset 0 0 0 9px rgba(15, 15, 20, .07), 0 0 0 1px rgba(15, 15, 20, .07), 0 26px 50px -30px rgba(15, 15, 20, .42), 0 2px 6px rgba(15, 15, 20, .05); pointer-events: none; transition: opacity var(--t-sm) ease; }
 .case-glass { position: absolute; inset: 9px; display: flex; overflow: hidden; border-radius: 17px; }
-.door { position: relative; flex: 1; background: rgba(250, 250, 251, .52); -webkit-backdrop-filter: blur(11px) saturate(1.1); backdrop-filter: blur(11px) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); transition: transform 520ms var(--ease-out), opacity 240ms ease 240ms; }
+.door { position: relative; flex: 1; background: rgba(250, 250, 251, .52); -webkit-backdrop-filter: blur(11px) saturate(1.1); backdrop-filter: blur(11px) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); transition: transform var(--t-lg) var(--ease-out), opacity var(--t-sm) ease var(--t-sm); }
 .door-l { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 1px 0 0 rgba(15, 15, 20, .08); }
 .door i { position: absolute; top: 50%; width: 5px; height: 38px; margin-top: -19px; border-radius: 3px; background: #E2E2E6; box-shadow: inset 0 -1px 0 rgba(15, 15, 20, .1), 0 1px 3px rgba(15, 15, 20, .14); }
 .door-l i { right: 12px; }
 .door-r i { left: 12px; }
 @media (hover: hover) and (pointer: fine) {
-  .case:hover .door { transition-duration: 300ms, 240ms; }
+  .case:hover .door { transition-duration: var(--t-md), var(--t-sm); }
   .case:hover .door-l { transform: translateX(-6px); }
   .case:hover .door-r { transform: translateX(6px); }
 }
@@ -180,10 +181,10 @@ html:not(.js) .case { display: none; }
 .shelf-veil { position: absolute; z-index: 5; inset: -40px -46px -60px -34px; background: var(--paper); pointer-events: none; opacity: 0; }
 html.js .shelf-veil { opacity: 1; transition: opacity var(--t-lg) var(--ease-out) var(--rd, 0ms); }
 html.js .shelf-veil.in { opacity: 0; }
-.case.open .door { opacity: 0; transition: transform 520ms var(--ease-out), opacity 220ms ease 260ms; }
+.case.open .door { opacity: 0; }
 .case.open .door-l { transform: translateX(-102%); }
 .case.open .door-r { transform: translateX(102%); }
-.case.open::before { opacity: 0; transition-delay: 300ms; }
+.case.open::before { opacity: 0; transition-delay: var(--t-sm); }
 .case:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .shelf3d { position: relative; width: 100%; aspect-ratio: 1 / 1.62; }   /* what the drawn shelf will need, so nothing shifts */
 .shelf3d canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--t-lg) var(--ease-out); }
@@ -816,7 +817,7 @@ body { position: relative; }
 
       <article class="world w-vil" id="w-vil" role="tabpanel" aria-labelledby="t-vil" data-world="vil" inert>
         <div class="w-copy">
-          <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="-2.5 -1.5 20 20" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vrh vpl" style="--d:355ms" x="0" y="1" width="7" height="1"/><rect class="vrh vpl" style="--d:346ms" x="0" y="3" width="7" height="1"/><rect class="vrh vpl" style="--d:332ms" x="0" y="5" width="7" height="1"/><rect class="vrh vpl" style="--d:309ms" x="0" y="7" width="7" height="1"/><rect class="vrv vpb" style="--d:265ms" x="0" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:256ms" x="2" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:242ms" x="4" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:219ms" x="6" y="9" width="1" height="7"/><rect class="vrh vpr" style="--d:129ms" x="8" y="9" width="7" height="1"/><rect class="vrh vpr" style="--d:152ms" x="8" y="11" width="7" height="1"/><rect class="vrh vpr" style="--d:166ms" x="8" y="13" width="7" height="1"/><rect class="vrh vpr" style="--d:175ms" x="8" y="15" width="7" height="1"/><rect class="vrv vpt" style="--d:394ms" x="8" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:412ms" x="10" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:412ms" x="8" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:81ms" x="10" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:93ms" x="12" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:99ms" x="14" y="5" width="1" height="3"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
+          <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="-2.5 -1.5 20 20" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vrh vpl" style="--d:127ms" x="0" y="1" width="7" height="1"/><rect class="vrh vpl" style="--d:123ms" x="0" y="3" width="7" height="1"/><rect class="vrh vpl" style="--d:116ms" x="0" y="5" width="7" height="1"/><rect class="vrh vpl" style="--d:106ms" x="0" y="7" width="7" height="1"/><rect class="vrv vpb" style="--d:87ms" x="0" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:83ms" x="2" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:76ms" x="4" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:66ms" x="6" y="9" width="1" height="7"/><rect class="vrh vpr" style="--d:26ms" x="8" y="9" width="7" height="1"/><rect class="vrh vpr" style="--d:36ms" x="8" y="11" width="7" height="1"/><rect class="vrh vpr" style="--d:43ms" x="8" y="13" width="7" height="1"/><rect class="vrh vpr" style="--d:47ms" x="8" y="15" width="7" height="1"/><rect class="vrv vpt" style="--d:144ms" x="8" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:152ms" x="10" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:152ms" x="8" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:5ms" x="10" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:10ms" x="12" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:13ms" x="14" y="5" width="1" height="3"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
           <h3 class="w-name" id="p-vil">Villicus</h3>
           <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports. It named the crop right on 99% of 240 USDA-labeled fields.</p>
           <p class="w-stack">Python · FastAPI · PostgreSQL · React · Sentinel-2</p>
@@ -1150,7 +1151,7 @@ body { position: relative; }
     fg: el => { replay(el, "play"); return 460; },
     ky: el => { kyWave(el); return 880; },
     gp: el => { replay(el, "play"); return 460; },
-    vil: el => { replay(el, "play"); return 760; },
+    vil: el => { replay(el, "play"); return 500; },
   };
   const busy = new WeakMap();
   const play = (kind, el, force) => {
@@ -3004,7 +3005,7 @@ body { position: relative; }
         kase.classList.add("open"); host.inert = false; host.classList.add("live");
         if (keys) host.querySelector(".hit")?.focus({ preventScroll: true });   // from the keyboard, carry on into the shelf
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setTimeout(() => { kase.hidden = true; }, still ? 0 : 640);
+        setTimeout(() => { kase.hidden = true; }, still ? 0 : 520);
       });
     }
   }

@@ -59,7 +59,8 @@ Mona Sans (variable width and weight), self-hosted.
   behind the glass changes after it first shows. When the page loads the shelf sits behind a case: a white frame with two frosted
   sliding glass doors and small pulls at the seam, so the first look is the text beside it and only a blur of color
   behind the glass. Hover parts the doors a few pixels, showing a sharp sliver of the shelf; a press slides them away
-  into the frame, the frame fades, and the shelf is exactly as it was (about 600 ms; instant with reduced motion).
+  into the frame, the frame fades, and the shelf is exactly as it was (460 ms on the motion tokens, inside kymo's
+  500 ms budget for what a press sets off; instant with reduced motion).
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
@@ -109,7 +110,8 @@ Mona Sans (variable width and weight), self-hosted.
   and sweeps once round it clockwise, starting at the satellite. Each row gives way at its inner end and springs
   back, so the mark's square outline holds while the middle turns, like a scan passing over the fields. CSS keyframes
   (scaleX or scaleY from the row's outer end), each row's delay set at build time from its angle round the middle;
-  about 750 ms, ending exactly where it began. Villicus links only to its site; its code is private. On phones the tabs
+  the sweep spreads its delays over 160 ms, so the last row lands by 480 ms (inside kymo's 500 ms budget), ending
+  exactly where it began. Villicus links only to its site; its code is private. On phones the tabs
   show names only, so all four fit; each panel still shows its mark large.
   The Isotherm dashboard shot is the real dashboard page fed a made-up snapshot (encrypted the way the page
   expects, opened with `?src=`), set on a market where its forecast and the market disagree (61% against 24%);
@@ -264,3 +266,10 @@ Villicus round (still cards, the record going home, Villicus, folds that land at
 between boxes while Research slid in; the button now anchors it, and the replay found nothing new. The
 change check against the previous build found nothing else new; two shelf presses that came out slower were
 noise (51 ms and 6 ms on replay). The Villicus logo's pass was cut to fit kymo's half-second budget.
+
+## Icons
+
+- **Favicon**: Todd, drawn in build.py from frog.js's own shape constants (his loaf body, raised eye domes, black
+  eyes; body #1EB85A), as a vector `assets/favicon.svg` on a transparent background, a `favicon.ico` (16, 32, 48)
+  at the site root for Safari and older browsers, and `assets/apple-touch-icon.png` (Todd on white, 180px) for home
+  screens. The links carry `?v=todd` so browsers that cached the old "S" pick him up.
