@@ -63,7 +63,9 @@ Mona Sans (variable width and weight), self-hosted.
   500 ms budget for what a press sets off; instant with reduced motion).
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
-  still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
+  still mute the shelf with their white tint. Top: six books, in this order: Looking for Alaska first (its line, "read every john green book after this",
+  sets up that the things here tell you about him), then reactions and anecdotes alternating (The Creative Act, When
+  Breath Becomes Air, Dreams from My Father, Tao Te Ching, Norwegian Wood, which leans on the rest) (titles only, condensed caps,
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat sage green, #5E9E78, with soft panel seams, a small eyelet near the top of
   each panel and its button; brown was tried and read badly; gradients, patches and creases made it read as shaded 3D instead of flat color, and
   dashed topstitching read as too detailed next to everything else), taro boba in a clear cup
