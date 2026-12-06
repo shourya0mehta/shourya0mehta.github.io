@@ -280,12 +280,12 @@ function capBrimTex(col) {
 // Books are seen straight from the side: only the spine faces you, and their tops are the cover colour, so the
 // shelf never looks like you are peering over the books. They stand shallow (about 0.2 deep), like real paperbacks.
 const BOOKS = [
-  { t: "Looking for Alaska", c: C.blue, ink: "#26262B", h: 0.87, w: 0.15, d: 0.21 },
-  { t: "The Creative Act", c: C.ink, ink: "#F4EEDF", h: 0.97, w: 0.17, d: 0.22 },
-  { t: "When Breath Becomes Air", c: C.paper, ink: "#26262B", h: 1.0, w: 0.17, d: 0.22 },
-  { t: "Dreams from My Father", c: C.orangeLite, ink: "#FFFFFF", h: 0.95, w: 0.18, d: 0.23 },
-  { t: "Tao Te Ching", c: C.yellow, ink: "#26262B", h: 0.8, w: 0.14, d: 0.19 },
-  { t: "Norwegian Wood", c: C.green, ink: "#FFFFFF", h: 0.88, w: 0.15, d: 0.21 },
+  { t: "Looking for Alaska", c: C.blue, ink: "#26262B", h: 0.97, w: 0.17, d: 0.22 },
+  { t: "The Creative Act", c: C.ink, ink: "#F4EEDF", h: 0.88, w: 0.15, d: 0.21 },
+  { t: "When Breath Becomes Air", c: C.paper, ink: "#26262B", h: 0.95, w: 0.18, d: 0.23 },
+  { t: "Dreams from My Father", c: C.orangeLite, ink: "#FFFFFF", h: 0.8, w: 0.14, d: 0.19 },
+  { t: "Tao Te Ching", c: C.yellow, ink: "#26262B", h: 1.0, w: 0.17, d: 0.22 },
+  { t: "Norwegian Wood", c: C.green, ink: "#FFFFFF", h: 0.87, w: 0.15, d: 0.21 },
 ];
 function makeBook(b) {
   const cover = flat(b.c);
@@ -446,7 +446,8 @@ export function mountShelf(host, opts = {}) {
   const spring = (name, f, z) => (sp[name] = new Spring(0, f, z));
 
   // ---------- books: five standing, the last leaning on them (Looking for Alaska first: its line sets up that the
-  // things here tell you about him, then reactions and anecdotes alternate); each one slides up out of the row while you point at it ----------
+  // things here tell you about him, then reactions and anecdotes alternate); each slot keeps the original row's size,
+  // so the skyline stays the same whichever book stands there each one slides up out of the row while you point at it ----------
   const books = new THREE.Group();
   const bookParts = [];
   let bx = 0;
