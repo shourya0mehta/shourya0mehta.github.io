@@ -72,8 +72,8 @@ Mona Sans (variable width and weight), self-hosted.
   its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
   Books show his line about each one with the author after it on the same line in lighter type ("there is beauty
   in everything · Rick Rubin"; also "vividly nostalgic", the Tao Te Ching's "he who stands on his toes is not
-  steady", "cried on a plane", "read his entire bibliography after finishing"); Dreams from My Father shows its title
-  and author until he picks a line. Every card is one line (cards are up to 384px wide; on phones a long one wraps,
+  steady", "cried on a plane", "read his entire bibliography after finishing"); Dreams from My Father reads "obama before he was obama"
+  on its own (the line already names him, so it skips the author). Every card is one line (cards are up to 384px wide; on phones a long one wraps,
   keeping the author's name whole), because two- and three-line cards read as odd. Everything
   else shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "will never say no to
