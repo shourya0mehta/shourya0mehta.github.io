@@ -70,8 +70,8 @@ Mona Sans (variable width and weight), self-hosted.
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
-  Books show only his line too, no author (authors made the cards read as odd): "there is beauty in everything"
-  (The Creative Act), "vividly nostalgic" (Norwegian Wood), the Tao Te Ching's "he who stands on his toes is not
+  Books show only his line too, no author (authors made the cards read as odd): "realized there's beauty everywhere"
+  (The Creative Act), "felt unbelievably nostalgic" (Norwegian Wood), the Tao Te Ching's "he who stands on his toes is not
   steady", "obama before he was obama" (Dreams from My Father), "cried on a plane" (When Breath Becomes Air), "read
   every john green book after this" (Looking for Alaska). Every card is one line (cards are up to 384px wide). Everything
   else also shows one line in his own words, kept short enough for one line, and no name, since the name is
