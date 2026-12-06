@@ -70,7 +70,7 @@ Mona Sans (variable width and weight), self-hosted.
   seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat sage green, #5E9E78, with soft panel seams, a small eyelet near the top of
   each panel and its button; brown was tried and read badly; gradients, patches and creases made it read as shaded 3D instead of flat color, and
   dashed topstitching read as too detailed next to everything else), taro boba in a clear cup
-  (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
+  (the tea fills the cup, pearls, matte like everything else, show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
   Books show only his line too, no author (authors made the cards read as odd): "realized there's beauty everywhere"
@@ -78,7 +78,7 @@ Mona Sans (variable width and weight), self-hosted.
   steady", "obama before he was obama" (Dreams from My Father), "cried on a plane" (When Breath Becomes Air), "read
   every john green book after this" (Looking for Alaska). Every card is one line (cards are up to 384px wide). Everything
   else also shows one line in his own words, kept short enough for one line, and no name, since the name is
-  what you can already see ("50+ species of pinecones collected", "doodling + music on top", "will never say no to
+  what you can already see ("50+ species of pinecones collected", "doodling + music on top", "i will never say no to
   thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2 is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
   chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),

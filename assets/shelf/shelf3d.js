@@ -560,7 +560,7 @@ export function mountShelf(host, opts = {}) {
       pts.push([(i + ring * 0.5 + (Rp() - 0.5) * 0.22) / n * Math.PI * 2, y + (Rp() - 0.5) * 0.008]);
     }
   }
-  const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhongMaterial({ color: 0x2A1B22, specular: 0x8A7C84, shininess: 60,
+  const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshLambertMaterial({ color: C.pearl,   // matte like everything else on the shelf, no glints
     stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp }), pts.length);
   pearls.renderOrder = 2;
   {
