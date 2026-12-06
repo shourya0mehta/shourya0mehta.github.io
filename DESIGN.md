@@ -79,7 +79,7 @@ Mona Sans (variable width and weight), self-hosted.
   every john green book after this" (Looking for Alaska). Every card is one line (cards are up to 384px wide). Everything
   else also shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "i will never say no to
-  thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2 is this album",
+  thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen to is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
   chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),
   the page and himself, and never restates what the page already says. See "The shelf: principles" for how things look, move and where cards go. The frog
