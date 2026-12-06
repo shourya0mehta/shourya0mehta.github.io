@@ -157,7 +157,7 @@ Mona Sans (variable width and weight), self-hosted.
 
 1. **His things, his palette.** Everything on it is something he keeps, in the site's flat colors (the
    frog's green, the orange, yellow, sky blue, ink and paper) or its real color pulled toward them. Flat
-   shading from one soft light; nothing glossy unless it's shiny in life (the pearls).
+   shading from one soft light; nothing glossy, the boba pearls included.
 2. **Printed detail only.** Texture is print or construction you'd see in life: a title on a spine,
    stitching on the cap, seams on the basketball, holes in the pickleball. No noise, no decorative gradients.
 3. **Seen straight on.** The camera faces the shelves with a small 9 degree tilt. Things sit the way they
