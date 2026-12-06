@@ -43,7 +43,7 @@ Mona Sans (variable width and weight), self-hosted.
   Staff @ Seso; Information Science and Global Development @ Cornell), his hello as one paragraph in his own
   lowercase voice with the teams line folded in ("hi! i'm shourya, a cornell student who finds almost everything
   interesting. i learn best by building, and i'm happiest doing it with curious people, so i'm always looking to
-  join ambitious teams :)"), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
+  join ambitious teams :)"), a muted nudge ("click through my shelf to see what i'm into", the arrow pointing right on
   wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
   shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
@@ -73,11 +73,9 @@ Mona Sans (variable width and weight), self-hosted.
   (the tea fills the cup, pearls, matte like everything else, show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
   its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
-  Books show only his line too, no author (authors made the cards read as odd): "realized there's beauty everywhere"
-  (The Creative Act), "felt unbelievably nostalgic" (Norwegian Wood), the Tao Te Ching's "he who stands on his toes is not
-  steady", "obama before he was obama" (Dreams from My Father), "cried on a plane" (When Breath Becomes Air), "read
-  every john green book after this" (Looking for Alaska). Every card is one line (cards are up to 384px wide). Everything
-  else also shows one line in his own words, kept short enough for one line, and no name, since the name is
+  Books show the title, then the author on the same line in lighter type ("Looking for Alaska · John Green"); his own
+  lines about the books read as forced, so they went. Every card is one line (cards are up to 384px wide). Everything
+  else shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "i will never say no to
   thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen to is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain

@@ -212,10 +212,10 @@ html.js .shelf-veil.in { opacity: 0; }
 .tag-card span { color: rgba(255, 255, 255, .74); }
 /* things other than books get one line in his own words and no name (the name is what you can already see) */
 .tag-txt.solo span, .tag-measure.solo span { color: #FFFFFF; font-weight: 520; }
-/* books: his words, then the author on the same line in lighter type */
+/* books: the title, then the author on the same line in lighter type */
 .tag-txt.lead b, .tag-measure.lead b { display: inline; font-weight: 520; }
 .tag-txt.lead span, .tag-measure.lead span { color: rgba(255, 255, 255, .58); font-weight: 450; white-space: nowrap; }
-.tag-txt.lead span::before, .tag-measure.lead span::before { content: "\00B7\00A0"; margin-left: 6px; }   /* his line over the album's name */
+.tag-txt.lead span::before, .tag-measure.lead span::before { content: "\00B7\00A0"; margin-left: 6px; }   /* the dot between a title and its author */
 .tag-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: normal; width: max-content; }
 .shelf3d.flat .tag-measure { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -614,19 +614,19 @@ body { position: relative; }
       <div class="intro" data-fade style="--rd:300ms">
         <p class="roles"><span>Member of Technical Staff @ Seso</span><span>Information Science and Global Development @ Cornell</span></p>
         <p class="hi">hi! i'm shourya, a cornell student who finds almost everything interesting. i learn best by building, and i'm happiest doing it with curious people, so i'm always looking to join ambitious teams :)</p>
-        <p class="poke"><span class="pk-fine">click</span><span class="pk-touch">tap</span> through the shelf to learn more <span class="pk-r" aria-hidden="true">→</span><span class="pk-d" aria-hidden="true">↓</span></p>
+        <p class="poke"><span class="pk-fine">click</span><span class="pk-touch">tap</span> through my shelf to see what i'm into <span class="pk-r" aria-hidden="true">→</span><span class="pk-d" aria-hidden="true">↓</span></p>
         <p class="links"><span class="soc"><a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a><a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a></span></p>
       </div>
       </div>
       <div class="shelf-col">
         <div class="shelf3d" role="group" aria-label="Things on my shelf">
           <canvas aria-hidden="true"></canvas>
-          <button class="hit" type="button" data-k="b0" data-t="Looking for Alaska" data-cap="read every john green book after this" data-solo aria-label="Looking for Alaska" aria-describedby="d-b0"><span class="vh" id="d-b0">read every john green book after this</span></button>
-          <button class="hit" type="button" data-k="b1" data-t="The Creative Act" data-cap="realized there&#x27;s beauty everywhere" data-solo aria-label="The Creative Act" aria-describedby="d-b1"><span class="vh" id="d-b1">realized there's beauty everywhere</span></button>
-          <button class="hit" type="button" data-k="b2" data-t="When Breath Becomes Air" data-cap="cried on a plane" data-solo aria-label="When Breath Becomes Air" aria-describedby="d-b2"><span class="vh" id="d-b2">cried on a plane</span></button>
-          <button class="hit" type="button" data-k="b3" data-t="Dreams from My Father" data-cap="obama before he was obama" data-solo aria-label="Dreams from My Father" aria-describedby="d-b3"><span class="vh" id="d-b3">obama before he was obama</span></button>
-          <button class="hit" type="button" data-k="b4" data-t="Tao Te Ching" data-cap="“he who stands on his toes is not steady”" data-solo aria-label="Tao Te Ching" aria-describedby="d-b4"><span class="vh" id="d-b4">“he who stands on his toes is not steady”</span></button>
-          <button class="hit" type="button" data-k="b5" data-t="Norwegian Wood" data-cap="felt unbelievably nostalgic" data-solo aria-label="Norwegian Wood" aria-describedby="d-b5"><span class="vh" id="d-b5">felt unbelievably nostalgic</span></button>
+          <button class="hit" type="button" data-k="b0" data-t="Looking for Alaska" data-lead="Looking for Alaska" data-cap="John Green" aria-label="Looking for Alaska" aria-describedby="d-b0"><span class="vh" id="d-b0">by John Green</span></button>
+          <button class="hit" type="button" data-k="b1" data-t="The Creative Act" data-lead="The Creative Act" data-cap="Rick Rubin" aria-label="The Creative Act" aria-describedby="d-b1"><span class="vh" id="d-b1">by Rick Rubin</span></button>
+          <button class="hit" type="button" data-k="b2" data-t="When Breath Becomes Air" data-lead="When Breath Becomes Air" data-cap="Paul Kalanithi" aria-label="When Breath Becomes Air" aria-describedby="d-b2"><span class="vh" id="d-b2">by Paul Kalanithi</span></button>
+          <button class="hit" type="button" data-k="b3" data-t="Dreams from My Father" data-lead="Dreams from My Father" data-cap="Barack Obama" aria-label="Dreams from My Father" aria-describedby="d-b3"><span class="vh" id="d-b3">by Barack Obama</span></button>
+          <button class="hit" type="button" data-k="b4" data-t="Tao Te Ching" data-lead="Tao Te Ching" data-cap="Lao Tzu" aria-label="Tao Te Ching" aria-describedby="d-b4"><span class="vh" id="d-b4">by Lao Tzu</span></button>
+          <button class="hit" type="button" data-k="b5" data-t="Norwegian Wood" data-lead="Norwegian Wood" data-cap="Haruki Murakami" aria-label="Norwegian Wood" aria-describedby="d-b5"><span class="vh" id="d-b5">by Haruki Murakami</span></button>
           <button class="hit" type="button" data-k="cones" data-t="Pinecones" data-cap="50+ species of pinecones collected" data-solo aria-label="Pinecones" aria-describedby="d-cones"><span class="vh" id="d-cones">50+ species of pinecones collected</span></button>
           <button class="hit" type="button" data-k="pencil" data-t="Pencil" data-cap="doodling + music on top" data-solo aria-label="Pencil" aria-describedby="d-pencil"><span class="vh" id="d-pencil">doodling + music on top</span></button>
           <button class="hit" type="button" data-k="cap" data-t="Thrifted cap" data-cap="i will never say no to thrifting" data-solo aria-label="Thrifted cap" aria-describedby="d-cap"><span class="vh" id="d-cap">i will never say no to thrifting</span></button>
@@ -1268,7 +1268,7 @@ body { position: relative; }
   };
   // The card's width from a hidden copy laid out the same way, rounded up with a few pixels to spare. Its height is
   // never set: the card grows to fit its words, so even if a browser wraps them differently they stay inside the box.
-  // a card's two lines: his line alone (data-solo), his line over a small name (data-lead), or a name over a line
+  // a card's words: his line alone (data-solo), a book's title and author on one line (data-lead), or a name over a line
   const fill = (el, b) => {
     const solo = "solo" in b.dataset, lead = b.dataset.lead || "";
     el.firstChild.textContent = solo ? "" : lead || b.dataset.t; el.lastChild.textContent = b.dataset.cap;
