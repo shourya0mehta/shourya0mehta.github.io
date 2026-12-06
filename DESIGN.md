@@ -64,20 +64,20 @@ Mona Sans (variable width and weight), self-hosted.
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books (titles only, condensed caps,
-  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat faded brown, #9C8268, the color of his real cap, with soft panel seams and
-  its button: the faded color is what says thrifted; gradients, patches and creases made it read as shaded 3D instead of flat color, and
-  topstitching and eyelets read as too detailed next to everything else), taro boba in a clear cup
+  seen spine-on), a pile of pinecones, a pencil in front. Middle: a thrifted dad cap (one flat rich brown, #8A6748, the color of his real cap, with soft panel seams, a small
+  eyelet near the top of each panel and its button; gradients, patches and creases made it read as shaded 3D instead of flat color, and
+  dashed topstitching read as too detailed next to everything else), taro boba in a clear cup
   (the tea fills the cup, pearls show where they press against it, and they are clipped to the tea's outline
   with a stencil, so from no angle and at no point in the swirl does a pearl poke out of the cup), his plush. Bottom: a record half out of
-  its sleeve, a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
-  Books show his line about each one with the author small under it (the title is on the spine): "there is beauty
-  in everything" (The Creative Act), "vividly nostalgic" (Norwegian Wood), the Tao Te Ching's "Those who stand on
-  their toes are not steady", "cried on a plane" (When Breath Becomes Air), "read his entire bibliography after
-  finishing" (Looking for Alaska); Dreams from My Father keeps its title and author until he picks a line. Everything
+  its sleeve (its label pale gold, #EDDD9F), a basketball, a pickleball. Each thing has an invisible button over it with a small dark card.
+  Books show his line about each one with the author after it on the same line in lighter type ("there is beauty
+  in everything · Rick Rubin"; also "vividly nostalgic", the Tao Te Ching's "he who stands on his toes is not
+  steady", "cried on a plane", "read his entire bibliography after finishing"); Dreams from My Father shows its title
+  and author until he picks a line. Every card is one line (cards are up to 384px wide; on phones a long one wraps,
+  keeping the author's name whole), because two- and three-line cards read as odd. Everything
   else shows one line in his own words, kept short enough for one line, and no name, since the name is
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "will never say no to
-  thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2", with "Blonde, Frank Ocean" small under it for anyone who doesn't know the
-  cover,
+  thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen 2 is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
   chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),
   the page and himself, and never restates what the page already says. See "The shelf: principles" for how things look, move and where cards go. The frog
