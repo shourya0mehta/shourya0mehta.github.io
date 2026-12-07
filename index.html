@@ -825,7 +825,7 @@ body { position: relative; }
         <div class="w-copy">
           <button class="mark" type="button" aria-label="Play the Villicus logo"><svg class="vil" viewBox="-2.5 -1.5 20 20" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="#B0164C"><rect class="vrh vpl" style="--d:127ms" x="0" y="1" width="7" height="1"/><rect class="vrh vpl" style="--d:123ms" x="0" y="3" width="7" height="1"/><rect class="vrh vpl" style="--d:116ms" x="0" y="5" width="7" height="1"/><rect class="vrh vpl" style="--d:106ms" x="0" y="7" width="7" height="1"/><rect class="vrv vpb" style="--d:87ms" x="0" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:83ms" x="2" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:76ms" x="4" y="9" width="1" height="7"/><rect class="vrv vpb" style="--d:66ms" x="6" y="9" width="1" height="7"/><rect class="vrh vpr" style="--d:26ms" x="8" y="9" width="7" height="1"/><rect class="vrh vpr" style="--d:36ms" x="8" y="11" width="7" height="1"/><rect class="vrh vpr" style="--d:43ms" x="8" y="13" width="7" height="1"/><rect class="vrh vpr" style="--d:47ms" x="8" y="15" width="7" height="1"/><rect class="vrv vpt" style="--d:144ms" x="8" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:152ms" x="10" y="1" width="1" height="3"/><rect class="vrv vpt" style="--d:152ms" x="8" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:5ms" x="10" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:10ms" x="12" y="5" width="1" height="3"/><rect class="vrv vpt" style="--d:13ms" x="14" y="5" width="1" height="3"/><rect class="vs" x="13" y="0" width="3" height="3"/></g></svg></button>
           <h3 class="w-name" id="p-vil">Villicus</h3>
-          <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports. It named the crop right on 99% of 240 USDA-labeled fields.</p>
+          <p class="w-line">A satellite monitoring platform that shows farmland inspectors where to walk and drafts their reports, now piloting with Lehigh County.</p>
           <p class="w-stack">Python · FastAPI · PostgreSQL · React · Sentinel-2</p>
           <div class="w-links">
             <a class="pill" href="https://villicus.onrender.com/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
@@ -2262,6 +2262,7 @@ body { position: relative; }
         const sq = t < 0.5 ? Math.sin(Math.PI * t / 0.5) : 0, talk = said && t < 1.5 ? Math.sin((t - 0.4) * TAU * 5) : 0;
         s.sy = 1 - 0.05 * sq + 0.025 * talk; s.sx = 1 + 0.04 * sq - 0.015 * talk;
         if (!said && t > 0.34) { said = true; say.classList.add("big"); showSay(text); }
+        if (said && t > 1.6) welcomed = true;   // up long enough to read his name
         // turns toward its bubble while it talks, then back to you before it zooms out
         const [tw, ty] = towardSay(), on = said && t < dur - 0.5;
         s.turn = lerp(s.turn, on ? tw * 0.36 : 0, ease(6, dt));
@@ -2383,7 +2384,7 @@ body { position: relative; }
   let pending = null;
   function offerFact(text, where) {
     if (!text || intro) return;
-    if (sayMode === "say") { if (cur && cur.name === "talk") cancel(); else hideSay(); }
+    if (sayMode === "say" && !(cur && cur.owed)) { if (cur && cur.name === "talk") cancel(); else hideSay(); }   // never cuts off his hello
     pending = { text, where: inView(where) ? where : null, at: clock + 1.2, until: clock + 18 };
     if (pending.where && pending.where !== anchor) { if (!busy() || (cur && cur.idle)) { cancel(); travelTo(pending.where); } }
     else if (!pending.where && !inView(anchor) && !busy()) { const p = pickPerch(); if (p && p !== anchor) { pending.where = p; travelTo(p); } }
@@ -2443,6 +2444,28 @@ body { position: relative; }
     cancel();
     if (!inView(anchor)) { const p = pickPerch(); if (p && p !== anchor) travelTo(p); }
     play(Talk(text));
+  }
+
+  // ---------- what he still owes you ----------
+  // The opening is where he says his name and that he answers a tap when he's thinking. If you skip it, it never plays
+  // (a link into the page, reduced motion) or you scroll him away mid-line, he says the rest the next time he's sitting
+  // still where you can see him. A line cut short goes back on the list, so everyone hears both, once.
+  const owed = [];
+  let owedAt = 0, welcomed = false;
+  function owe(lines, wait) { owed.push(...lines); owedAt = clock + wait; }
+  function Owed([text, dur]) {
+    const tk = Talk(text, dur), full = dur || clamp(1.6 + text.length * 0.034, 2.4, 5);   // as long as Talk keeps it up
+    let t = 0;
+    return Object.assign({}, tk, {
+      owed: true,
+      update(dt) { t += dt; return tk.update(dt); },
+      end() { tk.end(); if (t < full * 0.7) { owed.unshift([text, dur]); owedAt = clock + 1.2; } },
+    });
+  }
+  function payOwed() {
+    if (intro || !owed.length || busy() || clock < owedAt) return;
+    if (performance.now() - lastScroll < 400 || !onScreen() || (anchor && !inView(anchor))) return;
+    play(Owed(owed.shift()));
   }
   function pickPerch() {
     const sy = scrollY;
@@ -2554,6 +2577,7 @@ body { position: relative; }
   }
   function step(dt) {
     clock += dt;
+    payOwed();
     if (!cur && queue.length) { cur = queue.shift(); if (cur.start) cur.start(); }
     if (cur && cur.stay) syncAnchor();
     if (cur) { if (cur.update(dt)) { if (cur.end) cur.end(); cur = null; if (!queue.length) setTimeout(evaluate, 60); } }
@@ -2949,6 +2973,8 @@ body { position: relative; }
       if (close) { s.S = S0(); anchor = hero; syncAnchor(); play(Settle()); }   // too big to fly anywhere: he's just there
       else play(ZoomTo(hero, S0(), null, 0.32), Settle());
     }
+    // skipping the opening doesn't skip meeting him: once he's settled he says whatever he hadn't said yet
+    owe(welcomed ? [[GREETING, 3.6]] : [[WELCOME], [GREETING, 3.6]], 0.5);
     endIntroListeners();
   }
   resize();
@@ -2964,14 +2990,17 @@ body { position: relative; }
     s.open = 0; s.rise = 1; frame(closeS(), VH * 0.47);
     play(CloseUp(), PullBack(), Welcome(WELCOME, 2.5), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
       name: "intro-end",
-      update() { intro = false; endIntroListeners(); holdHero(false); return true; },
-    }, Settle(), Talk(GREETING, 3.6));
+      update() { intro = false; endIntroListeners(); holdHero(false); owe([[GREETING, 3.6]], 0); return true; },
+    }, Settle());
     introEvents.forEach(ev => addEventListener(ev, finishIntro, { capture: true, passive: true }));
     setTimeout(finishIntro, 11000);
   } else {
     if (early) early.remove();
     const p = pickPerch() || hero;
     if (p) { anchor = p; if (p.kind === "pond") { floating = true; s.sink = 0.5; } syncAnchor(); }
+    // no opening (a link into the page, reduced motion): he still introduces himself once you can see him; automated
+    // browsers (audits, tests) are left alone unless the URL has ?intro
+    if (!navigator.webdriver || /[?&]intro\b/.test(location.search)) owe([[WELCOME], [GREETING, 3.6]], 1.2);
   }
 
   if (/[?&]frogdebug\b/.test(location.search)) {
