@@ -249,7 +249,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Idle**: blinks, breathes, ribbits, looks around, hops in place with a trick, dozes off after 30 s with
   no input (z's), startles awake. Rocking on a surface pivots on the bottom corner, so it never dips in.
 - **The pond**: an SVG scene (tree, pebbles, lily pads, a flower, reeds) at the end of the footer. Hold on
-  the water and let go to skip a stone: a power bar rises and falls, a full bar gives up to 9 skips, the
+  the water and let go to skip a rock (the note under it reads "Hold on the pond to skip a rock."): a power bar
+  rises and falls, a full bar gives up to 9 skips, the
   best score is kept in localStorage. Tap the tree to shake it and drop a leaf. The frog watches both and
   cheers a good throw.
 - **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, and the Research list
