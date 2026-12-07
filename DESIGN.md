@@ -277,9 +277,10 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   him is on screen (riding his spot off the top used to leave them at the screen edge pointing at nothing), and he
   skips his idle moves while they're up, since a hop in place hid them for a moment. On phones, where a heading is usually far off
   screen, he goes to the nearest spot beside the subject. The project already open when you first reach the stage
-  gets its dots too, with no tab switch (before Dec 7 Isotherm only spoke up once you'd left it and come back). Each
-  fact is offered until you've heard it, then never again: reopening its row or tab stays quiet, and switching to a
-  tab whose fact you've heard drops the dots of the tab you left.
+  gets its dots too, with no tab switch (before Dec 7 Isotherm only spoke up once you'd left it and come back).
+  Opening a row or picking a project yourself always offers its fact, even one you've heard (for an afternoon on Dec 7
+  he skipped facts you'd heard, and reopening a row felt broken); on their own, the open project and Research only
+  offer a fact you haven't heard yet. Switching tabs drops the dots of the tab you left.
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
   else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The tail is an
   SVG drawn every frame from a straight part of the box's edge (clear of the rounded corners) to that point, so it

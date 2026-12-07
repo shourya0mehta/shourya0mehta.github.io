@@ -1503,8 +1503,8 @@ body { position: relative; }
   const WELCOME = "Hi, I'm Todd! Welcome to Shourya's portfolio.";
   const GREETING = "I'll hop along while you scroll. Tap me when I'm thinking.";
   const FACTS = {
-    "x-seso": "The CEO put Shourya's hackathon tool into Seso's CFO agent the day it placed 2nd!",
-    "x-pange": "From lidar scans to Air Force moisture samples, 9 data sources fed this DoD pipeline!",
+    "x-seso": "Shourya's tool for catching payroll accounting errors took 2nd at Seso's hackathon. The CEO added it to Seso's AI agent that same day!",
+    "x-pange": "Ground laser scans, Air Force moisture samples and 7 other sources fed into the DoD pipeline!",
     "x-iguide": "This began as a paper about Shourya's own model. When fixing a few bugs erased its win, the paper took on the test itself.",
     "x-columbia": "Shourya ran 5 workshops teaching non-technical farmers to use this app, and tweaked it after each one.",
     "x-blast": "Presenting this paper took Shourya to Jeju Island, South Korea!",
@@ -2519,8 +2519,10 @@ body { position: relative; }
     return best;
   }
   const atPond = () => !!pond && (anchor === pond || pickPerch() === pond);
-  function offerFact(text, subject, where) {
-    if (!text || intro || heard.has(text) || !seen(subject) || atPond()) return;
+  // again: you opened a row or picked a project yourself, so its fact comes back even if you've heard it (on its own,
+  // he only offers what you haven't heard)
+  function offerFact(text, subject, where, again = false) {
+    if (!text || intro || (heard.has(text) && !again) || !seen(subject) || atPond()) return;
     if (sayMode === "say" && !(cur && cur.owed)) { if (cur && cur.name === "talk") cancel(); else hideSay(); }   // never cuts off his hello
     if (!(where && where.ok() && inView(where) && (!subject || nearEl(where, subject)))) where = subject ? perchNear(subject) : null;
     pending = { text, subject, where, at: clock + THINK_WAIT, until: clock + 18, offAt: null };
@@ -3041,13 +3043,13 @@ body { position: relative; }
   d.querySelectorAll(".job .row[aria-controls]").forEach(btn => btn.addEventListener("click", () => {
     setTimeout(() => {
       const id = btn.getAttribute("aria-controls");
-      if (btn.getAttribute("aria-expanded") === "true") offerFact(FACTS[id], btn.closest(".job"), follow.find(p => p.el === btn) || expHead);
+      if (btn.getAttribute("aria-expanded") === "true") offerFact(FACTS[id], btn.closest(".job"), follow.find(p => p.el === btn) || expHead, true);
       else if (pending && pending.text === FACTS[id]) pending = null;
     }, 200);   // once the row has mostly opened, so the spots below it have moved where they're going
   }));
   if (stageEl) new MutationObserver(() => {
     if (pending && pending.subject === stageEl) pending = null;   // its dots were for the project you just switched away from
-    offerFact(FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead);
+    offerFact(FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead, true);
   }).observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
   // The open project and the research list each have one fact, offered whenever that section is on screen and nothing
   // else is waiting (checked a few times a second), until you've heard it. Observers only fired as a section crossed set
