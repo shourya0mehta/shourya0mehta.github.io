@@ -41,11 +41,11 @@ Mona Sans (variable width and weight), self-hosted.
 
 - **Hero**: two columns on wide screens. Left, in reading order: the name, the two roles (Member of Technical
   Staff @ Seso; Information Science and Global Development @ Cornell), his hello as one paragraph in his own
-  lowercase voice (AI and ML stay capitalized), built on his puzzles-vs-mysteries framing ("hi, i'm shourya. to me,
-  there are only two types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by
-  unconventional analysis of existing excess information. today's biggest issues, and the problems i'm most interested
-  in, are mysteries systematically misdiagnosed as puzzles. with AI opening up new mysteries in every field, i want to
-  chase the most interesting ones through ML and product building, with curious people."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
+  voice, properly capitalized, built on his puzzles-vs-mysteries framing ("Hi, I'm Shourya. To me, there are only two
+  types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by unconventional analysis
+  of existing excess information. Today's biggest issues, and the problems I'm most interested in, are mysteries
+  systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most
+  interesting ones through ML and product building, with curious people."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
   wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
   shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
