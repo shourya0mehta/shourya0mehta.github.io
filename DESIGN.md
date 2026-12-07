@@ -252,6 +252,10 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   the first paint, so the page never flashes first. Any input skips it (still in the close-up, he is simply
   on his spot; later, a 0.3 s flight). Automated browsers (`navigator.webdriver`, so kymo and test scripts)
   skip it unless the URL has `?intro`, so audits measure the page rather than the opening.
+  Skipping it never skips meeting him: whatever he hadn't said yet (his name, then the tap tip; just the tip
+  if his name was up long enough to read) he says once he's settled. The same goes when the opening doesn't
+  play at all (a link into the page, reduced motion), and for a line cut short because you scrolled him away:
+  it waits for the next time he's sitting still on screen, so everyone hears both lines once.
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.
