@@ -922,8 +922,16 @@ export function mountShelf(host, opts = {}) {
     return moving();
   }
   // On software-rendered WebGL (no graphics card, some VMs) a frame with the soft shadows takes ~150 ms, so there the
-  // shadows are redrawn only when things come to rest and motion stays smooth. Graphics cards redraw them every frame.
-  function draw(full = true) { if (full || !lite) shadows(); renderer.render(scene, camera); }
+  // shadows are redrawn only when things come to rest and motion stays smooth. With a graphics card they're redrawn at
+  // most every 30 ms while things move (every other frame at 60 Hz): the shadow pass is five extra renders of the scene
+  // and ten blurs, about as much work as the frame itself, and shadows this soft look the same updated at half rate.
+  // Once things come to rest they're drawn again at full quality.
+  let shAt = -1e9;
+  function draw(full = true) {
+    const now = performance.now();
+    if (full || (!lite && now - shAt >= 30)) { shadows(); shAt = now; }
+    renderer.render(scene, camera);
+  }
   // While the shelf is scrolled out of view, moves keep their timing but nothing is drawn; it draws again on return.
   let seen = true;
   if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) draw(); }, { rootMargin: "120px" }).observe(host);

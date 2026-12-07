@@ -9,8 +9,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shourya Mehta">
 <meta property="og:description" content="Member of Technical Staff at Seso. Information science and global development at Cornell. Experience, projects and research.">
-<meta property="og:url" content="https://shourya0mehta.github.io/">
-<meta property="og:image" content="https://shourya0mehta.github.io/assets/og.png">
+<meta property="og:url" content="https://shouryamehta.com/">
+<link rel="canonical" href="https://shouryamehta.com/">
+<meta property="og:image" content="https://shouryamehta.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico?v=todd" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg?v=todd" type="image/svg+xml">
@@ -407,6 +408,17 @@ html.js [data-fade] { opacity: 0; transform: translateY(12px); transition: opaci
 html.js [data-fade].in { opacity: 1; transform: none; }
 html.js .job[data-fold] { opacity: 0; transform: rotateX(-78deg); transition: transform var(--t-lg) var(--ease-out), opacity var(--t-md) var(--ease-out); transition-delay: var(--rd, 0ms); }
 html.js .job[data-fold].in { opacity: 1; transform: none; }
+/* Where the browser can tie an animation to scrolling (Safari 26+, Chrome 115+), the reveals follow the scroll instead
+   of firing once on a timer: on a phone a quick flick used to carry things most of the way up the screen during the
+   460 ms fade, so they popped in late over blank space. Now each one is fully in once its top is 140px up the screen,
+   at any speed, and runs backward if you scroll back. The hello in the hero keeps its own entrance (the opening sets it). */
+@supports (animation-timeline: view()) {
+  html.js [data-fade]:not(.intro), html.js .job[data-fold] { opacity: 1; transform: none; transition: none; }
+  html.js [data-fade]:not(.intro) { animation: rise-in ease-out both; animation-timeline: view(); animation-range: entry 0px entry 140px; }
+  html.js .job[data-fold] { animation: fold-in ease-out both; animation-timeline: view(); animation-range: entry 0px entry 140px; }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fold-in { from { opacity: 0; transform: rotateX(-78deg); } }
 
 /* ---------- frog ---------- */
 body { position: relative; }
@@ -424,10 +436,11 @@ body { position: relative; }
 .frog-say.on .fs-box { opacity: 1; scale: 1; transition: opacity 170ms ease-out, scale 340ms var(--ease-out), background-color var(--t-sm); }
 .frog-say.big { --wd: 62ms; }
 .frog-say.big .fs-box { max-width: min(330px, calc(100vw - 32px)); padding: 14px 20px 15px; border-radius: 22px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.3; font-weight: 540; letter-spacing: -.01em; }
-.fs-tail { position: absolute; left: 0; top: 0; z-index: 0; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: #FFFFFF; border: 0 solid var(--rule); border-right-width: 1px; border-bottom-width: 1px; border-bottom-right-radius: 3px; rotate: 45deg; transition: background-color var(--t-sm); }
-.frog-say[data-s="t"] .fs-tail { rotate: 225deg; }
-.frog-say[data-s="l"] .fs-tail { rotate: 135deg; }
-.frog-say[data-s="r"] .fs-tail { rotate: -45deg; }
+/* the tail is an SVG drawn from the box's edge to the tip each frame (its origin is the box's outer corner) */
+.fs-tail { position: absolute; left: -1px; top: -1px; z-index: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.fs-tail .tf, .fs-tail .td { fill: #FFFFFF; transition: fill var(--t-sm); }
+.fs-tail .tl, .fs-tail .td { stroke: var(--rule); stroke-width: 1px; }
+.fs-tail .tl { fill: none; stroke-linejoin: round; }
 .fs-txt { position: relative; z-index: 1; display: block; }
 /* the words come in a few at a time while he talks; they leave all at once */
 .fs-txt .w { opacity: 0; transition: opacity 200ms ease-out; transition-delay: calc(var(--i) * var(--wd)); }
@@ -436,7 +449,8 @@ body { position: relative; }
 .frog-say.think .fs-box { padding: 10px 12px; border-radius: 999px; cursor: pointer; }
 .frog-say.think .fs-txt { display: flex; gap: 4px; }
 .frog-say.think.on .fs-box { pointer-events: auto; }
-.frog-say.think .fs-box:hover, .frog-say.think .fs-box:hover .fs-tail { background-color: var(--wash); }
+.frog-say.think .fs-box:hover { background-color: var(--wash); }
+.frog-say.think .fs-box:hover .td { fill: var(--wash); }
 .frog-say.think i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: frog-dots 1.3s ease-in-out infinite; }
 .frog-say.think i:nth-child(2) { animation-delay: .16s; } .frog-say.think i:nth-child(3) { animation-delay: .32s; }
 @keyframes frog-dots { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
@@ -502,6 +516,7 @@ body { position: relative; }
   body { font-size: 15.5px; }
   .ln2 { padding-left: .7em; }
   .intro .roles { margin-bottom: 22px; font-size: min(15.5px, 3.75vw); font-stretch: 88%; letter-spacing: -.005em; }
+  .hero { padding-top: clamp(64px, 9vh, 92px); }   /* the top of the shelf case shows on the first screen */
   .hero .intro { margin-top: 22px; }
   .hero-grid { gap: 40px; }
   .hi { font-size: 15.5px; }
@@ -517,19 +532,22 @@ body { position: relative; }
   .papers > li { grid-template-columns: 1fr; gap: 6px; }
   .more-btn { grid-template-columns: auto minmax(0, 1fr) 20px; column-gap: 12px; }
   .papers > li > .venue, .papers > li > .vlinks, .papers > li > div { grid-column: 1; grid-row: auto; }
-  .papers > li > .vlinks { margin: 2px 0 6px; }
+  .papers > li > .vlinks { order: 3; margin: 4px 0 0; }   /* after the title and authors, so you know what the code is for */
   .venue { padding-right: 0; }
-  .mark { width: 56px; height: 56px; border-radius: 15px; }
-  .mark svg { width: 38px; height: 38px; }
-  .w-fg .mark svg { width: 42px; height: 42px; }
-  .w-vil .mark svg { width: 40px; height: 40px; }
-  .w-copy { padding: 22px 22px 4px; }
-  .w-name { margin-top: 16px; font-size: 38px; }
-  .w-line { margin-top: 8px; font-size: 15.5px; line-height: 1.45; }
-  .w-stack { margin-top: 8px; font-size: 13px; }
-  .w-links { margin-top: 14px; }
-  .w-shot { aspect-ratio: auto; height: 250px; max-height: none; margin-top: 18px; }
-  .w-main { width: 100%; left: 22px; bottom: -12%; }
+  /* phones: the logo sits beside the name and the screenshots show a shorter strip (same two windows, cropped), so the
+     Projects heading, the tabs and the whole stage fit on one screen with room above and below */
+  .w-copy { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 20px 20px 2px; }
+  .w-copy > :not(.mark):not(.w-name) { grid-column: 1 / -1; }
+  .mark { width: 48px; height: 48px; border-radius: 13px; }
+  .mark svg { width: 32px; height: 32px; }
+  .w-fg .mark svg { width: 36px; height: 36px; }
+  .w-vil .mark svg { width: 34px; height: 34px; }
+  .w-name { margin: 0; padding: 0; font-size: 34px; }
+  .w-line { margin-top: 12px; font-size: 15px; line-height: 1.45; }
+  .w-stack { margin-top: 6px; font-size: 13px; }
+  .w-links { margin-top: 12px; }
+  .w-shot { aspect-ratio: auto; height: 168px; max-height: none; margin-top: 16px; }
+  .w-main { width: 100%; left: 22px; bottom: auto; top: 46px; }
   .w-iso .w-main { width: 100%; }
   .w-peek { width: 92%; left: calc(22px + 12%); top: 0; }
   .stage { border-radius: 24px; }
@@ -539,7 +557,10 @@ body { position: relative; }
   /* four projects don't fit with their marks on a phone: names only here (each panel shows its mark large) */
   .tab { flex: 1; justify-content: center; gap: 0; height: 44px; padding: 0 6px; font-size: 13.5px; }
   .tab-mk { display: none; }
-  .meta { flex-direction: column; align-items: flex-start; }
+  /* the footer line: centered under the centered pond, the logos first, then the two lines of small print together */
+  .meta { flex-direction: column; align-items: center; gap: 0; margin-top: 36px; padding-top: 24px; font-size: 14px; line-height: 1.7; text-align: center; }
+  .meta nav { order: -1; margin-bottom: 10px; }
+  .meta .soc { margin: 0; gap: 10px; }
   .pill { height: 44px; }
   .chip { height: 44px; padding: 0 16px; }
 }
@@ -547,7 +568,7 @@ body { position: relative; }
   .w-copy { padding: 40px 40px 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.js .name .ln > span, html.js [data-fade], html.js .job[data-fold] { transform: none; opacity: 1; transition: none; }
+  html.js .name .ln > span, html.js [data-fade], html.js .job[data-fold] { transform: none; opacity: 1; transition: none; animation: none; }
   html.js .shelf-veil { display: none; }
   html.js .world .w-clip { opacity: 1; transform: none; transition: none; }
   .world.is-in, .world.is-out { animation: none; }
@@ -784,6 +805,7 @@ body { position: relative; }
         <div class="more" id="x-gp"><div class="in">
           <ul class="pts">
             <li>Grew an eco-literacy nonprofit to 30+ school chapters on 4 continents, reaching 10k+ students</li>
+            <li>Drafted HB4895, now Illinois law for K-12 climate education, and testified for Evanston's plastic bag ban</li>
           </ul>
           <div class="go"><a class="chip" href="https://www.greenpulseedu.org/">Site<span class="arr" aria-hidden="true">↗</span></a></div>
         </div></div>
@@ -814,7 +836,7 @@ body { position: relative; }
           <p class="w-line">A live, profitable trading bot for Kalshi's daily temperature markets. Its forecast is 18% more accurate than NOAA's across 24 cities.</p>
           <p class="w-stack">Python · LightGBM · AWS EC2</p>
           <div class="w-links">
-            <a class="pill" href="https://shourya0mehta.github.io/isotherm/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+            <a class="pill" href="https://shouryamehta.com/isotherm/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://github.com/shourya0mehta/isotherm">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -841,7 +863,7 @@ body { position: relative; }
           <p class="w-line">An open-source Python package that maps any wildfire camera's view onto real terrain from one photo, down to 0.04° error.</p>
           <p class="w-stack">Python · OpenCV · ONNX Runtime · GitHub Actions</p>
           <div class="w-links">
-            <a class="pill" href="https://shourya0mehta.github.io/fuel-gauge/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+            <a class="pill" href="https://shouryamehta.com/fuel-gauge/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://github.com/shourya0mehta/fuel-gauge">GitHub<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://pypi.org/project/fuelgauge/">PyPI<span class="arr" aria-hidden="true">↗</span></a>
           </div>
@@ -856,7 +878,7 @@ body { position: relative; }
           <p class="w-line">An AI agent tool that clicks, types and scrolls through a web app like a real user, catching 22 kinds of UX bugs unit tests miss.</p>
           <p class="w-stack">TypeScript · Playwright · Chrome DevTools Protocol</p>
           <div class="w-links">
-            <a class="pill" href="https://shourya0mehta.github.io/kymo/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
+            <a class="pill" href="https://shouryamehta.com/kymo/">Visit the site<span class="arr" aria-hidden="true">↗</span></a>
             <a class="pill ghost" href="https://github.com/shourya0mehta/kymo">GitHub<span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -1058,9 +1080,12 @@ body { position: relative; }
   const settleRows = () => {
     if (!moving) return;
     const m = moving; moving = null;
+    const t0 = m.keep ? m.keep.getBoundingClientRect().top : 0;
     if (m.closing) m.closing.li.classList.remove("open");
     m.list.forEach(a => a.cancel());
     m.clip.forEach(el => { el.style.overflow = ""; });
+    // the panel that folded above you is gone now: scroll by exactly the space it took, so the row you opened stays put
+    if (m.keep) { const t1 = m.keep.getBoundingClientRect().top; if (Math.abs(t1 - t0) > 0.5) scrollTo({ top: scrollY + (t1 - t0), behavior: "instant" }); }
   };
   const runRows = (opening, closing) => {
     settleRows();
@@ -1071,17 +1096,22 @@ body { position: relative; }
     if (opening) opening.li.classList.add("open");
     const hB = opening ? opening.more.offsetHeight : 0;
     const shut = new Set(hA ? below(closing.li) : []), grow = new Set(opening ? below(opening.li) : []);
+    // The open row is above the one you tapped and already scrolled out of view: rather than sliding everything up by a
+    // panel you can't see (on a phone it can be taller than the screen, which threw the row you tapped off the top),
+    // the row you tapped holds still, its panel opens under it, and the page makes up the difference when the fold ends.
+    const keep = hA && opening && (closing.li.compareDocumentPosition(opening.li) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      closing.more.getBoundingClientRect().bottom < 80 ? opening.btn : null;
     const list = [], clip = [], opt = fill => ({ duration: ROW_MS, easing: ROW_EASE, fill });
     if (opening) { opening.more.style.overflow = "hidden"; clip.push(opening.more); list.push(opening.more.firstElementChild.animate([{ translate: `0 ${-hB}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"))); }
     let fold = null;
     if (hA) { closing.more.style.overflow = "hidden"; clip.push(closing.more); fold = closing.more.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-hA}px`, opacity: .35 }], opt("forwards")); list.push(fold); }
-    const pin = pinBottom(hA - hB);
+    const pin = pinBottom(keep ? 0 : hA - hB);
     for (const el of new Set([...shut, ...grow, ...pin.lift.keys()])) {
-      const from = (grow.has(el) ? -hB : 0) + (pin.lift.get(el) || 0), to = shut.has(el) ? -hA : 0;
+      const from = (grow.has(el) ? -hB : 0) + (pin.lift.get(el) || 0), to = shut.has(el) && !keep ? -hA : 0;
       if (from || to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
     }
     pin.go();
-    const m = { list, clip, closing: hA ? closing : null };
+    const m = { list, clip, closing: hA ? closing : null, keep };
     moving = m;
     const end = () => { if (moving === m) settleRows(); };
     if (fold) fold.onfinish = end; else setTimeout(end, ROW_MS + 40);
@@ -1465,16 +1495,19 @@ body { position: relative; }
   const WELCOME = "Hi, I'm Todd! Welcome to Shourya's portfolio.";
   const GREETING = "I'll hop along while you scroll. Tap me when I'm thinking.";
   const FACTS = {
-    "x-seso": "Fun fact: he moved Seso's finance team off spreadsheets in one week.",
-    "x-pange": "PangeAI's agent pulls answers out of 98 geospatial datasets.",
-    "x-iguide": "His NeurIPS workshop paper: the best crop model changes with how you split the map.",
-    "x-columbia": "This app has run for 3 years and outlived a few retired Google datasets.",
-    "x-blast": "He taught GPT to mimic people's personalities, then presented it in Korea.",
-    iso: "Isotherm bets on tomorrow's high temperature. Its forecast beats NOAA's by 18%.",
-    fg: "Fuel Gauge works out where a wildfire camera is pointing from a single photo.",
-    ky: "kymo tests websites by clicking around like a person. It checked this one.",
-    vil: "Villicus checks county deed records every week. Its first run caught 24 new owners on preserved farms.",
-    copy: "Copied. Go say hi!",
+    "x-seso": "At Seso's October hackathon, he was one of only two people who wrote code.",
+    "x-pange": "He talked PangeAI out of a prompt change that made their agent worse. His reasoning is now a comment in their code.",
+    "x-iguide": "This began as a paper about his own model. When fixing a few bugs erased its win, he studied the test itself instead.",
+    "x-columbia": "He ran 5 workshops teaching non-technical farmers to use this app, and tweaked it after each one.",
+    "x-blast": "He flew to Jeju Island, Korea, to present this (and had the best KBBQ of his life).",
+    "x-goahead": "GoAhead gave him his first look at startups from the investor's side.",
+    "x-gp": "Thanks to Green Pulse, 2026-27 is the first school year Illinois K-12 classrooms teach climate!",
+    iso: "Isotherm has won 670 of its 869 trades so far. That's 77%!",
+    fg: "Fuel Gauge found that 21% of large California wildfires started out of view of every fire camera.",
+    ky: "Fun fact: kymo was actually used to audit this page!",
+    vil: "With Lehigh County, Villicus now manages 492 preserved farms covering 28,000+ acres.",
+    research: "Most of this research happened while he was still in high school!",
+    copy: "His email's copied too, in case no mail app opened.",
   };
 
   // ---------- layers ----------
@@ -1484,9 +1517,12 @@ body { position: relative; }
   const layer = mk("div", "frog-layer");
   const shCv = mk("canvas", "frog-sh"), cv = mk("canvas", "frog-cv"), say = mk("div", "frog-say"), hit = mk("div", "frog-hit");
   // the bubble: "say" is just a point at the tip of its tail, next to his head, so the bubble always comes out of him;
-  // the box sits beside that point and the tail turns to point at him
-  const sayBox = d.createElement("div"), sayTail = d.createElement("span"), sayTxt = d.createElement("span");
-  sayBox.className = "fs-box"; sayTail.className = "fs-tail"; sayTxt.className = "fs-txt";
+  // the box sits beside that point and the tail is drawn from the box's edge to that point, so it always reaches him
+  const SVG = "http://www.w3.org/2000/svg", svgEl = (t, c) => { const e = d.createElementNS(SVG, t); e.setAttribute("class", c); return e; };
+  const sayBox = d.createElement("div"), sayTail = svgEl("svg", "fs-tail"), sayTxt = d.createElement("span");
+  const tailFill = svgEl("path", "tf"), tailLine = svgEl("path", "tl"), tailDots = [svgEl("circle", "td"), svgEl("circle", "td")];
+  sayTail.setAttribute("aria-hidden", "true"); sayTail.append(tailFill, tailLine, ...tailDots);
+  sayBox.className = "fs-box"; sayTxt.className = "fs-txt";
   sayBox.append(sayTail, sayTxt); say.append(sayBox);
   layer.append(shCv, cv, say, hit);
   d.body.append(layer);
@@ -2206,9 +2242,11 @@ body { position: relative; }
       },
     };
   }
+  // how long a line stays up: a short beat for the words to come out, then longer the longer the line
+  const talkFor = text => clamp(0.9 + text.length * 0.031, 1.8, 5);
   function Talk(text, dur) {
     let t = 0, speakFor = 0.9;
-    dur = dur || clamp(1.6 + text.length * 0.034, 2.4, 5);
+    dur = dur || talkFor(text);
     return {
       name: "talk", idle: true, stay: true,
       start() { speakFor = Math.max(0.5, showSay(text)); sleepT = 0; dozing = false; s.open = 1; },
@@ -2294,11 +2332,42 @@ body { position: relative; }
 
   // ---------- speech: a bubble that comes out of him and keeps clear of him, his words and the screen edges ----------
   // The bubble hangs off a point by his head (the tip of its tail). It goes above him if it can, else beside him, else
-  // below; the tail always points back at him. When he moves, the bubble moves with him in the same frame; when it has
-  // to change side or slide along an edge, it glides there instead of jumping. It grows out of its tail, and the words
-  // come in a few at a time, about as fast as he'd say them.
-  let sayMode = null, side = null, offX = 0, offY = 0, fresh = true, sayT = 0;
-  const TAIL = 8;
+  // below. The tail is drawn from the box to that point every frame: its base stays on a straight part of the edge (off
+  // the rounded corners) and it leans when he's near a screen edge and the box can't sit right over him, so it never
+  // floats off pointing at nothing. The box only goes as far from him as the tail can reach, even past a screen edge,
+  // so if you scroll him away mid-sentence the bubble leaves with him instead of sticking to the edge of the screen.
+  // When he moves, the bubble moves with him in the same frame; sliding along an edge glides; a change of side swaps
+  // over with a quick pop (never more than about once a second). It grows out of its tail, and the words come in a few
+  // at a time, about as fast as he'd say them. Thinking ("...") gets a thought bubble: a pill with two little circles.
+  let sayMode = null, side = null, offX = 0, offY = 0, fresh = true, sayT = 0, sideAt = 0;
+  const TAIL = 8, TAIL_THINK = 13, LEAN = 9, LEAN_THINK = 12;
+  const radOf = (think, big, h) => think ? h / 2 : big ? 22 : 16;   // matches the CSS corner radius
+  // the stretch of an edge of length L the tail's base can sit on: clear of the corners (the base is 14px wide)
+  const edgeOf = (L, think, rad) => { const m = think ? rad : rad + 5; return [Math.min(m, L / 2), Math.max(L - m, L / 2)]; };
+  // Draws the tail from side sd of a w x h box to the tip (tx, ty), all in the box's own coordinates.
+  function drawTail(sd, tx, ty, w, h, think, big) {
+    const vert = sd === "l" || sd === "r", L = vert ? h : w, t = vert ? ty : tx;
+    const [a, b] = edgeOf(L, think, radOf(think, big, h)), c = clamp(t, a, b);
+    const e = sd === "b" ? h : sd === "r" ? w : 0, out = sd === "b" || sd === "r" ? 1 : -1;
+    const P = (u, v) => vert ? [e + out * v, u] : [u, e + out * v];   // u along the edge, v out from it
+    const tv = out * ((vert ? tx : ty) - e), f = n => n.toFixed(1);
+    if (think) {
+      tailFill.setAttribute("d", ""); tailLine.setAttribute("d", "");
+      const du = t - c, len = Math.hypot(du, tv) || 1;
+      [[4.4, 3.1], [10.4, 1.9]].forEach(([dist, r], k) => {
+        const [x, y] = P(c + du * dist / len, tv * dist / len);
+        tailDots[k].setAttribute("cx", f(x)); tailDots[k].setAttribute("cy", f(y)); tailDots[k].setAttribute("r", r);
+      });
+      return;
+    }
+    tailDots.forEach(el => el.setAttribute("r", 0));
+    const hw = 7, R = 2.4, A = [tx, ty];
+    const toward = ([x, y]) => { const dx = x - tx, dy = y - ty, n = Math.hypot(dx, dy) || 1; return [tx + dx / n * R, ty + dy / n * R]; };
+    const bl = P(c - hw, -0.5), br = P(c + hw, -0.5), pl = toward(bl), pr = toward(br), il = P(c - hw, -1.6), ir = P(c + hw, -1.6);
+    const apex = `L${f(pl[0])} ${f(pl[1])}Q${f(A[0])} ${f(A[1])} ${f(pr[0])} ${f(pr[1])}`;
+    tailFill.setAttribute("d", `M${f(il[0])} ${f(il[1])}${apex}L${f(ir[0])} ${f(ir[1])}Z`);   // covers the border under its base
+    tailLine.setAttribute("d", `M${f(bl[0])} ${f(bl[1])}${apex}L${f(br[0])} ${f(br[1])}`);
+  }
   function setWords(text, per) {
     sayTxt.textContent = "";
     const words = text.split(/\s+/).filter(Boolean);
@@ -2325,7 +2394,7 @@ body { position: relative; }
   // shows a line; returns how long the words take to come out (s)
   function showSay(text) {
     say.classList.remove("think");
-    const big = say.classList.contains("big"), took = setWords(text, big ? 62 : clamp(1100 / Math.max(6, text.split(/\s+/).length), 26, 42));
+    const big = say.classList.contains("big"), took = setWords(text, big ? 62 : clamp(800 / Math.max(6, text.split(/\s+/).length), 22, 36));
     fitSay();
     sayMode = "say"; side = null; fresh = true;
     say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
@@ -2341,16 +2410,20 @@ body { position: relative; }
   const towardSay = () => (side === "l" ? [1, 0] : side === "r" ? [-1, 0] : side === "t" ? [0, -1] : [0, 1]);
   function placeSay(fx, fb) {
     const now = performance.now(), dt = Math.min(0.05, (now - (sayT || now)) / 1000); sayT = now;
-    const w = sayBox.offsetWidth, h = sayBox.offsetHeight, fw = s.S * 1.04, fh = H() * 1.12, gap = 5;
+    const think = sayMode === "think", big = say.classList.contains("big");
+    const w = sayBox.offsetWidth, h = sayBox.offsetHeight, fw = s.S * 1.04, fh = H() * 1.12, gap = 5, tl = think ? TAIL_THINK : TAIL;
     const fl = fx - fw / 2, fr = fx + fw / 2, ft = fb - fh, fm = ft + fh * 0.42;
     const narrow = VW < 720, top = narrow ? 12 : 14, bottom = VH - (narrow ? 90 : 12);
-    const cx = x => clamp(x, 10, VW - w - 10), cy = y => clamp(y, top, bottom - h);
+    // on screen if it can be, but never further from him than the tail can reach (that wins, even past the edge)
+    const rad = radOf(think, big, h), lean = think ? LEAN_THINK : LEAN;
+    const reach = (st, t, L) => { const [a, b] = edgeOf(L, think, rad); return clamp(st, t - b - lean, t - a + lean); };
+    const cx = (x, ax) => reach(clamp(x, 10, VW - w - 10), ax, w), cy = (y, ay) => reach(clamp(y, top, bottom - h), ay, h);
     // [side (where the tail is on the bubble), tail tip x, y, bubble left, top] for above, right of him, left of him, below
     const C = [
-      ["b", fx, ft - gap, cx(fx - w / 2), ft - gap - TAIL - h],
-      ["l", fr + gap, fm, fr + gap + TAIL, cy(fm - h / 2)],
-      ["r", fl - gap, fm, fl - gap - TAIL - w, cy(fm - h / 2)],
-      ["t", fx, fb + gap, cx(fx - w / 2), fb + gap + TAIL],
+      ["b", fx, ft - gap, cx(fx - w / 2, fx), ft - gap - tl - h],
+      ["l", fr + gap, fm, fr + gap + tl, cy(fm - h / 2, fm)],
+      ["r", fl - gap, fm, fl - gap - tl - w, cy(fm - h / 2, fm)],
+      ["t", fx, fb + gap, cx(fx - w / 2, fx), fb + gap + tl],
     ];
     const area = (x, y, a) => Math.max(0, Math.min(x + w, a.right) - Math.max(x, a.left)) * Math.max(0, Math.min(y + h, a.bottom) - Math.max(y, a.top));
     const words = anchor && anchor.box ? anchor.box() : null;   // try not to cover the words it sits on
@@ -2358,40 +2431,71 @@ body { position: relative; }
     const cost = (c, i) => hard(c) + (words ? area(c[3], c[4], words) * 0.004 : 0) + [0, 3, 5, 9][i];
     let best = 0, bc = Infinity;
     C.forEach((c, i) => { const k = cost(c, i); if (k < bc) { bc = k; best = i; } });
-    // keep the side it already has while that still works, so the bubble doesn't hop around
+    // Keep the side it already has while that still works, so the bubble doesn't hop around. While he's being scrolled
+    // off the screen it stays put and leaves with him, and it changes side at most about once a second.
     let i = side ? C.findIndex(c => c[0] === side) : -1;
-    if (i < 0 || hard(C[i]) > 40 || cost(C[i], i) > bc + 6) i = best;
-    const [sd, ax, ay, bx, by] = C[i];
-    if (sd !== side) { side = sd; say.dataset.s = sd; }
-    // the bubble's offset from the tail tip glides when it changes (a new side, sliding along a screen edge)
-    const tx = bx - ax, ty = by - ay;
+    const leaving = fb < top + fh * 0.6 || ft > bottom - fh * 0.6 || fx < fw * 0.6 || fx > VW - fw * 0.6;
+    if (i < 0 || (!leaving && now - sideAt > 900 && (hard(C[i]) > 40 || cost(C[i], i) > bc + 6))) i = best;
+    const [sd, ax, ay, bx, by] = C[i], tx = bx - ax, ty = by - ay;
+    if (sd !== side) {
+      const swap = side !== null && !fresh;
+      side = sd; say.dataset.s = sd; sideAt = now;
+      // a new side: the box goes straight there and pops in from the tip, instead of sliding across him
+      if (swap) { offX = tx; offY = ty; sayBox.animate(reduce ? [{ opacity: 0.2 }, { opacity: 1 }] : [{ opacity: 0.2, scale: 0.9 }, { opacity: 1, scale: 1 }], { duration: 200, easing: "cubic-bezier(.16, 1, .3, 1)" }); }
+    }
+    // the bubble's offset from the tail tip glides when it changes (sliding along a screen edge)
     if (fresh || reduce) { offX = tx; offY = ty; fresh = false; }
     else { const k = 1 - Math.exp(-14 * dt); offX = lerp(offX, tx, k); offY = lerp(offY, ty, k); }
     say.style.translate = `${Math.round(ax + scrollX)}px ${Math.round(ay + scrollY)}px`;
     sayBox.style.translate = `${offX.toFixed(1)}px ${offY.toFixed(1)}px`;
-    // the tail sits on the bubble's edge nearest him, pointing at him, kept clear of the rounded corners
-    const R = sayMode === "think" ? Math.min(h / 2, 16) : 14;
-    let px, py;
-    if (sd === "b" || sd === "t") { px = clamp(-offX, R, w - R); py = sd === "b" ? h : 0; }
-    else { py = clamp(-offY, R * 0.8, h - R * 0.8); px = sd === "l" ? 0 : w; }
-    sayTail.style.translate = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
     sayBox.style.transformOrigin = `${(-offX).toFixed(1)}px ${(-offY).toFixed(1)}px`;   // grows out of the tail tip
+    drawTail(sd, -offX, -offY, w, h, think, big);
   }
 
   // ---------- fun facts wait to be asked for ----------
   // Opening something gives it a fact to share, but it only shows a quiet "..." after a moment. Click the frog
   // or the dots to hear it, so the first thing your eye lands on is the content, not the bubble.
+  // Each fact is about one thing: an open row, the project on the stage, the research list. Its "..." only shows while
+  // that thing is on screen, from a spot on it or right next to it, and the fact is dropped once you scroll away from it,
+  // so he never talks about a project from the pond or about a row you left behind. (On a phone a section's heading is
+  // usually far off screen, so the heading can't be the only place he says it.)
   let pending = null;
-  function offerFact(text, where) {
-    if (!text || intro) return;
+  const heard = new Set();
+  const THINK_WAIT = 0.5;   // how long after you open something the "..." comes up
+  const viewBottom = () => VH - (VW < 720 ? 70 : 30);   // above the phone's menu pill
+  function seen(el) {
+    if (!el) return true;
+    const r = el.getBoundingClientRect(), top = Math.max(r.top, 0), bot = Math.min(r.bottom, viewBottom());
+    return bot - top >= Math.min(r.height * 0.5, 90);   // about a row's worth showing (the row you just opened counts)
+  }
+  // close enough to count as beside it (on a phone the Projects heading sits about 130px above the stage)
+  function nearEl(p, el) { const r = el.getBoundingClientRect(), y = p.pt().y - scrollY; return y > r.top - 150 && y < r.bottom + 150; }
+  // the spot on screen closest to the top of the thing (inside it or just above or below it)
+  function perchNear(el) {
+    const top = Math.max(el.getBoundingClientRect().top, 0);
+    let best = null, bd = Infinity;
+    for (const p of follow) {
+      if (!p.ok() || !inView(p) || !nearEl(p, el)) continue;
+      const dd = Math.abs(p.pt().y - scrollY - top);
+      if (dd < bd) { bd = dd; best = p; }
+    }
+    return best;
+  }
+  function offerFact(text, subject, where) {
+    if (!text || intro || !seen(subject)) return;
     if (sayMode === "say" && !(cur && cur.owed)) { if (cur && cur.name === "talk") cancel(); else hideSay(); }   // never cuts off his hello
-    pending = { text, where: inView(where) ? where : null, at: clock + 1.2, until: clock + 18 };
-    if (pending.where && pending.where !== anchor) { if (!busy() || (cur && cur.idle)) { cancel(); travelTo(pending.where); } }
-    else if (!pending.where && !inView(anchor) && !busy()) { const p = pickPerch(); if (p && p !== anchor) { pending.where = p; travelTo(p); } }
+    if (!(where && where.ok() && inView(where) && (!subject || nearEl(where, subject)))) where = subject ? perchNear(subject) : null;
+    pending = { text, subject, where, at: clock + THINK_WAIT, until: clock + 18, offAt: null };
+    // a look around he'd planned for after landing would only hold him up now
+    queue = queue.filter(a => a.name !== "look");
+    if (where && where !== anchor) { if (!busy() || (cur && (cur.idle || cur.name === "look"))) { cancel(); travelTo(where); } }
+    else if (!where && !inView(anchor) && !busy()) { const p = pickPerch(); if (p && p !== anchor) { pending.where = p; travelTo(p); } }
   }
   function revealFact() {
     if (!pending) return false;
+    if (!seen(pending.subject)) { pending = null; return false; }   // you've moved on from what it was about
     const text = pending.text;
+    heard.add(text);
     pending = null;
     if (cur && cur.idle) cancel();
     hideSay();
@@ -2401,7 +2505,20 @@ body { position: relative; }
   function updateThink() {
     if (!pending) { if (sayMode === "think") hideSay(); return; }
     if (clock > pending.until) { pending = null; if (sayMode === "think") hideSay(); return; }
-    const w = pending.where;
+    // what it's about scrolled away: the dots go, and so does the fact unless you come straight back
+    if (!seen(pending.subject)) {
+      if (sayMode === "think") hideSay();
+      if (pending.offAt === null) pending.offAt = clock; else if (clock - pending.offAt > 1.2) pending = null;
+      return;
+    }
+    pending.offAt = null;
+    let w = pending.where;
+    // its spot scrolled off but the thing is still on screen: sit next to the thing instead
+    if (pending.subject && (!w || !inView(w)) && !busy()) {
+      const by = anchor && inView(anchor) && nearEl(anchor, pending.subject);
+      if (by) pending.where = w = anchor;
+      else { const n = perchNear(pending.subject); if (n) { pending.where = n; if (n !== anchor) { travelTo(n); return; } w = n; } }
+    }
     // it was busy getting somewhere else when the fact came up: head back to where it belongs
     if (w && w !== anchor && !busy() && inView(w)) { travelTo(w); return; }
     const free = !cur || (cur.idle && cur.name !== "talk");
@@ -2421,7 +2538,10 @@ body { position: relative; }
   }
   function travelTo(target) {
     if (!target) return;
-    if (pending && pending.where && target !== pending.where) pending = null;   // you moved on, so the fact goes too
+    if (pending && pending.where && target !== pending.where) {
+      if (pending.subject && seen(pending.subject) && nearEl(target, pending.subject)) pending.where = target;   // still beside what it's about
+      else pending = null;   // you moved on, so the fact goes too
+    }
     const p = target.pt(), sy = scrollY, h = H();
     dozing = false;
     if (reduce) { leaveWater(true); anchor = target; s.x = p.x; s.y = p.y; if (target.kind === "pond") { floating = true; s.sink = 0.5; } return; }
@@ -2454,12 +2574,12 @@ body { position: relative; }
   let owedAt = 0, welcomed = false;
   function owe(lines, wait) { owed.push(...lines); owedAt = clock + wait; }
   function Owed([text, dur]) {
-    const tk = Talk(text, dur), full = dur || clamp(1.6 + text.length * 0.034, 2.4, 5);   // as long as Talk keeps it up
+    const tk = Talk(text, dur), full = dur || talkFor(text);   // as long as Talk keeps it up
     let t = 0;
     return Object.assign({}, tk, {
       owed: true,
       update(dt) { t += dt; return tk.update(dt); },
-      end() { tk.end(); if (t < full * 0.7) { owed.unshift([text, dur]); owedAt = clock + 1.2; } },
+      end() { tk.end(); if (t < full * 0.7) { owed.unshift([text, dur]); owedAt = clock + 1.2; } else owedAt = clock + 0.35; },   // a beat between lines
     });
   }
   function payOwed() {
@@ -2496,7 +2616,9 @@ body { position: relative; }
     // ride along with the perch while you scroll; only chase if it has been out of view for a while
     if (scrolling && (vis || now - offSince < 700)) return;
     if (pending && pending.where === anchor && vis) return;
-    const target = pickPerch();
+    let target = pickPerch();
+    // a fact is waiting and its thing is on screen: stay beside the thing rather than going to the usual spot
+    if (pending && pending.subject && seen(pending.subject)) { const n = perchNear(pending.subject); if (n) target = n; }
     if (!target || target === anchor) { want = null; return; }
     const comfy = anchor && anchor.kind !== "pond" && anchor.ok() && ay > scrollY + VH * 0.16 && ay < scrollY + VH * 0.76;
     if (comfy && target.kind !== "pond" && (!anchor.lazy || target.lazy)) return;
@@ -2846,14 +2968,29 @@ body { position: relative; }
   d.querySelectorAll(".job .row[aria-controls]").forEach(btn => btn.addEventListener("click", () => {
     setTimeout(() => {
       const id = btn.getAttribute("aria-controls");
-      if (btn.getAttribute("aria-expanded") === "true") offerFact(FACTS[id], expHead);
+      if (btn.getAttribute("aria-expanded") === "true") offerFact(FACTS[id], btn.closest(".job"), follow.find(p => p.el === btn) || expHead);
       else if (pending && pending.text === FACTS[id]) pending = null;
-    }, 80);
+    }, 200);   // once the row has mostly opened, so the spots below it have moved where they're going
   }));
-  if (stageEl) new MutationObserver(() => offerFact(FACTS[stageEl.dataset.on], stageP && stageP.ok() ? stageP : projHead))
+  if (stageEl) new MutationObserver(() => offerFact(FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead))
     .observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
-  const copyBtn = d.querySelector(".copy");
-  if (copyBtn) copyBtn.addEventListener("click", () => { if (!intro) talkNow(FACTS.copy); });
+  // the research list has nothing to open, so its line comes once, the first time you scroll down to it
+  const resSec = d.getElementById("research");
+  if (resSec && FACTS.research && "IntersectionObserver" in window) {
+    // (offered again whenever you come back to it, until you've actually heard it)
+    const io = new IntersectionObserver(es => {
+      if (heard.has(FACTS.research)) { io.disconnect(); return; }
+      if (intro || !es.some(e => e.isIntersecting) || !seen(resSec) || (pending && pending.text === FACTS.research)) return;
+      offerFact(FACTS.research, resSec, headOf("research"));
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.45, 0.6] });
+    io.observe(resSec);
+  }
+  // An email link opens a mail app, and on a lot of computers that's nothing or one the visitor never uses (webmail).
+  // So on a computer a click also copies the address, and he says so; phones just open Mail.
+  d.querySelectorAll('a[href^="mailto:"]').forEach(a => a.addEventListener("click", () => {
+    if (intro || !matchMedia("(pointer: fine)").matches || !navigator.clipboard) return;
+    navigator.clipboard.writeText(a.getAttribute("href").slice(7).split("?")[0]).then(() => talkNow(FACTS.copy), () => {});
+  }));
   let evalT;
   addEventListener("scroll", () => {
     lastScroll = performance.now(); activity();
@@ -2953,28 +3090,49 @@ body { position: relative; }
     if (!on) setTimeout(() => { heroBits.forEach(el => { el.style.transition = ""; }); heroMarks.forEach(mk => { mk.style.transition = ""; }); }, 1500);
   }
   function raise(on) { cv.style.zIndex = on ? "60" : ""; shCv.style.zIndex = on ? "59" : ""; say.style.zIndex = on ? "61" : ""; }
-  function dropCover(quick) {
+  function dropCover(quick, keepUp) {
     if (!cover) return;
     const c = cover; cover = null;
     if (quick) c.classList.add("quick");
     c.classList.add("off");
-    setTimeout(() => { c.style.display = "none"; raise(false); }, quick ? 200 : 480);
+    setTimeout(() => { c.style.display = "none"; if (!keepUp) raise(false); }, quick ? 200 : 480);
+  }
+  // Skipping: the same pull back and flight to his spot, fast, from wherever he is. His size shrinks by ratio (quickly at
+  // first, then gently, so the first frames already give you the page back) while his eyes travel in a straight line to
+  // where they'll sit on the name, with a small hop as he heads over. He stays above the page until he lands.
+  function SkipIn(target, S1, dur) {
+    let t = 0, Sa = 0, ex0 = 0, ey0 = 0, o0 = 1, lw0 = 1;
+    return {
+      name: "skipin", noBlink: true,
+      start() { anchor = null; s.air = true; Sa = s.S; ex0 = s.x; ey0 = s.y - EYE_Y * Sa * s.sy; o0 = s.open; lw0 = s.lwK; s.sx = s.sy = 1; },
+      update(dt) {
+        t += dt;
+        const p = clamp(t / dur, 0, 1), kS = eOutCubic(p), kP = eInOutCubic(p), pt = target.pt();
+        s.S = Math.exp(lerp(Math.log(Sa), Math.log(S1), kS));
+        s.x = lerp(ex0, pt.x, kP);
+        s.y = lerp(ey0, pt.y - EYE_Y * S1, kP) + EYE_Y * s.S - Math.sin(Math.PI * kP) * S1 * 0.9;
+        s.open = lerp(o0, 1, clamp(p * 4, 0, 1)); s.lwK = lerp(lw0, 1, kS);
+        s.sy = 1 + 0.08 * Math.sin(Math.PI * kP); s.sx = 1 / Math.pow(s.sy, 0.7);
+        lookAt(pt.x, pt.y, 0.4, dt);
+        if (p >= 1) { s.x = pt.x; s.y = pt.y; s.S = S1; s.sx = s.sy = 1; s.lwK = 1; s.open = 1; raise(false); land(target, 0.6); return true; }
+        return false;
+      },
+      end() { raise(false); },
+    };
   }
   // any key, click, touch or scroll skips to the page
   function finishIntro() {
     if (!intro) return;
     const close = s.S > introS() * 1.05;   // still in the close-up or pulling back
     intro = false; cancel(); sleeping = false;
-    Object.assign(s, { open: 1, rise: 1, turn: 0, wink: 0, gx: 0, gy: 0, sx: 1, sy: 1, lwK: 1 });
+    Object.assign(s, { rise: 1, turn: 0, wink: 0, gx: 0, gy: 0 });
     hideSay(); say.classList.remove("big");
-    holdName(false, true); holdHero(false, true);
-    dropCover(true);
-    if (hero) {
-      if (close) { s.S = S0(); anchor = hero; syncAnchor(); play(Settle()); }   // too big to fly anywhere: he's just there
-      else play(ZoomTo(hero, S0(), null, 0.32), Settle());
-    }
+    // the page comes in as he pulls back (a beat later from the close-up, once he no longer fills the screen)
+    setTimeout(() => { holdName(false, true); holdHero(false, true); }, close ? 120 : 0);
+    if (hero) { raise(true); dropCover(true, true); play(SkipIn(hero, S0(), close ? 0.7 : 0.5), Settle()); }
+    else { Object.assign(s, { open: 1, sx: 1, sy: 1, lwK: 1 }); dropCover(true); }
     // skipping the opening doesn't skip meeting him: once he's settled he says whatever he hadn't said yet
-    owe(welcomed ? [[GREETING, 3.6]] : [[WELCOME], [GREETING, 3.6]], 0.5);
+    owe(welcomed ? [[GREETING, 3]] : [[WELCOME], [GREETING, 3]], 0.5);
     endIntroListeners();
   }
   resize();
@@ -2990,7 +3148,7 @@ body { position: relative; }
     s.open = 0; s.rise = 1; frame(closeS(), VH * 0.47);
     play(CloseUp(), PullBack(), Welcome(WELCOME, 2.5), ZoomTo(hero, S0(), () => { holdName(false); dropCover(false); }), {
       name: "intro-end",
-      update() { intro = false; endIntroListeners(); holdHero(false); owe([[GREETING, 3.6]], 0); return true; },
+      update() { intro = false; endIntroListeners(); holdHero(false); owe([[GREETING, 3]], 0); return true; },
     }, Settle());
     introEvents.forEach(ev => addEventListener(ev, finishIntro, { capture: true, passive: true }));
     setTimeout(finishIntro, 11000);
@@ -3000,7 +3158,7 @@ body { position: relative; }
     if (p) { anchor = p; if (p.kind === "pond") { floating = true; s.sink = 0.5; } syncAnchor(); }
     // no opening (a link into the page, reduced motion): he still introduces himself once you can see him; automated
     // browsers (audits, tests) are left alone unless the URL has ?intro
-    if (!navigator.webdriver || /[?&]intro\b/.test(location.search)) owe([[WELCOME], [GREETING, 3.6]], 1.2);
+    if (!navigator.webdriver || /[?&]intro\b/.test(location.search)) owe([[WELCOME], [GREETING, 3]], 1.2);
   }
 
   if (/[?&]frogdebug\b/.test(location.search)) {
@@ -3017,6 +3175,7 @@ body { position: relative; }
       go(name, i, o) { const t = perch(i); cancel(); play(MOVES[name](t, o)); },
       doze(v) { dozing = v; if (v) { zAt = clock + 0.5; } },
       throwStone, shakeTree, offerFact, revealFact,
+      pend: () => pending && { text: pending.text.slice(0, 28), where: pending.where && (pending.where.el.className || pending.where.kind), seen: seen(pending.subject) },
     };
   }
   requestAnimationFrame(loop);
@@ -3024,7 +3183,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b23";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b24";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelf sizes itself from its width and keeps its own spacing (with room between shelves for the straw and the

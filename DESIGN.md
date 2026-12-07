@@ -46,8 +46,11 @@ Mona Sans (variable width and weight), self-hosted.
   of existing excess information. Today's biggest issues, and the problems I'm most interested in, are mysteries
   systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most
   interesting ones with curious people through ML & product building."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
-  wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
-  shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
+  wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. On a computer
+  (fine pointer) a click on an email logo also copies the address and Todd says "His email's copied too, in case no
+  mail app opened.", since mailto opens nothing for a lot of webmail users; phones just open Mail. Right: the
+  shelf. On phones the space above the name is `clamp(64px, 9vh, 92px)` (about 76px), so the top of the shelf case
+  shows on the first screen. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
 - **The shelf**: three shelves of his things, drawn with three.js in the frog's style (flat colors, soft
   round shadows, no shadow maps). The shelf sizes itself from its width and keeps its own spacing, starting at the top of the name (books
@@ -84,8 +87,10 @@ Mona Sans (variable width and weight), self-hosted.
   chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),
   the page and himself, and never restates what the page already says. See "The shelf: principles" for how things look, move and where cards go. The frog
   looks at what you point at. On phones the shelf sits under the intro; a tap plays the click move and shows
-  the card. Without a graphics card (software WebGL) the shadows redraw only at rest; if WebGL fails, the
-  things show as plain chips.
+  the card. Without a graphics card (software WebGL) the shadows redraw only at rest; with one they redraw at most
+  every 30 ms while something moves (the shadow pass is five extra renders of the scene and ten blurs, about as much as
+  the frame itself, and shadows this soft look the same at half rate), and at full quality once things settle. If
+  WebGL fails, the things show as plain chips.
 - **Left rail (desktop)**: a slim white pill with one icon per section. A dark disc sits behind the section
   you are in and slides as you scroll (spring). Nothing opens: pointing at an icon shows its name in a small
   dark tag beside it, and Escape hides the tag until the pointer leaves. A jump to Projects (the rail, the phone
@@ -106,7 +111,11 @@ Mona Sans (variable width and weight), self-hosted.
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
   non-engineering roles never sort to the top. There is no separate Leadership section. When a row opens, the rows below slide with the
   `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
-  Hovering inverts the row to ink. Rows fold into place from the top as they scroll in.
+  Hovering inverts the row to ink. Rows fold into place from the top as they scroll in (tied to the scroll, see
+  Motion). Opening a row below an open row that has scrolled out of view keeps the row you tapped still: the
+  rows below it don't slide up by the closing panel, its own panel opens under it, and when the fold ends the page
+  scrolls by exactly the space the closed panel took (on a phone that panel can be taller than the screen, and the
+  tapped row used to slide off the top).
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
@@ -133,9 +142,11 @@ Mona Sans (variable width and weight), self-hosted.
   side it comes from, the main screen rises into place and the second one slides up from behind it, and
   its mark plays once. Clicking the open tab plays the mark again.
 - **Footer**: the pond scene, its note, and last of all a line with Ithaca time and temperature, the same
-  three icon links, and "thanks for stopping by :)".
-- **Phones**: a project panel fits on one screen with its tabs (about 730px at 390 by 844): a 56px mark,
-  38px name, 15.5px description and a 250px strip with the two screens.
+  three icon links, and "thanks for stopping by :)". Wide screens: one row (time left, logos centered, sign-off
+  right). Phones: centered under the centered pond, the logos first, then the two small lines together.
+- **Phones**: the Projects heading, its tabs and the panel fit on one screen with white space under them (heading
+  top to panel bottom 617px at 390 by 844): the 48px mark sits beside the 34px name, a 15px description, the stack,
+  the links, and a 168px strip with the two screens; the panel is 487px.
 - **Index rows**: opening slides the details down from under their row (their box clips them while they
   move) while everything below slides down by the same distance; closing is the same motion in reverse.
   Both are the same kind of move (translate), so they stay together in Safari, which can run a clip-path
@@ -149,7 +160,8 @@ Mona Sans (variable width and weight), self-hosted.
   animation clock. At the very bottom the footer and the pond (and the frog napping in it) stay still while
   the content above slides down over the fold. Scrolling in step with the fold from script was tried first:
   Safari ran the fold a frame ahead of the scroll and the pond twitched.
-- **Research**: three papers show; the two AGU 2024 posters sit behind a plain "2 more" button (its name for
+- **Research**: on phones each paper's Code link comes after its title and authors (stacked, it used to land
+  between the venue and the title). Three papers show; the two AGU 2024 posters sit behind a plain "2 more" button (its name for
   screen readers adds "AGU 2024 posters") that slides them out the same way, so the whole section fits on
   one screen. "Show fewer" folds them back with the same move.
 
@@ -202,6 +214,12 @@ Mona Sans (variable width and weight), self-hosted.
   does not pile moves up). In kymo's mark, the bump its mouth already has
   turns into a pixel sine wave that spreads through the whole mouth, rolls right for two full cycles and
   settles back into the bump (860 ms; two whole cycles, so it ends where it began).
+- Scroll reveals (section headings, Beyond engineering, the tabs bar, research rows and the 2 more button fade up;
+  experience rows fold down) are tied to the scroll where the browser supports scroll-driven animations (Safari 26+,
+  Chrome 115+): `animation-timeline: view()` over `entry 0px` to `entry 140px`, so each is fully in once its top is
+  140px up the screen at any scroll speed, and it runs backward when you scroll back. They used to fire once on an
+  IntersectionObserver at 92% of the screen and take 460 ms, which on a phone flick meant blank space, then content
+  popping in. Other browsers keep that older reveal. The hero's hello keeps its own entrance.
 - Reduced motion: entrances, reveals, logo moves and the shelf's moves are off; menus switch instantly.
 
 ## The frog
@@ -234,13 +252,22 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   the water and let go to skip a stone: a power bar rises and falls, a full bar gives up to 9 skips, the
   best score is kept in localStorage. Tap the tree to shake it and drop a leaf. The frog watches both and
   cheers a good throw.
-- **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, but it only
-  shows a quiet "..." pill after 1.2 s. Click the frog or the pill to hear it. In Experience it stays on the
-  heading while you click through rows (one row is open at a time). The fact is dropped if it moves on.
+- **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, and the Research list
+  has one comment of its own. Each fact adds something the page doesn't say (never a restatement). A quiet "..." shows
+  0.5 s later; click the frog or the dots to hear it. Every fact is tied to its subject (the row, the project panel,
+  the research list): the dots only show while that subject is on screen (about a row's worth, above the phone menu),
+  from a spot on it or within 150px of it, and the fact is dropped 1.2 s after you scroll away from it, so he never
+  talks about a project from the pond or about a row you left behind. On phones, where a heading is usually far off
+  screen, he goes to the nearest spot beside the subject.
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
-  else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The
-  tail always points back at him. It moves with him in the same frame and glides when it has to change side
-  or slide along a screen edge. It is sized to its words: as narrow as it can be without adding a line, so the
+  else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The tail is an
+  SVG drawn every frame from a straight part of the box's edge (clear of the rounded corners) to that point, so it
+  always reaches him and leans when he's near a screen edge; the box never goes further from him than the tail can
+  reach, even past a screen edge, so if you scroll him away mid-sentence the bubble leaves with him. Thinking ("...")
+  is a thought bubble: the pill and two small circles trailing to his head. It moves with him in the same frame,
+  glides when it slides along an edge, and swaps sides with a 200 ms pop from his head (at most about once a second);
+  while he is being scrolled off screen it keeps its side. A line stays up 0.9 s plus 31 ms per character (1.8 to
+  5 s), and its words come in at 22 to 36 ms apart. It is sized to its words: as narrow as it can be without adding a line, so the
   lines come out even with no empty strip down the side. It grows out of its tail, the words come in a few at a time while he bobs,
   and he turns (or looks up or down) toward it while he talks.
 - **Intro**: on every load from the top of the page it starts so close on Todd that the whole screen is his
@@ -249,8 +276,10 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   screen he winks and says "Hi, I'm Todd! Welcome to Shourya's portfolio." Then he flies to the name, the
   name rises, the rest of the hero fades up and the four logos pop in one by one, and he says he will hop
   along and to tap him when he is thinking. A tiny script at the top of the page puts the green up before
-  the first paint, so the page never flashes first. Any input skips it (still in the close-up, he is simply
-  on his spot; later, a 0.3 s flight). Automated browsers (`navigator.webdriver`, so kymo and test scripts)
+  the first paint, so the page never flashes first. Any input skips it with a fast version of the same camera move: from wherever he is,
+  his size shrinks by ratio and his eyes travel in a straight line to his spot by the name (0.7 s from the close-up,
+  0.5 s from the middle of the screen), his eyes open if they were shut, the name and hero come in alongside, and he
+  stays above the page until he lands. Automated browsers (`navigator.webdriver`, so kymo and test scripts)
   skip it unless the URL has `?intro`, so audits measure the page rather than the opening.
   Skipping it never skips meeting him: whatever he hadn't said yet (his name, then the tap tip; just the tip
   if his name was up long enough to read) he says once he's settled. The same goes when the opening doesn't
@@ -263,6 +292,9 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Debug**: `?frogdebug` exposes `window.__frog` (pause, step, place, go) for frame-by-frame review.
 - **Later (bookmarked)**: when it is just sitting somewhere, let it waddle sideways along the surface
   (side-on in 3D, a little bob per step) instead of only idling in place.
+
+- **Link previews**: og:url and og:image point at https://shouryamehta.com (with a canonical link); the project
+  buttons link straight to shouryamehta.com/isotherm/, /fuel-gauge/ and /kymo/ (github.io only redirects there).
 
 ## Checked with kymo
 
