@@ -84,13 +84,14 @@ Mona Sans (variable width and weight), self-hosted.
   what you can already see ("50+ species of pinecones collected", "doodling + music on top", "i will never say no to
   thrifting", "taro is the goat", "my emotional support plushie", "22% of what i listen to is this album",
   "lebron lebron lebrooon", "i WILL become 5.0+ dupr"). The name stays each button's accessible label and the plain
-  chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him ("he"),
+  chip text. Voices: everything on the page is him in first person; Todd speaks only in his bubble, about him by name ("Shourya", never "he"),
   the page and himself, and never restates what the page already says. See "The shelf: principles" for how things look, move and where cards go. The frog
   looks at what you point at. On phones the shelf sits under the intro; a tap plays the click move and shows
   the card. Without a graphics card (software WebGL) the shadows redraw only at rest; with one they redraw at most
   every 30 ms while something moves (the shadow pass is five extra renders of the scene and ten blurs, about as much as
   the frame itself, and shadows this soft look the same at half rate), and at full quality once things settle. If
-  WebGL fails, the things show as plain chips.
+  WebGL fails, the things show as plain chips. After a resize the shelf refits a frame later: refitting inside the
+  ResizeObserver's own callback sets the shelf's height, which browsers reported as a "ResizeObserver loop" page error.
 - **Left rail (desktop)**: a slim white pill with one icon per section. A dark disc sits behind the section
   you are in and slides as you scroll (spring). Nothing opens: pointing at an icon shows its name in a small
   dark tag beside it, and Escape hides the tag until the pointer leaves. A jump to Projects (the rail, the phone
@@ -230,7 +231,11 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 - **Where it stands**: the name, section headings (on the tallest letter under its whole body, measured from
   the font's ink), the top of the project stage, the right end of paper rows, and the pond. On phones he also sits
   on "tap through the shelf to learn more", right above the shelf: the shelf fills the screen there, and with no spot
-  near it he used to stay up on the name, out of sight, while you played with it. The right end of
+  near it he used to stay up on the name, out of sight, while you played with it. Further down the shelf he stands at
+  the foot of the closed case, and once it's open, at the right end of the bottom shelf next to the pickleball (the
+  drawn shelf reports where its front edge is). If no spot is in the comfortable middle of the screen, any spot where
+  he's fully in view beats staying where he was (Dec 7: random sessions caught him stranded above the screen while the
+  shelf filled it). The right end of
   an experience row is a last resort, used only after a 1 s pause when nothing above is in view. Anything
   that is not a heading, the name, the stage or the pond sits on the right half of the screen.
   At the end of the page it heads for the pond as soon as the middle of the pond is on screen, even if the
@@ -257,13 +262,24 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   cheers a good throw.
 - **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, and the Research list
   has one comment of its own. Each fact adds something the page doesn't say (never a restatement of a bullet): an
-  accomplishment, context or a fun fact. Todd always calls him "Shourya", never "he". A quiet "..." shows
+  accomplishment, context or a fun fact. Todd always calls him "Shourya", never "he", but not every line opens with
+  the name: some lead with the thing itself (the CEO, the data, the paper), so tapping through the rows doesn't read
+  formulaic. A quiet "..." shows
   0.5 s later; click the frog or the dots to hear it. Every fact is tied to its subject (the row, the project panel,
   the research list): the dots only show while that subject is on screen (about a row's worth, above the phone menu),
   from a spot on it or within 150px of it, and the fact is dropped 1.2 s after you scroll away from it, so he never
   talks about a project from the pond or about a row you left behind. The pond is nap time: no facts there at
-  all, and a waiting fact never pulls him out of it. On phones, where a heading is usually far off
-  screen, he goes to the nearest spot beside the subject.
+  all, and a waiting fact never pulls him out of it. The open project and the research list offer their fact whenever
+  they're on screen and nothing else is waiting (checked a few times a second), so Research still gets its dots after
+  the pond, and with both on screen they no longer steal the dots from each other (observers that fired as a section
+  crossed set lines did both). A fact you let time out (18 s) waits until its section has left the screen, and none
+  comes within 2.5 s of his last line. The dots only show while at least half of
+  him is on screen (riding his spot off the top used to leave them at the screen edge pointing at nothing), and he
+  skips his idle moves while they're up, since a hop in place hid them for a moment. On phones, where a heading is usually far off
+  screen, he goes to the nearest spot beside the subject. The project already open when you first reach the stage
+  gets its dots too, with no tab switch (before Dec 7 Isotherm only spoke up once you'd left it and come back). Each
+  fact is offered until you've heard it, then never again: reopening its row or tab stays quiet, and switching to a
+  tab whose fact you've heard drops the dots of the tab you left.
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
   else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The tail is an
   SVG drawn every frame from a straight part of the box's edge (clear of the rounded corners) to that point, so it
@@ -275,6 +291,11 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   7 s), and its words come in at 22 to 36 ms apart. It is sized to its words: as narrow as it can be without adding a line, so the
   lines come out even with no empty strip down the side. It grows out of its tail, the words come in a few at a time while he bobs,
   and he turns (or looks up or down) toward it while he talks.
+- **Closing a line**: on a phone the bubble often sits over what you want to read, so a line can be closed: tap the
+  bubble or tap him (that tap only closes it; no hop), or scroll on 160px on a phone, 240px on a computer (a smaller
+  nudge keeps it). Only your own scrolling counts (a wheel, a swipe, a scroll key): the page moving itself, like a row
+  closing above or the browser keeping its place, used to close lines the moment they appeared. On a computer the bubble washes gray under the pointer, like the dots. A line tapped closed counts
+  as heard and isn't said again.
 - **Intro**: on every load from the top of the page it starts so close on Todd that the whole screen is his
   green and all you see are his eyes, shut. They open (a peek, a squint, then wide), he looks left and right,
   and the camera pulls back (zooming evenly) while the page color comes in around him. In the middle of the
@@ -291,8 +312,11 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   if his name was up long enough to read) he says once he's settled. The same goes when the opening doesn't
   play at all (a link into the page, reduced motion). Owed lines wait for a quiet moment: he's sitting still on
   screen, you haven't scrolled for a second, and no fact is waiting for you. A line counts as said once it has been
-  up about a second (his name too); one cut off sooner is said once more later, never a third time. (Before Dec 7 a
-  cut-off line was replayed every time, so opening rows right after a skip made him repeat his hello ten times.)
+  up about a second (his name too); one cut off sooner is said once more later, never a third time. They are for the
+  start only, so they lapse 20 s after the skip, and as soon as you're past the opening: the dots show for a fact,
+  you hear one, you tap a line closed, or he answers you (the email copy). (Before Dec 7 a cut-off line was replayed
+  every time, so opening rows right after a skip made him repeat his hello ten times, and his hello could still come
+  after a fact.)
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.

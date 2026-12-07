@@ -1054,10 +1054,19 @@ export function mountShelf(host, opts = {}) {
     },
     // where a thing is drawn right now, in the host's pixels (for checks)
     rect: k => (HIT[k] ? HIT[k]() : null),
+    // where shelf k's front edge is drawn, in page pixels (on phones Todd stands on the bottom one)
+    ledge(k = 2) {
+      const m = shelves[k], half = m.scale.x * 2, r = host.getBoundingClientRect();
+      const at = x => { v.set(x, ys[k], D).project(camera); return [(v.x + 1) / 2 * size.w - pad.l + r.left + scrollX, (1 - v.y) / 2 * size.h - pad.t + r.top + scrollY]; };
+      const [x0, y] = at(m.position.x - half), [x1] = at(m.position.x + half);
+      return { x0, x1, y };
+    },
     fit,
   };
   fit();
-  new ResizeObserver(() => fit()).observe(host);
+  // a frame later: fit() can set the host's height, and doing that inside the observer's own callback made browsers
+  // report "ResizeObserver loop completed with undelivered notifications" as a page error
+  new ResizeObserver(() => requestAnimationFrame(fit)).observe(host);
   const fontsReady = document.fonts ? document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); }) : Promise.resolve();
   // ready: the fonts are in (the titles redrawn in them, the page's columns settled) and the sleeve art has loaded or
   // failed, so the first look at the shelf is its final one; capped in case something hangs

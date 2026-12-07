@@ -449,6 +449,12 @@ body { position: relative; }
 .frog-say.think .fs-box { padding: 10px 12px; border-radius: 999px; cursor: pointer; }
 .frog-say.think .fs-txt { display: flex; gap: 4px; }
 .frog-say.think.on .fs-box { pointer-events: auto; }
+/* a line he's saying closes when you tap it */
+.frog-say.on:not(.think) .fs-box { pointer-events: auto; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .frog-say.on:not(.think) .fs-box:hover { background-color: var(--wash); }
+  .frog-say.on:not(.think) .fs-box:hover .tf { fill: var(--wash); }
+}
 .frog-say.think .fs-box:hover { background-color: var(--wash); }
 .frog-say.think .fs-box:hover .td { fill: var(--wash); }
 .frog-say.think i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: frog-dots 1.3s ease-in-out infinite; }
@@ -1497,15 +1503,15 @@ body { position: relative; }
   const WELCOME = "Hi, I'm Todd! Welcome to Shourya's portfolio.";
   const GREETING = "I'll hop along while you scroll. Tap me when I'm thinking.";
   const FACTS = {
-    "x-seso": "Shourya's team placed 2nd at Seso's hackathon with a payroll accounting tool. The CEO put it into Seso's CFO agent that same day!",
-    "x-pange": "Shourya's DoD fuels pipeline pulled from 9 data sources, from ground laser scans and airborne lidar to drone photos, Sentinel-2 and Air Force moisture samples!",
-    "x-iguide": "Shourya noticed the field's standard test kept picking different winners, got curious, and wrote this paper on it.",
+    "x-seso": "The CEO put Shourya's hackathon tool into Seso's CFO agent the day it placed 2nd!",
+    "x-pange": "From lidar scans to Air Force moisture samples, 9 data sources fed this DoD pipeline!",
+    "x-iguide": "This began as a paper about Shourya's own model. When fixing a few bugs erased its win, the paper took on the test itself.",
     "x-columbia": "Shourya ran 5 workshops teaching non-technical farmers to use this app, and tweaked it after each one.",
-    "x-blast": "Shourya flew to Jeju Island, South Korea, to present this paper!",
+    "x-blast": "Presenting this paper took Shourya to Jeju Island, South Korea!",
     "x-goahead": "GoAhead was Shourya's first look into the startup ecosystem as a whole.",
     "x-gp": "Thanks to Green Pulse, 2026-27 is the first school year Illinois K-12 classrooms teach climate!",
     iso: "Isotherm has won 670 of its 869 trades so far. That's 77%!",
-    fg: "Fuel Gauge has checked 1,309 fire cameras' views, and can pick the hilltops where new ones would see the most.",
+    fg: "Fuel Gauge has checked 1,309 fire cameras' views.",
     ky: "Fun fact: kymo was actually used to audit this page!",
     vil: "With Lehigh County, Villicus now manages 492 preserved farms covering 28,000+ acres.",
     research: "Shourya's research spans machine learning, LLMs, climate science and geospatial analysis!",
@@ -1660,6 +1666,25 @@ body { position: relative; }
   // screens keep him on the name, which sits beside the shelf).
   const pokeP = textPerch(d.querySelector(".poke .pk-t"));
   if (pokeP) { const ok0 = pokeP.ok; pokeP.ok = () => VW < 720 && ok0(); add(pokeP); }
+  // Further down, once that line has scrolled away, the shelf fills the screen and he was left up there out of sight. So
+  // he stands at the foot of the closed case, and once it's open, at the right end of the bottom shelf (the drawn shelf
+  // says where its front edge is).
+  const caseEl = d.querySelector(".case"), shelfHost = d.querySelector(".shelf3d");
+  const phoneShelf = () => VW < 720 && !!shelfHost && shelfHost.offsetParent !== null && !shelfHost.classList.contains("flat");
+  const caseShut = () => !!caseEl && caseEl.offsetParent !== null && !caseEl.classList.contains("open");
+  const ledge = () => { const s3 = window.shelf3d; return s3 && s3.ledge && shelfHost && shelfHost.classList.contains("live") ? s3.ledge(2) : null; };
+  if (caseEl) add({
+    kind: "rect", el: caseEl,
+    ok: () => phoneShelf() && caseShut(),
+    pt() { const r = caseEl.getBoundingClientRect(); return { x: r.left + r.width * 0.84 + scrollX, y: r.bottom + scrollY }; },
+    surface() { const r = caseEl.getBoundingClientRect(); return { x0: r.left + scrollX, x1: r.right + scrollX, y: r.bottom + scrollY, h: 40, r: 0 }; },
+  });
+  if (caseEl && shelfHost) add({
+    kind: "rect", el: shelfHost,
+    ok: () => phoneShelf() && !caseShut() && !!ledge(),
+    pt() { const l = ledge(); return l ? { x: l.x1 - S0() * 0.62, y: l.y } : { x: 0, y: -1e5 }; },
+    surface() { const l = ledge(); return l ? { x0: l.x0, x1: l.x1, y: l.y, h: 9, r: 2 } : null; },
+  });
   d.querySelectorAll("main section").forEach(sec => {
     if (sec.id === "about") return;
     add(textPerch(sec.querySelector(".sec-h")));
@@ -2346,7 +2371,11 @@ body { position: relative; }
   // When he moves, the bubble moves with him in the same frame; sliding along an edge glides; a change of side swaps
   // over with a quick pop (never more than about once a second). It grows out of its tail, and the words come in a few
   // at a time, about as fast as he'd say them. Thinking ("...") gets a thought bubble: a pill with two little circles.
-  let sayMode = null, side = null, offX = 0, offY = 0, fresh = true, sayT = 0, sideAt = 0;
+  let sayMode = null, side = null, offX = 0, offY = 0, fresh = true, sayT = 0, sideAt = 0, sayScroll = 0, sayAt = 0, swipeAt = -1e9;
+  // only your own scrolling closes a line, not the page moving itself (a row closing above, the browser keeping its place)
+  addEventListener("wheel", () => { swipeAt = performance.now(); }, { passive: true });
+  addEventListener("touchmove", () => { swipeAt = performance.now(); }, { passive: true });
+  addEventListener("keydown", e => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) swipeAt = performance.now(); }, { passive: true });
   const TAIL = 8, TAIL_THINK = 13, LEAN = 9, LEAN_THINK = 12;
   const radOf = (think, big, h) => think ? h / 2 : big ? 22 : 16;   // matches the CSS corner radius
   // the stretch of an edge of length L the tail's base can sit on: clear of the corners (the base is 14px wide)
@@ -2403,15 +2432,16 @@ body { position: relative; }
     say.classList.remove("think");
     const big = say.classList.contains("big"), took = setWords(text, big ? 62 : clamp(800 / Math.max(6, text.split(/\s+/).length), 22, 36));
     fitSay();
-    sayMode = "say"; side = null; fresh = true;
+    sayMode = "say"; side = null; fresh = true; sayScroll = scrollY; sayAt = performance.now();
     say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
     return took;
   }
   function showThink() {
+    owed.length = 0;   // he's got something for you now, so the rest of his hello would only get in the way
     say.classList.add("think"); sayTxt.innerHTML = "<i></i><i></i><i></i>"; sayBox.style.width = ""; sayMode = "think"; side = null; fresh = true;
     say.classList.remove("on"); void sayBox.offsetWidth; say.classList.add("on");
   }
-  function hideSay() { say.classList.remove("on"); sayMode = null; }
+  function hideSay() { if (sayMode === "say") quietAt = clock; say.classList.remove("on"); sayMode = null; }
   const sayOn = () => sayMode !== null;
   // which way he should turn to face his bubble: [left/right, up/down]
   const towardSay = () => (side === "l" ? [1, 0] : side === "r" ? [-1, 0] : side === "t" ? [0, -1] : [0, 1]);
@@ -2466,7 +2496,7 @@ body { position: relative; }
   // that thing is on screen, from a spot on it or right next to it, and the fact is dropped once you scroll away from it,
   // so he never talks about a project from the pond or about a row you left behind. (On a phone a section's heading is
   // usually far off screen, so the heading can't be the only place he says it.)
-  let pending = null;
+  let pending = null, quietAt = -1e9;
   const heard = new Set();
   const THINK_WAIT = 0.5;   // how long after you open something the "..." comes up
   const viewBottom = () => VH - (VW < 720 ? 70 : 30);   // above the phone's menu pill
@@ -2490,7 +2520,7 @@ body { position: relative; }
   }
   const atPond = () => !!pond && (anchor === pond || pickPerch() === pond);
   function offerFact(text, subject, where) {
-    if (!text || intro || !seen(subject) || atPond()) return;
+    if (!text || intro || heard.has(text) || !seen(subject) || atPond()) return;
     if (sayMode === "say" && !(cur && cur.owed)) { if (cur && cur.name === "talk") cancel(); else hideSay(); }   // never cuts off his hello
     if (!(where && where.ok() && inView(where) && (!subject || nearEl(where, subject)))) where = subject ? perchNear(subject) : null;
     pending = { text, subject, where, at: clock + THINK_WAIT, until: clock + 18, offAt: null };
@@ -2503,7 +2533,7 @@ body { position: relative; }
     if (!pending) return false;
     if (!seen(pending.subject)) { pending = null; return false; }   // you've moved on from what it was about
     const text = pending.text;
-    heard.add(text);
+    heard.add(text); owed.length = 0;   // you've met him properly now: no "Hi, I'm Todd!" after a fact
     pending = null;
     if (cur && cur.idle) cancel();
     hideSay();
@@ -2512,7 +2542,7 @@ body { position: relative; }
   }
   function updateThink() {
     if (!pending) { if (sayMode === "think") hideSay(); return; }
-    if (clock > pending.until) { pending = null; if (sayMode === "think") hideSay(); return; }
+    if (clock > pending.until) { ignored.add(pending.text); pending = null; if (sayMode === "think") hideSay(); return; }
     if (atPond()) { if (sayMode === "think") hideSay(); return; }   // napping at the pond: it keeps until you scroll back up
     // what it's about scrolled away: the dots go, and so does the fact unless you come straight back
     if (!seen(pending.subject)) {
@@ -2531,11 +2561,26 @@ body { position: relative; }
     // it was busy getting somewhere else when the fact came up: head back to where it belongs
     if (w && w !== anchor && !busy() && inView(w)) { travelTo(w); return; }
     const free = !cur || (cur.idle && cur.name !== "talk");
-    const ready = clock >= pending.at && free && !intro && onScreen() && (!w || w === anchor);
+    // the dots only while you can see him (at least half of him): riding a perch off the top with the dots up left a
+    // bubble at the screen edge pointing at nothing
+    const fy = s.y - scrollY, inSight = fy > s.S * 0.5 && fy - s.S < VH - s.S * 0.5;
+    const ready = clock >= pending.at && free && !intro && inSight && (!w || w === anchor);
     if (ready && sayMode !== "think") showThink();
     else if (!ready && sayMode === "think") hideSay();
   }
-  say.addEventListener("click", () => { if (sayMode === "think") { activity(); revealFact(); } });
+  // A line he's saying can be closed: tap the bubble (or him), or scroll on past it. On a phone the bubble often sits
+  // over what you want to read. Closing one with a tap counts as hearing it, so an owed line you tapped away isn't said
+  // again; one you scrolled past within a second may come back once, like any line cut short.
+  function closeSay(byTap) {
+    if (sayMode !== "say") return;
+    if (byTap) owed.length = 0;   // a tap to close him means "not now", so he doesn't follow it with the next line
+    if (cur && cur.name === "talk") { if (byTap) cur.closed = true; cancel(); } else hideSay();
+  }
+  say.addEventListener("click", () => {
+    activity();
+    if (sayMode === "think") revealFact();
+    else if (sayMode === "say") closeSay(true);
+  });
 
   // ---------- getting around ----------
   function upMove() { let m = pick([Updraft, Propel]); if (m === lastUp && Math.random() < 0.7) m = m === Updraft ? Propel : Updraft; return (lastUp = m); }
@@ -2570,7 +2615,7 @@ body { position: relative; }
   }
   const inView = p => { if (!p || !p.ok()) return false; const y = p.pt().y; return y > scrollY + 70 && y < scrollY + VH - 40; };
   function talkNow(text) {
-    cancel();
+    cancel(); owed.length = 0;   // he's answering you, so the opening's over
     if (!inView(anchor)) { const p = pickPerch(); if (p && p !== anchor) travelTo(p); }
     play(Talk(text));
   }
@@ -2580,8 +2625,8 @@ body { position: relative; }
   // (a link into the page, reduced motion) or you scroll him away mid-line, he says the rest the next time he's sitting
   // still where you can see him. A line cut short goes back on the list, so everyone hears both, once.
   const owed = [];
-  let owedAt = 0, welcomed = false;
-  function owe(lines, wait) { owed.push(...lines); owedAt = clock + wait; }
+  let owedAt = 0, owedBy = 0, welcomed = false;
+  function owe(lines, wait) { owed.push(...lines); owedAt = clock + wait; owedBy = clock + wait + 20; }
   // An owed line is said once. If you scroll him away before you could read it (under a second), he says it once more at the next quiet
   // moment, and never a third time: replaying it every time he was interrupted made him repeat his hello over and over
   // when you scrolled and clicked around right after skipping the opening.
@@ -2591,12 +2636,15 @@ body { position: relative; }
     return Object.assign({}, tk, {
       owed: true,
       update(dt) { t += dt; return tk.update(dt); },
-      end() { tk.end(); if (t < Math.min(1, full * 0.4) && tries < 1) { owed.unshift([text, dur, tries + 1]); owedAt = clock + 1.5; } else owedAt = clock + 0.35; },   // a beat between lines
+      end() { tk.end(); if (!this.closed && t < Math.min(1, full * 0.4) && tries < 1) { owed.unshift([text, dur, tries + 1]); owedAt = clock + 1.5; } else owedAt = clock + 0.35; },   // a beat between lines
     });
   }
   // only in a quiet moment: not while you scroll (or within a second of it), and not while he's holding a fact for you
+  // and only near the start: a hello 20 seconds after you skipped the opening would come out of nowhere
   function payOwed() {
-    if (intro || !owed.length || busy() || clock < owedAt || pending) return;
+    if (intro || !owed.length) return;
+    if (clock > owedBy) { owed.length = 0; return; }
+    if (busy() || clock < owedAt || pending) return;
     if (performance.now() - lastScroll < 1000 || !onScreen() || (anchor && !inView(anchor))) return;
     play(Owed(owed.shift()));
   }
@@ -2618,7 +2666,16 @@ body { position: relative; }
       if (p.lazy) { if (dd < ld) { ld = dd; lazy = p; } }
       else if (dd < bd) { bd = dd; best = p; }
     }
-    return best || lazy;
+    if (best || lazy) return best || lazy;
+    // nothing in the comfortable middle of the screen: any spot where he'd be fully in view beats staying out of sight
+    for (const p of cands) {
+      if (!p.ok() || p === pond) continue;
+      const y = p.pt().y;
+      if (y < sy + S0() * 1.3 || y > sy + VH - 10) continue;
+      const dd = Math.abs(y - line);
+      if (dd < bd) { bd = dd; best = p; }
+    }
+    return best;
   }
   let paused = false, lastScroll = -1e9, offSince = null, want = null, wantSince = 0;
   function evaluate() {
@@ -2685,7 +2742,8 @@ body { position: relative; }
     idleAt -= dt;
     if (idleAt <= 0) {
       idleAt = rand(8, 14);
-      const r = Math.random();
+      // not while he's holding a fact or talking: a hop in place hid the dots for a moment, so a tap could miss them
+      const r = pending || sayMode ? 1 : Math.random();
       if (r < 0.45) play(LookAround());
       else if (r < 0.68) play(Ribbit());
       else if (r < 0.92 && anchor) play(Hop(anchor, { small: true, trick: pick(["twirl", "flip", "back"]) }));
@@ -2712,6 +2770,7 @@ body { position: relative; }
   }
   function step(dt) {
     clock += dt;
+    if (sayMode === "say" && swipeAt > sayAt && Math.abs(scrollY - sayScroll) > (VW < 720 ? 160 : 240)) closeSay();
     payOwed();
     if (!cur && queue.length) { cur = queue.shift(); if (cur.start) cur.start(); }
     if (cur && cur.stay) syncAnchor();
@@ -2969,6 +3028,7 @@ body { position: relative; }
     e.preventDefault(); e.stopPropagation();
     activity();
     if (revealFact()) return;
+    if (cur && cur.name === "talk") { closeSay(true); return; }   // tapping him while he talks just closes the line
     if (cur && !cur.idle) return;
     if (cur) cancel();
     const here = anchor || { kind: "here", ok: () => true, pt: () => ({ x: s.x, y: s.y }) };
@@ -2985,18 +3045,31 @@ body { position: relative; }
       else if (pending && pending.text === FACTS[id]) pending = null;
     }, 200);   // once the row has mostly opened, so the spots below it have moved where they're going
   }));
-  if (stageEl) new MutationObserver(() => offerFact(FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead))
-    .observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
-  // the research list has nothing to open, so its line comes once, the first time you scroll down to it
+  if (stageEl) new MutationObserver(() => {
+    if (pending && pending.subject === stageEl) pending = null;   // its dots were for the project you just switched away from
+    offerFact(FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead);
+  }).observe(stageEl, { attributes: true, attributeFilter: ["data-on"] });
+  // The open project and the research list each have one fact, offered whenever that section is on screen and nothing
+  // else is waiting (checked a few times a second), until you've heard it. Observers only fired as a section crossed set
+  // lines, so a fact could miss its one chance (scrolling up from the pond to Research), and with both sections on screen
+  // they stole the dots back and forth, sending him hopping between the two. A fact you let time out isn't offered again
+  // until its section has left the screen, and none comes up within a couple of seconds of his last line.
   const resSec = d.getElementById("research");
-  if (resSec && FACTS.research && "IntersectionObserver" in window) {
-    // (offered again whenever you come back to it, until you've actually heard it)
-    const io = new IntersectionObserver(es => {
-      if (heard.has(FACTS.research)) { io.disconnect(); return; }
-      if (intro || !es.some(e => e.isIntersecting) || !seen(resSec) || (pending && pending.text === FACTS.research)) return;
-      offerFact(FACTS.research, resSec, headOf("research"));
-    }, { threshold: [0, 0.1, 0.2, 0.3, 0.45, 0.6] });
-    io.observe(resSec);
+  const ignored = new Set();
+  const shownPx = el => { const r = el.getBoundingClientRect(); return Math.min(r.bottom, viewBottom()) - Math.max(r.top, 0); };
+  function offerSections() {
+    const cands = [];
+    if (stageEl && FACTS[stageEl.dataset.on]) cands.push([FACTS[stageEl.dataset.on], stageEl, stageP && stageP.ok() ? stageP : projHead]);
+    if (resSec && FACTS.research) cands.push([FACTS.research, resSec, headOf("research")]);
+    for (const [t, el] of cands) if (ignored.has(t) && !seen(el)) ignored.delete(t);
+    if (intro || pending || sayMode || busy() || clock - quietAt < 2.5 || atPond()) return;
+    let best = null, bv = 0;
+    for (const c of cands) {
+      if (heard.has(c[0]) || ignored.has(c[0]) || !seen(c[1])) continue;
+      const v = shownPx(c[1]);
+      if (v > bv) { bv = v; best = c; }
+    }
+    if (best) offerFact(...best);
   }
   // An email link opens a mail app, and on a lot of computers that's nothing or one the visitor never uses (webmail).
   // So on a computer a click also copies the address, and he says so; phones just open Mail.
@@ -3009,7 +3082,7 @@ body { position: relative; }
     lastScroll = performance.now(); activity();
     clearTimeout(evalT); evalT = setTimeout(evaluate, 340);
   }, { passive: true });
-  setInterval(() => { refreshPerches(); evaluate(); }, 400);
+  setInterval(() => { refreshPerches(); evaluate(); offerSections(); }, 400);
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); remeasure(); if (!intro) s.S = S0(); syncAnchor(); refreshPerches(); }, 100); });
 
@@ -3200,7 +3273,7 @@ body { position: relative; }
 
 </script>
 <script type="module">
-  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b24";
+  import { mountShelf } from "./assets/shelf/shelf3d.js?v=b25";
   const host = document.querySelector(".shelf3d");
   if (host) {
     // the shelf sizes itself from its width and keeps its own spacing (with room between shelves for the straw and the
