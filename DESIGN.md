@@ -228,7 +228,9 @@ Todd, a small green companion (src/frog.js, inlined at build). One flat loaf wit
 no limbs. Every move is the body squashing, flipping, turning, or growing a prop out of the top of its head.
 
 - **Where it stands**: the name, section headings (on the tallest letter under its whole body, measured from
-  the font's ink), the top of the project stage, the right end of paper rows, and the pond. The right end of
+  the font's ink), the top of the project stage, the right end of paper rows, and the pond. On phones he also sits
+  on "tap through the shelf to learn more", right above the shelf: the shelf fills the screen there, and with no spot
+  near it he used to stay up on the name, out of sight, while you played with it. The right end of
   an experience row is a last resort, used only after a 1 s pause when nothing above is in view. Anything
   that is not a heading, the name, the stage or the pond sits on the right half of the screen.
   At the end of the page it heads for the pond as soon as the middle of the pond is on screen, even if the
@@ -259,7 +261,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   0.5 s later; click the frog or the dots to hear it. Every fact is tied to its subject (the row, the project panel,
   the research list): the dots only show while that subject is on screen (about a row's worth, above the phone menu),
   from a spot on it or within 150px of it, and the fact is dropped 1.2 s after you scroll away from it, so he never
-  talks about a project from the pond or about a row you left behind. On phones, where a heading is usually far off
+  talks about a project from the pond or about a row you left behind. The pond is nap time: no facts there at
+  all, and a waiting fact never pulls him out of it. On phones, where a heading is usually far off
   screen, he goes to the nearest spot beside the subject.
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
   else beside him, else below; never over him, inside the screen, and clear of the words he sits on. The tail is an
@@ -281,12 +284,15 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   the first paint, so the page never flashes first. Any input skips it with a fast version of the same camera move: from wherever he is,
   his size shrinks by ratio and his eyes travel in a straight line to his spot by the name (0.7 s from the close-up,
   0.5 s from the middle of the screen), his eyes open if they were shut, the name and hero come in alongside, and he
-  stays above the page until he lands. Automated browsers (`navigator.webdriver`, so kymo and test scripts)
+  stays above the page until he lands. If you scroll his spot away mid-flight (often the very scroll that skipped),
+  he heads for the spot now in view instead of flying off the top of the screen. Automated browsers (`navigator.webdriver`, so kymo and test scripts)
   skip it unless the URL has `?intro`, so audits measure the page rather than the opening.
   Skipping it never skips meeting him: whatever he hadn't said yet (his name, then the tap tip; just the tip
   if his name was up long enough to read) he says once he's settled. The same goes when the opening doesn't
-  play at all (a link into the page, reduced motion), and for a line cut short because you scrolled him away:
-  it waits for the next time he's sitting still on screen, so everyone hears both lines once.
+  play at all (a link into the page, reduced motion). Owed lines wait for a quiet moment: he's sitting still on
+  screen, you haven't scrolled for a second, and no fact is waiting for you. A line counts as said once it has been
+  up about a second (his name too); one cut off sooner is said once more later, never a third time. (Before Dec 7 a
+  cut-off line was replayed every time, so opening rows right after a skip made him repeat his hello ten times.)
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
   body changes after load.

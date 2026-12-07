@@ -635,7 +635,7 @@ body { position: relative; }
       <div class="intro" data-fade style="--rd:300ms">
         <p class="roles"><span>Member of Technical Staff @ Seso</span><span>Information Science &amp; Global Development @ Cornell</span></p>
         <p class="hi">Hi, I'm Shourya! I believe there are only two types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by unconventional analysis of existing excess information. Today's biggest issues are mysteries systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most interesting ones with curious people through ML &amp; product building.</p>
-        <p class="poke"><span class="pk-fine">click</span><span class="pk-touch">tap</span> through the shelf to learn more <span class="pk-r" aria-hidden="true">→</span><span class="pk-d" aria-hidden="true">↓</span></p>
+        <p class="poke"><span class="pk-fine">click</span><span class="pk-touch">tap</span> <span class="pk-t">through the shelf to learn more</span> <span class="pk-r" aria-hidden="true">→</span><span class="pk-d" aria-hidden="true">↓</span></p>
         <p class="links"><span class="soc"><a href="mailto:shourya0mehta@gmail.com" aria-label="Email"><svg class="si si-mail" aria-hidden="true"><use href="#s-mail"/></svg></a><a href="https://github.com/shourya0mehta" aria-label="GitHub"><svg class="si" aria-hidden="true"><use href="#s-github"/></svg></a><a href="https://www.linkedin.com/in/shourya-mehta-a08096229/" aria-label="LinkedIn"><svg class="si si-li" aria-hidden="true"><use href="#s-linkedin"/></svg></a></span></p>
       </div>
       </div>
@@ -1655,6 +1655,11 @@ body { position: relative; }
   const follow = [];
   const add = p => { if (p) follow.push(p); return p; };
   add(hero);
+  // phones: the shelf sits under the hello and fills the screen, and with nowhere to sit near it he stayed up on the name,
+  // out of sight, while you played with it. So he sits on "tap through the shelf to learn more", right above it (wide
+  // screens keep him on the name, which sits beside the shelf).
+  const pokeP = textPerch(d.querySelector(".poke .pk-t"));
+  if (pokeP) { const ok0 = pokeP.ok; pokeP.ok = () => VW < 720 && ok0(); add(pokeP); }
   d.querySelectorAll("main section").forEach(sec => {
     if (sec.id === "about") return;
     add(textPerch(sec.querySelector(".sec-h")));
@@ -2302,7 +2307,7 @@ body { position: relative; }
         const sq = t < 0.5 ? Math.sin(Math.PI * t / 0.5) : 0, talk = said && t < 1.5 ? Math.sin((t - 0.4) * TAU * 5) : 0;
         s.sy = 1 - 0.05 * sq + 0.025 * talk; s.sx = 1 + 0.04 * sq - 0.015 * talk;
         if (!said && t > 0.34) { said = true; say.classList.add("big"); showSay(text); }
-        if (said && t > 1.6) welcomed = true;   // up long enough to read his name
+        if (said && t > 1.1) welcomed = true;   // up long enough to read his name (an owed line uses the same bar: about a second)
         // turns toward its bubble while it talks, then back to you before it zooms out
         const [tw, ty] = towardSay(), on = said && t < dur - 0.5;
         s.turn = lerp(s.turn, on ? tw * 0.36 : 0, ease(6, dt));
@@ -2483,8 +2488,9 @@ body { position: relative; }
     }
     return best;
   }
+  const atPond = () => !!pond && (anchor === pond || pickPerch() === pond);
   function offerFact(text, subject, where) {
-    if (!text || intro || !seen(subject)) return;
+    if (!text || intro || !seen(subject) || atPond()) return;
     if (sayMode === "say" && !(cur && cur.owed)) { if (cur && cur.name === "talk") cancel(); else hideSay(); }   // never cuts off his hello
     if (!(where && where.ok() && inView(where) && (!subject || nearEl(where, subject)))) where = subject ? perchNear(subject) : null;
     pending = { text, subject, where, at: clock + THINK_WAIT, until: clock + 18, offAt: null };
@@ -2507,6 +2513,7 @@ body { position: relative; }
   function updateThink() {
     if (!pending) { if (sayMode === "think") hideSay(); return; }
     if (clock > pending.until) { pending = null; if (sayMode === "think") hideSay(); return; }
+    if (atPond()) { if (sayMode === "think") hideSay(); return; }   // napping at the pond: it keeps until you scroll back up
     // what it's about scrolled away: the dots go, and so does the fact unless you come straight back
     if (!seen(pending.subject)) {
       if (sayMode === "think") hideSay();
@@ -2575,18 +2582,22 @@ body { position: relative; }
   const owed = [];
   let owedAt = 0, welcomed = false;
   function owe(lines, wait) { owed.push(...lines); owedAt = clock + wait; }
-  function Owed([text, dur]) {
+  // An owed line is said once. If you scroll him away before you could read it (under a second), he says it once more at the next quiet
+  // moment, and never a third time: replaying it every time he was interrupted made him repeat his hello over and over
+  // when you scrolled and clicked around right after skipping the opening.
+  function Owed([text, dur, tries = 0]) {
     const tk = Talk(text, dur), full = dur || talkFor(text);   // as long as Talk keeps it up
     let t = 0;
     return Object.assign({}, tk, {
       owed: true,
       update(dt) { t += dt; return tk.update(dt); },
-      end() { tk.end(); if (t < full * 0.7) { owed.unshift([text, dur]); owedAt = clock + 1.2; } else owedAt = clock + 0.35; },   // a beat between lines
+      end() { tk.end(); if (t < Math.min(1, full * 0.4) && tries < 1) { owed.unshift([text, dur, tries + 1]); owedAt = clock + 1.5; } else owedAt = clock + 0.35; },   // a beat between lines
     });
   }
+  // only in a quiet moment: not while you scroll (or within a second of it), and not while he's holding a fact for you
   function payOwed() {
-    if (intro || !owed.length || busy() || clock < owedAt) return;
-    if (performance.now() - lastScroll < 400 || !onScreen() || (anchor && !inView(anchor))) return;
+    if (intro || !owed.length || busy() || clock < owedAt || pending) return;
+    if (performance.now() - lastScroll < 1000 || !onScreen() || (anchor && !inView(anchor))) return;
     play(Owed(owed.shift()));
   }
   function pickPerch() {
@@ -2620,7 +2631,7 @@ body { position: relative; }
     if (pending && pending.where === anchor && vis) return;
     let target = pickPerch();
     // a fact is waiting and its thing is on screen: stay beside the thing rather than going to the usual spot
-    if (pending && pending.subject && seen(pending.subject)) { const n = perchNear(pending.subject); if (n) target = n; }
+    if (target !== pond && pending && pending.subject && seen(pending.subject)) { const n = perchNear(pending.subject); if (n) target = n; }
     if (!target || target === anchor) { want = null; return; }
     const comfy = anchor && anchor.kind !== "pond" && anchor.ok() && ay > scrollY + VH * 0.16 && ay < scrollY + VH * 0.76;
     if (comfy && target.kind !== "pond" && (!anchor.lazy || target.lazy)) return;
@@ -3109,6 +3120,10 @@ body { position: relative; }
       start() { anchor = null; s.air = true; Sa = s.S; ex0 = s.x; ey0 = s.y - EYE_Y * Sa * s.sy; o0 = s.open; lw0 = s.lwK; s.sx = s.sy = 1; },
       update(dt) {
         t += dt;
+        if (!inView(target)) {   // you scrolled his spot away (often the very scroll that skipped): go where you are
+          const n = pickPerch();
+          if (n && n !== target) { target = n; dur = Math.max(0.35, dur - t); t = 0; Sa = s.S; ex0 = s.x; ey0 = s.y - EYE_Y * s.S * s.sy; o0 = s.open; lw0 = s.lwK; }
+        }
         const p = clamp(t / dur, 0, 1), kS = eOutCubic(p), kP = eInOutCubic(p), pt = target.pt();
         s.S = Math.exp(lerp(Math.log(Sa), Math.log(S1), kS));
         s.x = lerp(ex0, pt.x, kP);
