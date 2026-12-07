@@ -41,7 +41,7 @@ Mona Sans (variable width and weight), self-hosted.
 
 - **Hero**: two columns on wide screens. Left, in reading order: the name, the two roles (Member of Technical
   Staff @ Seso; Information Science and Global Development @ Cornell), his hello as one paragraph in his own
-  voice, properly capitalized, built on his puzzles-vs-mysteries framing ("Hi, I'm Shourya. To me, there are only two
+  voice, properly capitalized, built on his puzzles-vs-mysteries framing ("Hi, I'm Shourya. I believe there are only two
   types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by unconventional analysis
   of existing excess information. Today's biggest issues, and the problems I'm most interested in, are mysteries
   systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most
