@@ -44,8 +44,8 @@ Mona Sans (variable width and weight), self-hosted.
   voice, properly capitalized, built on his puzzles-vs-mysteries framing ("Hi, I'm Shourya. To me, there are only two
   types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by unconventional analysis
   of existing excess information. Today's biggest issues, and the problems I'm most interested in, are mysteries
-  systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to team up with
-  curious people to chase the most interesting ones through ML and product building."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
+  systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most
+  interesting ones with curious people through ML and product building."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
   wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. Right: the
   shelf. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
   again in the footer).
