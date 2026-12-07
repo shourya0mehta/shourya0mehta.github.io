@@ -43,11 +43,11 @@ Mona Sans (variable width and weight), self-hosted.
   Staff @ Seso; Information Science & Global Development @ Cornell), his hello as one paragraph in his own
   voice, properly capitalized, built on his puzzles-vs-mysteries framing ("Hi, I'm Shourya! I believe there are only two
   types of problems: puzzles, solved by uncovering missing information, and mysteries, solved by unconventional analysis
-  of existing excess information. Today's biggest issues, and the problems I'm most interested in, are mysteries
+  of existing excess information. Today's biggest issues are mysteries
   systematically misdiagnosed as puzzles. With AI opening up new mysteries in every field, I want to chase the most
   interesting ones with curious people through ML & product building."), a muted nudge ("click through the shelf to learn more", the arrow pointing right on
   wide screens and down on phones; "tap" on touch screens), and the email, GitHub and LinkedIn logos. On a computer
-  (fine pointer) a click on an email logo also copies the address and Todd says "His email's copied too, in case no
+  (fine pointer) a click on an email logo also copies the address and Todd says "Shourya's email is copied too, in case no
   mail app opened.", since mailto opens nothing for a lot of webmail users; phones just open Mail. Right: the
   shelf. On phones the space above the name is `clamp(64px, 9vh, 92px)` (about 76px), so the top of the shelf case
   shows on the first screen. Keep the left column to these few text pieces; no tagline, highlights or header (the links live here and
@@ -253,7 +253,8 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   best score is kept in localStorage. Tap the tree to shake it and drop a leaf. The frog watches both and
   cheers a good throw.
 - **Fun facts wait to be asked for**: opening a row or switching a project tab gives it a fact, and the Research list
-  has one comment of its own. Each fact adds something the page doesn't say (never a restatement). A quiet "..." shows
+  has one comment of its own. Each fact adds something the page doesn't say (never a restatement of a bullet): an
+  accomplishment, context or a fun fact. Todd always calls him "Shourya", never "he". A quiet "..." shows
   0.5 s later; click the frog or the dots to hear it. Every fact is tied to its subject (the row, the project panel,
   the research list): the dots only show while that subject is on screen (about a row's worth, above the phone menu),
   from a spot on it or within 150px of it, and the fact is dropped 1.2 s after you scroll away from it, so he never
@@ -267,7 +268,7 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   is a thought bubble: the pill and two small circles trailing to his head. It moves with him in the same frame,
   glides when it slides along an edge, and swaps sides with a 200 ms pop from his head (at most about once a second);
   while he is being scrolled off screen it keeps its side. A line stays up 0.9 s plus 31 ms per character (1.8 to
-  5 s), and its words come in at 22 to 36 ms apart. It is sized to its words: as narrow as it can be without adding a line, so the
+  7 s), and its words come in at 22 to 36 ms apart. It is sized to its words: as narrow as it can be without adding a line, so the
   lines come out even with no empty strip down the side. It grows out of its tail, the words come in a few at a time while he bobs,
   and he turns (or looks up or down) toward it while he talks.
 - **Intro**: on every load from the top of the page it starts so close on Todd that the whole screen is his
