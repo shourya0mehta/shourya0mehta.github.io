@@ -108,7 +108,11 @@ Mona Sans (variable width and weight), self-hosted.
   ring: about 26px in ink in the hero and 22px in muted gray in the footer, each in a 44px target. Hover dims
   the hero logos and inks the footer ones.
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
-  Experience lists the engineering and research roles first; below a small "Beyond engineering" label
+  The two startups (Seso, PangeAI) add two short lines under what they do, in 13px muted type, so a recruiter
+  who doesn't know the name sees who backs it: a headline fact ("$50M+ raised", "Founded at Stanford"), then the
+  backers ("Founders Fund, Index Ventures, BOND"; "Backed by Plug and Play, RTP Global"). The two lines stack at
+  every width rather than sharing a line with a dot, because on a wide screen one would fit and the other wouldn't,
+  and a mix looked uneven. PangeAI's round (about $1M) is left off as too small to help. Experience lists the engineering and research roles first; below a small "Beyond engineering" label
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
   non-engineering roles never sort to the top. There is no separate Leadership section. When a row opens, the rows below slide with the
   `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
