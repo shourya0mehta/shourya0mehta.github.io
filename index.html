@@ -1091,6 +1091,47 @@ body { position: relative; }
     if (over > 1) for (const el of document.body.children) if (flows(el)) lift.set(el, -over);
     return { lift, go: () => { if (lift.size) scrollTo({ top: scrollY - over, behavior: "instant" }); } };
   };
+  // Rows fold in and blocks fade up by where the page lays them out (a view() timeline), but a slide only moves them on
+  // screen, so a row that slid up into view while a panel closed stayed folded until the layout caught up, then popped
+  // in (and on opening, rows still on screen folded away at once). While blocks slide, each fold and fade inside them
+  // runs on the slide's own clock instead, set at every moment from where it really is on screen: the same ease-out over
+  // the same 140px as scrolling it in. When the slide ends the layout matches the screen again and the timeline takes
+  // over from the same state. Keep these in step with fold-in, rise-in and their animation-range in the CSS.
+  const SDA = CSS.supports("animation-timeline: view()");
+  const bezier = (x1, y1, x2, y2) => x => {
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) { const u = 1 - t; if (3 * x1 * t * u * u + 3 * x2 * t * t * u + t * t * t < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    const u = 1 - t; return 3 * y1 * t * u * u + 3 * y2 * t * t * u + t * t * t;
+  };
+  const revealEase = bezier(0, 0, .58, 1), REVEAL_PX = 140;
+  const REVEALS = [
+    [".job[data-fold]", v => ({ opacity: v, transform: `rotateX(${(-78 * (1 - v)).toFixed(2)}deg)` })],
+    ["[data-fade]:not(.intro)", v => ({ opacity: v, transform: `translateY(${(12 * (1 - v)).toFixed(2)}px)` })],
+  ];
+  const pageTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  // moves: each block a slide moves, with where it starts and ends ([fromPx, toPx]); call it after the page has
+  // scrolled to where it will stay for the slide (pinBottom's go)
+  const followSlides = (moves, fill) => {
+    const out = [];
+    if (!SDA || reduce || !moves.size) return out;
+    const vh = innerHeight, sy = scrollY, prog = y => Math.min(1, Math.max(0, (vh - y) / REVEAL_PX));
+    for (const [sel, frame] of REVEALS) for (const t of $$(sel)) {
+      let from = 0, to = 0, moved = false;
+      for (let n = t; n && n !== document.body; n = n.parentElement) { const m = moves.get(n); if (m) { from += m[0]; to += m[1]; moved = true; } }
+      if (!moved) continue;
+      const top = pageTop(t) - sy, at = k => prog(top + from + (to - from) * k), now = prog(top);
+      if (at(0) === now && at(1) === now) continue;   // the timeline already shows the right thing the whole way
+      // keyframes sit where the block crosses the 140px band (12 steps of it), so the curve between them is the real one
+      const d = to - from, ks = new Set([0, 1]);
+      if (d) {
+        const a = (vh - top - from) / d, b = (vh - REVEAL_PX - top - from) / d, lo = Math.max(0, Math.min(a, b)), hi = Math.min(1, Math.max(a, b));
+        if (hi > lo) for (let j = 0; j <= 12; j++) ks.add(Math.min(1, Math.max(0, lo + (hi - lo) * j / 12)));   // rounding can land a hair past 1
+      }
+      const frames = [...ks].sort((x, y) => x - y).map(k => ({ offset: k, ...frame(revealEase(at(k))) }));
+      try { out.push(t.animate(frames, { duration: ROW_MS, easing: ROW_EASE, fill })); } catch (e) { /* never let this stop the slide */ }
+    }
+    return out;
+  };
   // One row is open at a time: opening a row folds the open one. Both motions run as one: every element below
   // gets a single slide from where it starts to where it ends up, so nothing jumps and nothing fights.
   const rows = $$("button.row[aria-controls]").map(btn => ({ btn, li: btn.closest(".job"), more: $(".more", btn.closest(".job")) }));
@@ -1123,12 +1164,13 @@ body { position: relative; }
     if (opening) { opening.more.style.overflow = "hidden"; clip.push(opening.more); list.push(opening.more.firstElementChild.animate([{ translate: `0 ${-hB}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"))); }
     let fold = null;
     if (hA) { closing.more.style.overflow = "hidden"; clip.push(closing.more); fold = closing.more.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-hA}px`, opacity: .35 }], opt("forwards")); list.push(fold); }
-    const pin = pinBottom(keep ? 0 : hA - hB);
+    const pin = pinBottom(keep ? 0 : hA - hB), slid = new Map();
     for (const el of new Set([...shut, ...grow, ...pin.lift.keys()])) {
       const from = (grow.has(el) ? -hB : 0) + (pin.lift.get(el) || 0), to = shut.has(el) && !keep ? -hA : 0;
-      if (from || to) list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
+      if (from || to) { slid.set(el, [from, to]); list.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none"))); }
     }
     pin.go();
+    list.push(...followSlides(slid, "forwards"));   // settleRows cancels these with the slides
     const m = { list, clip, closing: hA ? closing : null, keep };
     moving = m;
     const end = () => { if (moving === m) settleRows(); };
@@ -1158,19 +1200,22 @@ body { position: relative; }
         const slide = morePapers.firstElementChild.animate([{ translate: `0 ${-h}px`, opacity: .35 }, { translate: "0 0", opacity: 1 }], opt("none"));
         slide.onfinish = () => { morePapers.style.overflow = ""; };
         moves.push(slide);
-        for (const el of after()) moves.push(el.animate([{ translate: `0 ${-h}px` }, { translate: "0 0" }], opt("none")));
+        const slid = new Map();
+        for (const el of after()) { slid.set(el, [-h, 0]); moves.push(el.animate([{ translate: `0 ${-h}px` }, { translate: "0 0" }], opt("none"))); }
+        moves.push(...followSlides(slid, "none"));
       } else {
         if (reduce) { morePapers.hidden = true; return; }
         const h = morePapers.offsetHeight;
         morePapers.style.overflow = "hidden";
         const fold = morePapers.firstElementChild.animate([{ translate: "0 0", opacity: 1 }, { translate: `0 ${-h}px`, opacity: .35 }], opt("forwards"));
         moves.push(fold);
-        const shut = new Set(after()), pin = pinBottom(h);
+        const shut = new Set(after()), pin = pinBottom(h), slid = new Map();
         for (const el of new Set([...shut, ...pin.lift.keys()])) {
           const from = pin.lift.get(el) || 0, to = shut.has(el) ? -h : 0;
-          if (from || to) moves.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none")));
+          if (from || to) { slid.set(el, [from, to]); moves.push(el.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], opt(to ? "forwards" : "none"))); }
         }
         pin.go();
+        moves.push(...followSlides(slid, "forwards"));
         fold.onfinish = () => { morePapers.hidden = true; morePapers.style.overflow = ""; moves.forEach(a => a.cancel()); moves = []; };
       }
     });

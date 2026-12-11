@@ -227,6 +227,14 @@ Mona Sans (variable width and weight), self-hosted.
   140px up the screen at any scroll speed, and it runs backward when you scroll back. They used to fire once on an
   IntersectionObserver at 92% of the screen and take 460 ms, which on a phone flick meant blank space, then content
   popping in. Other browsers keep that older reveal. The hero's hello keeps its own entrance.
+  A view() timeline goes by where the page lays a block out, and the row and "2 more" slides move blocks only on
+  screen (translate), so a row that slid up into view while a panel closed stayed folded until the slide ended, then
+  popped in, and opening a row folded away rows still on screen at once (Dec 11: "choppy, takes a sec for stuff to
+  load back in"). While blocks slide, `followSlides` gives every fold and fade inside them a run on the slide's own
+  clock, with keyframes set from where each one really is on screen at each moment (the same ease-out over the same
+  140px), so rows fold in as they rise and out as they're pushed down, exactly as scrolling would. When the slide
+  ends the layout matches the screen and the timeline takes over from the same state. Checked frame by frame
+  against the scroll curve: within 0.003 opacity in Chrome and Safari, desktop and phone, with no jump at the end.
 - Reduced motion: entrances, reveals, logo moves and the shelf's moves are off; menus switch instantly.
 
 ## The frog
