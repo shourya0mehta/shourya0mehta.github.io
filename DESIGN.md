@@ -108,11 +108,13 @@ Mona Sans (variable width and weight), self-hosted.
   ring: about 26px in ink in the hero and 22px in muted gray in the footer, each in a 44px target. Hover dims
   the hero logos and inks the footer ones.
 - **Index rows**: logo tile, company and what it does, role, dates, and a plus that turns into a cross.
-  The two startups (Seso, PangeAI) add two short lines under what they do, in 13px muted type, so a recruiter
-  who doesn't know the name sees who backs it: the amount raised ("$50M+ raised", "$1.5M+ raised"), then a plain
-  list of backers ("Founders Fund, Index Ventures, BOND"; "Plug and Play, RTP Global, Stanford"). The two lines
-  stack at every width rather than sharing a line with a dot, because on a wide screen one would fit and the other
-  wouldn't, and a mix looked uneven. Experience lists the engineering and research roles first; below a small "Beyond engineering" label
+  The two startups (Seso, PangeAI) show who backs them, so a recruiter who doesn't know the name can tell: the
+  amount raised follows what they do after a dot ("Farm visa and payroll startup · $50M+ raised"), and a plain
+  list of backers sits on the line below in 13px muted type ("Founders Fund, Index Ventures, BOND"; "Plug and
+  Play, RTP Global, Stanford"). Where the company column is under 304px (phones, and windows under about 1150px
+  wide) the description and amount don't fit on one line, so the amount moves up beside the company name instead
+  ("Seso · $50M+ raised"). It is a grid inside a container query, so it stays two small lines at every width; three
+  read as too much. Experience lists the engineering and research roles first; below a small "Beyond engineering" label
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
   non-engineering roles never sort to the top. There is no separate Leadership section. When a row opens, the rows below slide with the
   `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
