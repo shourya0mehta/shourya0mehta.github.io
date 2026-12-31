@@ -122,7 +122,10 @@ Mona Sans (variable width and weight), self-hosted.
   Motion). Opening a row below an open row that has scrolled out of view keeps the row you tapped still: the
   rows below it don't slide up by the closing panel, its own panel opens under it, and when the fold ends the page
   scrolls by exactly the space the closed panel took (on a phone that panel can be taller than the screen, and the
-  tapped row used to slide off the top).
+  tapped row used to slide off the top). A row opened low on the screen (on a phone, right at your thumb) unfolds
+  below the fold, so once it has opened the page glides up just enough to show its panel above the phone menu, never
+  pushing the row's own line above 72px from the top; a panel already 60% (or 220px) in view stays put. Before Dec 30
+  you had to scroll for it, and Todd had no fact for a row you couldn't see.
 - **Project stage**: one panel that takes the color of the selected project. Tabs with each project's
   mark sit above it, with a highlight that slides and changes color; arrows and swipes move to the next
   project. Each panel holds two real screens: the main one bleeds off the right and bottom edges, and a
@@ -292,7 +295,9 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   skips his idle moves while they're up, since a hop in place hid them for a moment. On phones, where a heading is usually far off
   screen, he goes to the nearest spot beside the subject. The project already open when you first reach the stage
   gets its dots too, with no tab switch (before Dec 7 Isotherm only spoke up once you'd left it and come back).
-  Opening a row or picking a project yourself always offers its fact, even one you've heard (for an afternoon on Dec 7
+  A row opened from the bottom of a phone screen unfolds below it and the page then glides its panel into view (see
+  Experience rows), so its fact waits until enough of the row is on screen, for as long as the row stays open (up to
+  30 s); until Dec 30 it was dropped, so a row tapped low on a phone never got its fact. Opening a row or picking a project yourself always offers its fact, even one you've heard (for an afternoon on Dec 7
   he skipped facts you'd heard, and reopening a row felt broken); on their own, the open project and Research only
   offer a fact you haven't heard yet. Switching tabs drops the dots of the tab you left.
 - **Bubble**: it hangs off a point next to his head (the tip of its tail): above him if there is room,
@@ -350,19 +355,25 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 December 30 audit: every interaction timed on the old and new builds (phone at 4x CPU slowdown, desktop at full
 speed; numbers and method in the speed audit doc). The rules it left:
 
-- **Nothing heavy at load.** The page's own scripts run in about 0.2 s on a phone. The 3D shelf (three.js, about
-  700 kB) is set up after the load event and after Todd has said both lines of his hello (`window.toddSettled`,
-  25 s after the opening at the latest), a piece at a time, each in a quiet moment: no press, scroll or key in the
-  last 400 ms and Todd not mid-hop, mid-line or mid-trick (`window.toddQuiet()`). A piece starts right after a frame
-  and waits 4 s at most; pressing the case ends the waiting. Shaders compile with `compileAsync`, textures go to the
-  graphics card two per piece, and the first frame waits for a quiet moment too. Setting it all up during the load
-  froze a phone for over a second, and later, landing in his hello, it made him stall mid-greeting.
-- **The case is full right after the first paint.** `assets/shelf/poster.webp`, a 3 kB, 140 px picture of the
-  finished shelf, is inlined under the canvas (`data-poster`) and gets its source two frames after the first paint:
-  set in the first frame, it held first paint back by about 20 ms on desktop. Behind the frosted doors (an 11 px blur)
-  it looks the same as the drawn shelf; it fades as the drawn shelf fades in, or as the case opens. On a phone on slow
-  4G the case looks full at 0.86 s instead of 3.6 s. Rebuild it with `tools/shelf_poster.py` whenever anything on the
-  shelf changes.
+- **Nothing heavy at load.** The page's own scripts run in about 0.2 s on a phone. After the load event the shelf's
+  code (shelf3d.js, three.js, about 700 kB) and its sleeve art are fetched and parsed in the background
+  (`modulepreload`), so nothing later waits on the network. The 3D shelf is set up once the opening is over and Todd
+  has said his hello (`window.toddSettled`, 12 s after the opening at the latest), a piece at a time, each in a quiet
+  moment: no press, scroll or key in the last 400 ms and Todd not mid-hop, mid-line or mid-trick and owing no line of
+  his hello (`window.toddQuiet()`). A
+  piece starts right after a frame and waits 4 s at most; pressing the case ends the waiting. Shaders compile with
+  `compileAsync`, textures go to the graphics card two per piece, and the first frame waits for a quiet moment too.
+  Setting it all up during the load froze a phone for about a second; run without the quiet-moment rule, it stalled
+  him mid-greeting.
+- **The shelf is never empty.** A picture of the finished shelf holds its place until the 3D shelf is drawn:
+  `assets/shelf/poster.webp` (3 kB, 140 px) is inlined under the canvas (`data-poster`) and gets its source two frames
+  after the first paint (set in the first frame, it held first paint back by about 20 ms on desktop), and after the
+  load it is swapped for `poster-sharp.webp` (23 kB, 700 px). Behind the frosted doors the two look the same as the
+  drawn shelf, and a case opened before the 3D shelf is ready still shows everything on it. The picture stays under
+  the drawn shelf while that fades in (a straight dissolve, no pale middle), then hides. On a phone on slow 4G the case
+  looks full at 0.83 s instead of 3.6 s. (On Dec 30 the picture faded the moment the case opened, so on a phone that
+  opened it right after the opening the shelf emptied until the 3D one arrived.) Rebuild both with
+  `tools/shelf_poster.py` whenever anything on the shelf changes.
 - **The shelf draws only on screen.** Its observer has no margin (with 120 px it kept drawing every frame of a move
   while it sat just off the top of the screen).
 - **Todd rests without frames.** When nothing about him is changing he stops asking for frames and sleeps on a timer
