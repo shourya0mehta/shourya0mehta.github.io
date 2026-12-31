@@ -347,7 +347,15 @@ function softwareGL() {
   } catch (e) { return false; }
 }
 
-export function mountShelf(host, opts = {}) {
+// Setting the shelf up yields to the page between its parts (shelves, books, each thing on them), so building it never
+// holds the page for long: built in one go it was a single block of over half a second on a phone.
+// Between the pieces of the setup it waits on pause(): by default just a turn of the event loop; the page passes its own,
+// which also waits for a quiet moment (see the page's script).
+const yieldNow = () => (globalThis.scheduler && typeof scheduler.yield === "function" ? scheduler.yield() : new Promise(r => setTimeout(r, 0)));
+let pause = yieldNow;
+export async function mountShelf(host, opts = {}) {
+  pause = typeof opts.pause === "function" ? opts.pause : yieldNow;
+  let built = false;
   const cv = host.querySelector("canvas");
   let renderer;
   const lite = softwareGL();
@@ -438,6 +446,7 @@ export function mountShelf(host, opts = {}) {
     renderer.setClearColor(keepBg, keepA);
   }
 
+  await pause();
   // ---------- shelves ----------
   const shelfMat = flat(C.shelf);
   const shelves = [0, 1, 2].map(() => { const m = mesh(rbox(4, T, D, 0.03, 4), shelfMat); m.layers.set(3); scene.add(m); return m; });
@@ -445,6 +454,7 @@ export function mountShelf(host, opts = {}) {
   const sp = {};   // springs, by name
   const spring = (name, f, z) => (sp[name] = new Spring(0, f, z));
 
+  await pause();
   // ---------- books: five standing, the last leaning on them (Looking for Alaska first: its line sets up that the
   // things here tell you about him, then reactions and anecdotes alternate); each slot keeps the original row's size,
   // so the skyline stays the same whichever book stands there each one slides up out of the row while you point at it ----------
@@ -468,6 +478,7 @@ export function mountShelf(host, opts = {}) {
   });
   const booksW = bx;
 
+  await pause();
   // ---------- a little pile of pinecones from different trees ----------
   // A big open one standing on its scales, a long slender one lying behind it, a small one beside them.
   // All of them stay behind z = 0.5, so the pencil can lie in front. Each sits in wrappers so it can rock or roll.
@@ -487,6 +498,7 @@ export function mountShelf(host, opts = {}) {
   const c1R = new Rocker(22, 0.76); spring("c2Roll", 1.5, 0.35); spring("coneRoll", 1.6, 0.4);
   const coneHit = { right: true, left: true };   // set false by a flick, so each knock happens once
 
+  await pause();
   // ---------- a pencil lying in front ----------
   const pencil = new THREE.Group();
   const pl = 0.52, pr = 0.034;
@@ -507,6 +519,7 @@ export function mountShelf(host, opts = {}) {
   spring("pencilRoll", 2.2, 0.42);
   const pLift = { on: false, t: 0, a: 0, w: 0, falling: false, rolled: false };
 
+  await pause();
   // ---------- a thrifted dad cap, side on, brim to the right ----------
   // sage green, one flat color
   const capCol = 0x5E9E78, Rx = 0.24, Rz = 0.27, Hc = 0.23, Lb = 0.2, phiB = 1.3;
@@ -538,6 +551,7 @@ export function mountShelf(host, opts = {}) {
   }
   const toss = { on: false, t: 0 };
 
+  await pause();
   // ---------- taro boba in a clear cup: the lavender tea fills it, pearls settled at the bottom against the cup ----------
   const boba = new THREE.Group();
   const cupH = 0.48, rT = 0.152, rB = 0.122;
@@ -584,6 +598,7 @@ export function mountShelf(host, opts = {}) {
   const cupRk = new Rocker(16, 0.66); spring("straw", 2.8, 0.22);
   const swirl = { t: -1, w: 0, a: 0 };   // t: time into a swirl (or -1), w and a: how fast and how far the tea has turned
 
+  await pause();
   // ---------- the plush: his strawberry bird ----------
   // Kept as plain as everything else on the shelf: a red pear of a body sitting on the shelf, a green tuft on top, two
   // white eyes with dot pupils looking in at a little beak, three yellow seeds, two stubby wings and two round feet
@@ -653,6 +668,7 @@ export function mountShelf(host, opts = {}) {
   const plushBox = (() => { plush.updateMatrixWorld(true); return new THREE.Box3().setFromObject(plush, true); })();
   spring("plushSq", 3.2, 0.3); spring("plushPress", 2.4, 0.78); spring("plushFlap", 4.4, 0.18); spring("plushTuft", 3.4, 0.24);
 
+  await pause();
   // ---------- a record half out of its sleeve ----------
   let sleeveDone = null;
   const sleeveReady = new Promise(r => { sleeveDone = r; });
@@ -675,6 +691,7 @@ export function mountShelf(host, opts = {}) {
   let discSpin = 0, discAng = 0;
   const play = { on: false, t: 0, hov: false };
 
+  await pause();
   // ---------- basketball and pickleball ----------
   const br = 0.28;
   const bb = new THREE.Group();
@@ -689,6 +706,7 @@ export function mountShelf(host, opts = {}) {
   spring("ballPress", 3.2, 0.6); spring("pkRoll", 1.4, 0.5); spring("pkPress", 4, 0.6);
   const ballP = { y: 0, v: 0, air: false, w: 0, rot: 0, sq: 0 }, pkP = { y: 0, v: 0, air: false, w: 0, rot: 0, sq: 0 };
 
+  await pause();
   // ---------- layout: which things sit on which shelf ----------
   const items = {
     books: { g: books, l: 0, r: booksW, z: 0, h: 1.0 },
@@ -743,6 +761,7 @@ export function mountShelf(host, opts = {}) {
   const pad = { l: 28, r: 44, t: 36, b: 64 };
   let size = { w: 0, h: 0 }, a = 100, lastH = 0;
   function fit() {
+    if (!built) return;
     const r = host.getBoundingClientRect();
     if (!r.width) return;
     const tg = opts.targets ? opts.targets() : null;
@@ -926,15 +945,19 @@ export function mountShelf(host, opts = {}) {
   // most every 30 ms while things move (every other frame at 60 Hz): the shadow pass is five extra renders of the scene
   // and ten blurs, about as much work as the frame itself, and shadows this soft look the same updated at half rate.
   // Once things come to rest they're drawn again at full quality.
-  let shAt = -1e9;
+  let shAt = -1e9, shown = false;
   function draw(full = true) {
+    // nothing is drawn until the shelf is shown (its canvas is invisible until then, so earlier frames were wasted)
+    if (!shown) return;
     const now = performance.now();
     if (full || (!lite && now - shAt >= 30)) { shadows(); shAt = now; }
     renderer.render(scene, camera);
   }
   // While the shelf is scrolled out of view, moves keep their timing but nothing is drawn; it draws again on return.
+  // Out of view means out of view: with a 120 px margin it kept drawing every frame of a move while it sat just off the
+  // top of the screen, which on a phone was most of the work while you tapped the rows below it.
   let seen = true;
-  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) draw(); }, { rootMargin: "120px" }).observe(host);
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) draw(); }, { rootMargin: "0px" }).observe(host);
   function loop(now) {
     const dt = Math.min(0.034, (now - last) / 1000); last = now;
     const more = update(dt);
@@ -1063,6 +1086,26 @@ export function mountShelf(host, opts = {}) {
     },
     fit,
   };
+  // The shaders compile where the browser can do it off the main thread (KHR_parallel_shader_compile) and the textures
+  // are sent to the graphics card a few at a time in idle moments, all before the first frame: drawing first made the
+  // page stop while the driver compiled and uploaded everything at once.
+  const compiled = (typeof renderer.compileAsync === "function"
+    ? Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(quadScene, quadCam)]) : Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      if (typeof renderer.initTexture !== "function") return;
+      const texes = new Set();
+      scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ["map", "alphaMap", "bumpMap", "normalMap", "roughnessMap"]) if (m[k] && m[k].isTexture) texes.add(m[k]); });
+      let n = 0;
+      for (const t of texes) {
+        if (n++ % 2 === 0) await pause();
+        renderer.initTexture(t);
+      }
+    })
+    .catch(() => {});
+  function show() { if (shown) return; shown = true; draw(); }
+  api.show = show;
+  built = true;
   fit();
   // a frame later: fit() can set the host's height, and doing that inside the observer's own callback made browsers
   // report "ResizeObserver loop completed with undelivered notifications" as a page error
@@ -1070,7 +1113,8 @@ export function mountShelf(host, opts = {}) {
   const fontsReady = document.fonts ? document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); }) : Promise.resolve();
   // ready: the fonts are in (the titles redrawn in them, the page's columns settled) and the sleeve art has loaded or
   // failed, so the first look at the shelf is its final one; capped in case something hangs
-  api.ready = Promise.race([Promise.all([fontsReady, sleeveReady]), new Promise(r => setTimeout(r, 2500))])
+  api.ready = Promise.race([Promise.all([fontsReady, sleeveReady, compiled]), new Promise(r => setTimeout(r, 2500))])
+    .then(() => pause()).then(show)
     .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   return api;
 }

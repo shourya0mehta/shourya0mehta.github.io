@@ -334,7 +334,9 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
   after a fact.)
 - **Shadow**: a second canvas multiplied over the page, clipped to the surfaces under it; none on text.
 - **Cost**: both canvases are a small box (7x the frog's width) that travels with it; nothing on html or
-  body changes after load.
+  body changes after load. The frog's canvas sits in a wrapper: the wrapper's transform carries where he is, the
+  canvas's own transform only his breathing (one transform each, so the browser can animate the breathing by itself),
+  and the wrapper is what stacks above the cover in the opening. How he rests without frames is under Speed.
 - **Reduced motion**: no intro, no idle moves, it moves between perches instantly.
 - **Debug**: `?frogdebug` exposes `window.__frog` (pause, step, place, go) for frame-by-frame review.
 - **Later (bookmarked)**: when it is just sitting somewhere, let it waddle sideways along the surface
@@ -342,6 +344,39 @@ no limbs. Every move is the body squashing, flipping, turning, or growing a prop
 
 - **Link previews**: og:url and og:image point at https://shouryamehta.com (with a canonical link); the project
   buttons link straight to shouryamehta.com/isotherm/, /fuel-gauge/ and /kymo/ (github.io only redirects there).
+
+## Speed
+
+December 30 audit: every interaction timed on the old and new builds (phone at 4x CPU slowdown, desktop at full
+speed; numbers and method in the speed audit doc). The rules it left:
+
+- **Nothing heavy at load.** The page's own scripts run in about 0.2 s on a phone. The 3D shelf (three.js, about
+  700 kB) is set up after the load event and after Todd has said both lines of his hello (`window.toddSettled`,
+  25 s after the opening at the latest), a piece at a time, each in a quiet moment: no press, scroll or key in the
+  last 400 ms and Todd not mid-hop, mid-line or mid-trick (`window.toddQuiet()`). A piece starts right after a frame
+  and waits 4 s at most; pressing the case ends the waiting. Shaders compile with `compileAsync`, textures go to the
+  graphics card two per piece, and the first frame waits for a quiet moment too. Setting it all up during the load
+  froze a phone for over a second, and later, landing in his hello, it made him stall mid-greeting.
+- **The case is full right after the first paint.** `assets/shelf/poster.webp`, a 3 kB, 140 px picture of the
+  finished shelf, is inlined under the canvas (`data-poster`) and gets its source two frames after the first paint:
+  set in the first frame, it held first paint back by about 20 ms on desktop. Behind the frosted doors (an 11 px blur)
+  it looks the same as the drawn shelf; it fades as the drawn shelf fades in, or as the case opens. On a phone on slow
+  4G the case looks full at 0.86 s instead of 3.6 s. Rebuild it with `tools/shelf_poster.py` whenever anything on the
+  shelf changes.
+- **The shelf draws only on screen.** Its observer has no margin (with 120 px it kept drawing every frame of a move
+  while it sat just off the top of the screen).
+- **Todd rests without frames.** When nothing about him is changing he stops asking for frames and sleeps on a timer
+  until his next blink, glance, idle move or owed line (`napFor()`); input near him, a scroll, a change of layout or
+  any call into him wakes him, and `catchUp()` steps his clock through the time he slept. A frame that would look the
+  same as the last isn't drawn, and his shadow is redrawn only when he moves. His breathing is a CSS animation on the
+  canvas while he rests and is drawn into the frame while every frame is drawn anyway (talking, a bubble up); both
+  follow the wall clock, so the handover doesn't jolt. Perch positions are measured once per change of layout
+  (`geo`), not every frame. Dozing z's are spans animated by the browser. Idle at phone speed this took forced layouts
+  from 602 to 2 every 10 s and position reads from 4398 to 89.
+- **Nothing animates out of sight.** The pond's reeds and lily pads pause until the pond is within 240 px of the
+  screen; project screenshots load once Projects is within 1200 px.
+- **Touch gets no hover look.** Experience rows get their hover style from pointer movement only on devices that can
+  hover, so a tap no longer leaves a row dark (the black flash), and the tap highlight is off.
 
 ## Checked with kymo
 
