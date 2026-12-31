@@ -140,6 +140,15 @@ function pickleTex() {
 }
 // ---------- textures for the new things ----------
 const FONT = '"Mona Sans", ui-sans-serif, system-ui, sans-serif';
+// Safari can't set a width on canvas text (no fontStretch, and it ignores "condensed" in the font), so its spines came
+// out in the wide cut, unlike everywhere else and unlike the picture that stands in for the shelf. There the titles use a
+// 5 kB condensed cut of the same font, just its capitals and digits (cut with fontTools: wdth 75, weight 780).
+const NO_STRETCH = !("fontStretch" in CanvasRenderingContext2D.prototype);
+const SPINE = NO_STRETCH ? '"Mona Sans Spine", ' + FONT : FONT;
+const spineFont = NO_STRETCH && typeof FontFace === "function"
+  ? new FontFace("Mona Sans Spine", `url(${new URL("../fonts/mona-sans-spine.woff2", import.meta.url).href})`, { weight: "780" })
+      .load().then(f => { document.fonts.add(f); }, () => {})
+  : Promise.resolve();
 const redraws = [];
 // a spine with just the title, set as big as the spine allows (condensed caps, one line)
 function spineTitleTex(b) {
@@ -150,7 +159,7 @@ function spineTitleTex(b) {
     g.fillStyle = css(b.c); g.fillRect(0, 0, w, h);
     g.fillStyle = b.ink; g.globalAlpha = 0.26; g.fillRect(0, h * 0.04, w, h * 0.011); g.fillRect(0, h * 0.949, w, h * 0.011); g.globalAlpha = 1;
     const title = b.t.toUpperCase(), room = h * 0.8, across = w * 0.62;
-    const setFont = f => { g.font = `780 ${f}px ${FONT}`; if ("fontStretch" in g) g.fontStretch = "condensed"; };
+    const setFont = f => { g.font = `780 ${f}px ${SPINE}`; if (!NO_STRETCH) g.fontStretch = "condensed"; };
     let f = Math.floor(across);
     for (; f > 8; f--) { setFont(f); if (g.measureText(title).width <= room) break; }
     setFont(f);
@@ -1110,7 +1119,7 @@ export async function mountShelf(host, opts = {}) {
   // a frame later: fit() can set the host's height, and doing that inside the observer's own callback made browsers
   // report "ResizeObserver loop completed with undelivered notifications" as a page error
   new ResizeObserver(() => requestAnimationFrame(fit)).observe(host);
-  const fontsReady = document.fonts ? document.fonts.ready.then(() => { redraws.forEach(f => f()); fit(); }) : Promise.resolve();
+  const fontsReady = document.fonts ? Promise.all([document.fonts.ready, spineFont]).then(() => { redraws.forEach(f => f()); fit(); }) : Promise.resolve();
   // ready: the fonts are in (the titles redrawn in them, the page's columns settled) and the sleeve art has loaded or
   // failed, so the first look at the shelf is its final one; capped in case something hangs
   api.ready = Promise.race([Promise.all([fontsReady, sleeveReady, compiled]), new Promise(r => setTimeout(r, 2500))])

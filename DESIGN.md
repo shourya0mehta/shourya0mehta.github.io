@@ -64,8 +64,10 @@ Mona Sans (variable width and weight), self-hosted.
   behind the glass changes after it first shows. When the page loads the shelf sits behind a case: a white frame with two frosted
   sliding glass doors and small pulls at the seam, so the first look is the text beside it and only a blur of color
   behind the glass. Hover parts the doors a few pixels, showing a sharp sliver of the shelf; a press slides them away
-  into the frame, the frame fades, and the shelf is exactly as it was (460 ms on the motion tokens, inside kymo's
-  500 ms budget for what a press sets off; instant with reduced motion).
+  into the frame, the frame fades as they part (from 80 ms, gone by 400 ms), and the shelf is exactly as it was
+  (460 ms on the motion tokens, inside kymo's 500 ms budget for what a press sets off; instant with reduced motion).
+  The press that skips Todd's opening is only that: its click no longer lands on the case that comes in under the
+  pointer (on Dec 30 it opened the case before the visitor had seen it).
   The shelf is inert until then, so Tab reaches the case first and, opened from the keyboard, focus moves to the first
   book. Without WebGL there is no case over the plain chips. Where a browser can't blur behind an element, the doors
   still mute the shelf with their white tint. Top: six books, in this order: Looking for Alaska first (its line, "read every john green book after this",
@@ -118,7 +120,13 @@ Mona Sans (variable width and weight), self-hosted.
   come GoAhead Ventures (venture scout) and Green Pulse (the nonprofit he co-founded), so the ongoing
   non-engineering roles never sort to the top. There is no separate Leadership section. When a row opens, the rows below slide with the
   `translate` property, so a row that has not folded in yet keeps its own transform instead of jumping.
-  Hovering inverts the row to ink. Rows fold into place from the top as they scroll in (tied to the scroll, see
+  Hovering inverts the row to ink. The ink and the open row's wash are two layers on the row that fade (opacity),
+  never a fading background color: Chrome runs a background-color fade on its own clock, and a row clicked open while
+  its dark fade was still running drew one frame with no background, white words on white (Dec 30 recording). While
+  the wheel or trackpad scrolls, no row turns dark and the dark one lets go; the next move of the mouse picks up the
+  row under it. A double-click on a row is one press: its second click selects nothing, and counts only if it lands
+  on the same row (the rows move when one opens, and it used to select a word in the panel that slid under the
+  pointer, or open a link). Fast taps on a row that holds still still toggle it. Rows fold into place from the top as they scroll in (tied to the scroll, see
   Motion). Opening a row below an open row that has scrolled out of view keeps the row you tapped still: the
   rows below it don't slide up by the closing panel, its own panel opens under it, and when the fold ends the page
   scrolls by exactly the space the closed panel took (on a phone that panel can be taller than the screen, and the
@@ -205,11 +213,13 @@ Mona Sans (variable width and weight), self-hosted.
    whether you point at it or click it, so it never has to move when the thing does. Things that jump up when
    clicked (the balls, the cap, the pencil, the record) get their card below them, which they never reach; the
    rest go above or below, whichever covers less of the other things. Once one card is open, moving to the
-   next thing glides the card there (no waiting) while the words swap and its size eases from one to the
-   other; if the next card belongs on the other side, it fades out and back in rather than sweeping across
-   the thing. A card's width comes from a hidden copy of its words with a few pixels to spare, and its height
-   is never set, so its black box always grows to hold its words even if a browser wraps them differently;
-   when it grows, the new words wait until it has room for them.
+   next thing glides the card there (no waiting) while its size eases from one to the other; the new words
+   are in at once (they fade up from 40% in 140 ms) and show only inside the black box as it changes, so it
+   never glides over empty and never lets words poke past its edge (until Dec 31 the words waited for the box,
+   and it crossed the shelf as an empty black pill). If the next card belongs on the other side, it fades out
+   and back in rather than sweeping across the thing. A card's width comes from a hidden copy of its words
+   with a few pixels to spare, and its height is never set, so its black box always grows to hold its words
+   even if a browser wraps them differently.
 8. **Still when asked.** With reduced motion nothing on the shelf moves and the cards just fade.
 
 ## Motion
@@ -366,14 +376,24 @@ speed; numbers and method in the speed audit doc). The rules it left:
   Setting it all up during the load froze a phone for about a second; run without the quiet-moment rule, it stalled
   him mid-greeting.
 - **The shelf is never empty.** A picture of the finished shelf holds its place until the 3D shelf is drawn:
-  `assets/shelf/poster.webp` (3 kB, 140 px) is inlined under the canvas (`data-poster`) and gets its source two frames
-  after the first paint (set in the first frame, it held first paint back by about 20 ms on desktop), and after the
-  load it is swapped for `poster-sharp.webp` (23 kB, 700 px). Behind the frosted doors the two look the same as the
-  drawn shelf, and a case opened before the 3D shelf is ready still shows everything on it. The picture stays under
-  the drawn shelf while that fades in (a straight dissolve, no pale middle), then hides. On a phone on slow 4G the case
-  looks full at 0.83 s instead of 3.6 s. (On Dec 30 the picture faded the moment the case opened, so on a phone that
-  opened it right after the opening the shelf emptied until the 3D one arrived.) Rebuild both with
-  `tools/shelf_poster.py` whenever anything on the shelf changes.
+  `assets/shelf/poster.webp` (5 kB, 100 px) is inlined under the canvas (`data-poster`) and gets its source two frames
+  after the first paint (set in the first frame, it held first paint back by about 20 ms on desktop). After the load
+  `poster-sharp.webp` (54 kB, 700 px) is fetched first, ahead of the shelf's code; it goes straight in only if it
+  came within 350 ms (otherwise the swap became the page's largest paint on slow 4G, 2.3 s instead of 1.4), and
+  otherwise goes in when the case is pressed before the 3D shelf is up. The pictures are the 3D shelf's own drawing,
+  clear wherever nothing is drawn (exact transparency: a lossy one turned the faint shadows into flat grey shapes),
+  over the canvas's whole box, past the shelf's edges where the boards' soft shadows fall, and scaled with the
+  shelf's width (margins in percent of it, `max-width: none`). So the drawn shelf replaces the picture in one frame
+  with nothing to see. Until Dec 31 the picture stopped at the shelf's edge and the drawn shelf faded in over it:
+  opening the case early showed the shadows cut off in a straight line, then growing out, and the fade drew the soft
+  shadows twice (darker) until the picture went. A press on a thing before the swap plays its move once the drawn
+  shelf is up. On a phone on slow 4G the case looks full at 0.9 s instead of 3.6 s. Rebuild both pictures with
+  `tools/shelf_poster.py` (it prints the numbers for the CSS) whenever anything on the shelf changes.
+- **Safari's spines match.** Safari can't set a width on canvas text (no `fontStretch`, and it ignores
+  `condensed` in the font), so its book titles came out in Mona Sans's wide cut, unlike Chrome and unlike the
+  picture. Where `fontStretch` is missing, the titles use `assets/fonts/mona-sans-spine.woff2`, a 5 kB static cut
+  of the same font (width 75, weight 780, capitals, digits and a little punctuation, made with fontTools), and the
+  shelf waits for it before its first look.
 - **The shelf draws only on screen.** Its observer has no margin (with 120 px it kept drawing every frame of a move
   while it sat just off the top of the screen).
 - **Todd rests without frames.** When nothing about him is changing he stops asking for frames and sleeps on a timer
@@ -388,6 +408,9 @@ speed; numbers and method in the speed audit doc). The rules it left:
   screen; project screenshots load once Projects is within 1200 px.
 - **Touch gets no hover look.** Experience rows get their hover style from pointer movement only on devices that can
   hover, so a tap no longer leaves a row dark (the black flash), and the tap highlight is off.
+- **Todd always has somewhere to sit.** The two papers under "2 more" are perches whenever their list is open (they
+  don't fade in, so they never got the class that made the first papers perches). With only them on screen he used
+  to stay on a paper above, out of sight.
 
 ## Checked with kymo
 
